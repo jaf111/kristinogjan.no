@@ -2,7 +2,9 @@
 // Rommet og de faste tingene er tegnet etter gårdens oversiktskart (30 x 10 m).
 // Utseendet (tømmervegger, skråtak med bjelker, lyslenker, hvite draperinger)
 // er tegnet etter bildene deres. Oppsettet lagres i nettleseren og i lenken (etter #).
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 const STORAGE_KEY = 'venue-layout-v2';
 const HASH_PREFIX = '#l2=';
@@ -1100,9 +1102,10 @@ function buildFixed() {
 
   // Salongen i vest, tegnet etter bildene: mørkegrønne sofaer langs gavlveggen,
   // lave teakbord foran og lenestoler vendt mot sofaene.
-  const furniture = (parts, x, z, turn) => {
-    const group = new THREE.Group();
-    for (const [w, h, d, px, py, pz, material] of parts) {
+  const furniture = (parts, x, z, turn, model = null) => {
+    const ready = model && models[model.key];
+    const group = ready ? modelInstance(model.key, model) : new THREE.Group();
+    for (const [w, h, d, px, py, pz, material] of ready ? [] : parts) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
       mesh.position.set(px, py, pz);
       mesh.castShadow = true;
@@ -1145,28 +1148,39 @@ function buildFixed() {
   const faceEast = Math.PI / 2;
   const faceWest = -Math.PI / 2;
   for (const z of [3.15, 0, -2.4]) {
-    furniture(sofa(2.3, green), west + 0.5, z, faceEast);
-    furniture(lowTable(1.9), west + 1.55, z, 0);
+    furniture(sofa(2.3, green), west + 0.5, z, faceEast, { key: 'sofa', scale: [1.42, 1.05, 1.15], tint: 0x4c6553 });
+    furniture(lowTable(1.9), west + 1.55, z, 0, { key: 'table', scale: [1.2, 0.9, 0.62], spin: Math.PI / 2 });
   }
-  furniture(sofa(2.1, olive), -12.9, -south + 0.5, 0); // sofaen langs nordveggen
-  furniture(lowTable(1.2), -12.9, -south + 1.5, Math.PI / 2);
+  furniture(sofa(2.1, olive), -12.9, -south + 0.5, 0, { key: 'sofa', scale: [1.3, 1.05, 1.15], tint: 0xa6b184 }); // sofaen langs nordveggen
+  furniture(lowTable(1.2), -12.9, -south + 1.5, Math.PI / 2, { key: 'table', scale: [0.78, 0.9, 0.62], spin: Math.PI / 2 });
   const chairs = [
     [4.3, green, 0.5], [2.75, teal, 0], [0.75, olive, 0.15], [-0.45, olive, -0.1],
     [-1.75, striped, 0], [-2.9, green, 0], [-3.9, olive, -0.5],
   ];
-  for (const [z, material, turn] of chairs) furniture(armchair(material), west + 2.65, z, faceWest + turn);
-  furniture(armchair(green), west + 0.6, -4.05, faceEast - 0.5);
-  furniture(armchair(floral), -9.6, -south + 0.55, 0.15);
-  furniture(armchair(floral), -8.7, -south + 0.55, -0.15);
+  const chairTint = new Map([[green, null], [olive, 0xe0dca8], [teal, 0x9cc8d0], [striped, 0xd6b090]]);
+  for (const [z, material, turn] of chairs) {
+    furniture(armchair(material), west + 2.65, z, faceWest + turn, { key: 'green', scale: [0.95, 0.82, 0.95], tint: chairTint.get(material) });
+  }
+  furniture(armchair(green), west + 0.6, -4.05, faceEast - 0.5, { key: 'green', scale: [0.95, 0.82, 0.95] });
+  furniture(armchair(floral), -9.6, -south + 0.55, 0.15, { key: 'arm', scale: [0.9, 0.85, 0.9] });
+  furniture(armchair(floral), -8.7, -south + 0.55, -0.15, { key: 'arm', scale: [0.9, 0.85, 0.9] });
 
   // Mørkt hjørneskap i sørvest, skjenk ved nordveggen og hylle med kurver i nordvest.
   const darkWood = standard(0x2e2018, { roughness: 0.7 });
   const mahogany = standard(0x4a2418, { roughness: 0.5 });
-  add(
+  if (models.cabinet) {
+    const cabinet = modelInstance('cabinet', { scale: [0.62, 0.89, 0.58], spin: Math.PI });
+    cabinet.position.set(west + 0.62, 0, south - 0.42);
+    add(cabinet);
+  } else {
+    add(
     box(west + 0.1, west + 1.15, south - 0.7, south - 0.05, 2.1, darkWood),
     box(west + 0.06, west + 1.19, south - 0.74, south - 0.05, 0.08, darkWood, 2.1),
     box(west + 0.12, west + 1.13, south - 0.72, south - 0.7, 0.04, materials.frame, 1.0),
     box(west + 0.62, west + 0.64, south - 0.72, south - 0.7, 1.9, materials.frame, 0.1),
+    );
+  }
+  add(
     box(-11.3, -10.2, -south + 0.05, -south + 0.5, 1.1, mahogany),
     box(-11.0, -10.5, -south + 0.1, -south + 0.4, 0.35, darkWood, 1.1),
     box(west + 0.08, west + 0.6, -south + 0.08, -south + 0.45, 0.04, materials.metal, 0.45),
@@ -1301,8 +1315,10 @@ function buildFixed() {
 
   // Grå løper innenfor låvedøra, og en tønne med tau ved enden av baren.
   add(box(CURTAIN_X + 0.6, east - 0.4, -1.5, 1.5, 0.015, standard(0x77777a, { roughness: 1 })));
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.9, 20), standard(0x9b7a4c, { roughness: 1 }));
-  barrel.position.set(6.3, 0.45, 2.75);
+  const barrel = models.barrel
+    ? modelInstance('barrel', { scale: [0.85, 1, 0.85] })
+    : new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.9, 20), standard(0x9b7a4c, { roughness: 1 }));
+  barrel.position.set(6.3, models.barrel ? 0 : 0.45, 2.75);
   barrel.castShadow = true;
   add(barrel);
 }
@@ -1315,7 +1331,120 @@ function setCurtain(mode) {
   curtain.bundleSouth.visible = mode !== 'closed';
 }
 
+// ---------- Fotograferte teksturer og 3D-modeller (Poly Haven, CC0) ----------
+// Siden starter med de tegnede flatene og kassemøblene. Når filene er lastet,
+// byttes de ut. Feiler en fil, blir den tegnede varianten stående.
+
+const ASSETS = '/venue/assets/';
+const models = {};
+const tintCache = new Map();
+const noRaycast = () => {};
+
+function modelInstance(key, { scale = [1, 1, 1], spin = 0, tint = null } = {}) {
+  const inner = models[key].clone();
+  inner.traverse((o) => {
+    if (!o.isMesh) return;
+    o.raycast = noRaycast; // modellene har mange trekanter, og skal ikke kunne klikkes
+    if (tint !== null && tint !== undefined) {
+      const cacheKey = `${o.material.uuid}:${tint}`;
+      if (!tintCache.has(cacheKey)) {
+        const copy = o.material.clone();
+        copy.color.multiply(new THREE.Color(tint));
+        tintCache.set(cacheKey, copy);
+      }
+      o.material = tintCache.get(cacheKey);
+    }
+  });
+  inner.scale.set(...scale);
+  inner.rotation.y = spin;
+  const outer = new THREE.Group();
+  outer.add(inner);
+  return outer;
+}
+
+function applyPhoto(material, maps, roughness = 1) {
+  if (maps.diff) {
+    material.map = maps.diff;
+    if (material.emissiveMap) material.emissiveMap = maps.diff;
+  }
+  if (maps.nor) material.normalMap = maps.nor;
+  if (maps.rough) material.roughnessMap = maps.rough;
+  material.bumpMap = null;
+  material.roughness = roughness;
+  material.needsUpdate = true;
+}
+
+async function loadAssets() {
+  const jobs = [];
+  const textureLoader = new THREE.TextureLoader();
+  const photo = async (name, kinds, { rotate = false, repeat = 1 } = {}) => {
+    const maps = {};
+    await Promise.all(kinds.map(async (kind) => {
+      const texture = await textureLoader.loadAsync(`${ASSETS}t/${name}_${kind}.jpg`);
+      if (kind === 'diff') texture.colorSpace = THREE.SRGBColorSpace;
+      texture.wrapS = THREE.RepeatWrapping;
+      texture.wrapT = THREE.RepeatWrapping;
+      texture.repeat.set(repeat, repeat);
+      if (rotate) texture.rotation = Math.PI / 2; // bordene i bildet ligger vannrett
+      texture.anisotropy = 8;
+      maps[kind] = texture;
+    }));
+    return maps;
+  };
+  const all = ['diff', 'nor', 'rough'];
+  jobs.push(photo('weathered_brown_planks', all).then((maps) => applyPhoto(materials.floor, maps, 0.8)));
+  jobs.push(photo('wood_floor_worn', all, { rotate: true }).then((maps) => applyPhoto(materials.wall, maps)));
+  jobs.push(photo('rough_linen', ['nor', 'rough'], { repeat: 3 }).then((maps) => applyPhoto(materials.cloth, maps)));
+
+  const gltfLoader = new GLTFLoader();
+  for (const key of ['chair', 'sofa', 'green', 'arm', 'table', 'cabinet', 'barrel']) {
+    jobs.push(gltfLoader.loadAsync(`${ASSETS}m/${key}/model.gltf`).then((result) => {
+      result.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        o.userData.model = true;
+        o.castShadow = key !== 'chair'; // det er mange stoler, så de kaster ikke egne skygger
+        o.receiveShadow = true;
+      });
+      models[key] = result.scene;
+    }));
+  }
+
+  // Et fotografert loft gir speilinger og omgivelseslys. Lysstyrken justeres til
+  // samme nivå som det tegnede rommet, så resten av lyssettingen fortsatt passer.
+  jobs.push(new RGBELoader().setDataType(THREE.FloatType).loadAsync(`${ASSETS}env.hdr`).then((texture) => {
+    const data = texture.image.data;
+    let sum = 0;
+    let count = 0;
+    for (let i = 0; i + 2 < data.length; i += 4 * 53) {
+      sum += Math.min(4, 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]);
+      count++;
+    }
+    const gain = 0.4 / Math.max(1e-4, sum / Math.max(1, count));
+    for (let i = 0; i + 2 < data.length; i += 4) {
+      data[i] = Math.min(40, data[i] * gain);
+      data[i + 1] = Math.min(40, data[i + 1] * gain);
+      data[i + 2] = Math.min(40, data[i + 2] * gain);
+    }
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.needsUpdate = true;
+    const generator = new THREE.PMREMGenerator(renderer);
+    scene.environment = generator.fromEquirectangular(texture).texture;
+    generator.dispose();
+    texture.dispose();
+  }));
+
+  const results = await Promise.allSettled(jobs);
+  for (const result of results) if (result.status === 'rejected') console.warn('Kunne ikke laste en fil:', result.reason);
+  emptyGroup(fixedGroup);
+  emptyGroup(guideGroup);
+  buildFixed();
+  rebuildTables();
+  updateVisibility();
+}
+
 function makeChair() {
+  // Modellen har ryggen motsatt vei av kassestolen, og farges nesten svart som stolene på låven.
+  if (models.chair) return modelInstance('chair', { spin: Math.PI, tint: 0x4a4a4a });
   return new THREE.Mesh(geometries.chair, materials.chair);
 }
 
@@ -1414,7 +1543,7 @@ function makeTable(table) {
       }
     }
   }
-  group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  group.traverse((o) => { if (o.isMesh && !o.userData.model) { o.castShadow = true; o.receiveShadow = true; } });
   group.add(table.type === 'round' ? blobShadow(3.4, 3.4) : blobShadow(spec.width + 1.2, spec.depth + 2.2));
   return group;
 }
@@ -1908,6 +2037,7 @@ rebuildTables();
 resize();
 setView('orbit');
 updateCount();
+loadAssets();
 requestAnimationFrame(frame);
 
 // Gjør tilstanden tilgjengelig for feilsøking i konsollen.
