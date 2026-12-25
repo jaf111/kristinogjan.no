@@ -37,3 +37,11 @@ powershell -ExecutionPolicy Bypass -File scripts\serve.ps1
 | AAAA | @ | 2606:50c0:8002::153 |
 | AAAA | @ | 2606:50c0:8003::153 |
 | CNAME | www | `jaf111.github.io` |
+
+## Sjekk om Telenor blokkerer domenet
+
+Telenors Nettvern Pluss blokkerer nyregistrerte domener en periode. Kommandoen under spør Telenors filterservere direkte og sier om domenet fortsatt er blokkert. Den virker bare på et Telenor-nett, for eksempel hjemme eller via en Telenor-mobil som hotspot.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\check-telenor.ps1
+```
