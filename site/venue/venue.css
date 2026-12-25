@@ -113,3 +113,8 @@
 }
 .fields--seats { margin-top: 0.7rem; }
 .fields input:disabled { opacity: 0.45; }
+
+.shopping { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; gap: 0.7rem; font-size: 0.8rem; }
+.shopping li { display: grid; gap: 0.15rem; }
+.shopping a { color: var(--accent); }
+.shopping span { color: var(--ink-soft); }

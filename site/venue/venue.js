@@ -85,6 +85,7 @@ function presetState(name) {
 function encode(state) {
   const compact = {
     h: state.height,
+    s: styleMask,
     t: state.tables.map((t) => [TYPES[t.type].code, round2(t.x), round2(t.z), Math.round(t.rot), t.seats]),
   };
   return btoa(JSON.stringify(compact)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -105,7 +106,7 @@ function decode(text) {
         seats: seatsFor(type, Number(seats)),
       };
     });
-    return { height: clamp(height, 4, 12), tables };
+    return { height: clamp(height, 4, 12), tables, style: Number.isInteger(c.s) ? c.s : null };
   } catch {
     return null;
   }
@@ -574,6 +575,8 @@ selectionRing.visible = false;
 scene.add(selectionRing);
 
 let state = loadState();
+// Hvilken pynt som er slått på, som biter (se STYLE_CHOICES). Alt er på fra start.
+let styleMask = state.style ?? 15;
 let selected = null; // indeks i state.tables
 const tableMeshes = []; // samme rekkefølge som state.tables
 
@@ -1098,6 +1101,16 @@ function buildFixed() {
     box(2.19, 2.22, 4.34, 4.38, 0.6, black, 0.8),
     box(2.45, 2.85, 3.85, 4.15, 0.24, materials.lowTable), // trappekrakk
   );
+  // Svart tavle på veggen over baren, med en hylle på svarte konsoller under
+  const slate = standard(0x39424a, { roughness: 0.9 });
+  add(
+    box(3.25, 4.65, south - 0.05, south - 0.02, 1.0, slate, 1.75),
+    box(3.2, 4.9, south - 0.3, south - 0.02, 0.03, honey, 1.66),
+    box(3.4, 3.43, south - 0.28, south - 0.02, 0.03, black, 1.63),
+    box(3.4, 3.43, south - 0.05, south - 0.02, 0.25, black, 1.4),
+    box(4.65, 4.68, south - 0.28, south - 0.02, 0.03, black, 1.63),
+    box(4.65, 4.68, south - 0.05, south - 0.02, 0.25, black, 1.4),
+  );
   guide(box(1.6, 5.9, 3.7, 4.38, 0.02, materials.barZone), label('Bar', 3.75, 4.05, 0.04, 0.4));
 
   // Gavebord.
@@ -1140,7 +1153,7 @@ function buildFixed() {
     fixedGlow.push(bulb.position.toArray());
     add(bulb);
   }
-  const brace = beam([11.55, 0.1, south - 0.1], [13.5, 2.75, south - 0.1], 0.16, 0.16);
+  const brace = beam([11.55, 0.1, south - 0.1], [13.5, 2.75, south - 0.1], 0.22, 0.22);
   const hide = standard(0xd9d3c8, { roughness: 1 });
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), materials.lowTable);
   head.position.set(14.6, 0.98, 4.55);
@@ -1157,25 +1170,35 @@ function buildFixed() {
     box(14.42, 14.78, 4.4, 4.75, 0.42, materials.lowTable),
     box(14.46, 14.74, 4.48, 4.7, 0.46, materials.lowTable, 0.42),
     head,
-    // Rød benk og grått teppe foran
-    box(11.6, 14.4, 2.9, 4.1, 0.012, standard(0x86868a, { roughness: 1 })),
-    box(12.0, 13.7, 3.5, 3.85, 0.05, standard(0x9a2e26, { roughness: 0.7 }), 0.4),
-    box(12.05, 12.13, 3.52, 3.83, 0.4, standard(0x9a2e26, { roughness: 0.7 })),
-    box(13.57, 13.65, 3.52, 3.83, 0.4, standard(0x9a2e26, { roughness: 0.7 })),
-    // Klesstativ i metall
+  );
+  // Lysere gulv i garderoben og ved inngangen, og den røde benken inntil gavlveggen
+  const benchRed = standard(0x9a2e26, { roughness: 0.7 });
+  add(
+    box(CURTAIN_X + 0.6, east - 0.05, 1.9, south - 0.02, 0.006, standard(0xc79b5c, { roughness: 0.5 })),
+    box(east - 0.5, east - 0.12, 2.3, 3.9, 0.05, benchRed, 0.4),
+    box(east - 0.48, east - 0.14, 2.34, 2.42, 0.4, benchRed),
+    box(east - 0.48, east - 0.14, 3.78, 3.86, 0.4, benchRed),
+    // Svart klesstativ ved siden av gavebordene
     box(10.15, 10.19, 4.5, 4.54, 1.65, materials.metal),
     box(11.11, 11.15, 4.5, 4.54, 1.65, materials.metal),
     box(10.15, 11.15, 4.5, 4.54, 0.04, materials.metal, 1.61),
     box(10.15, 10.19, 4.25, 4.8, 0.04, materials.metal),
     box(11.11, 11.15, 4.25, 4.8, 0.04, materials.metal),
   );
-  // Stablede stoler og brannslukker ved inngangen
-  for (let i = 0; i < 4; i++) {
-    const chair = makeChair();
-    chair.position.set(14.45, i * 0.13, 3.0);
-    chair.rotation.y = Math.PI / 2;
-    add(chair);
+  // Vinduene på hver side av låvedøra, med hvite gardiner trukket for
+  for (const z of [-3.35, 3.55]) {
+    add(
+      box(east - 0.05, east - 0.01, z - 0.65, z + 0.65, 0.8, materials.windowFrame, 1.8),
+      box(east - 0.07, east - 0.05, z - 0.57, z + 0.57, 0.64, materials.windowPane, 1.88),
+      box(east - 0.12, east - 0.09, z - 0.72, z + 0.72, 0.95, materials.cloth, 1.68),
+    );
   }
+  // Et rundt bord som står på høykant inntil gavebordet
+  const spareTable = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.03, 40), standard(0x6f7175, { roughness: 0.5 }));
+  spareTable.rotation.z = Math.PI / 2 - 0.14;
+  spareTable.position.set(6.68, 0.8, 4.05);
+  spareTable.castShadow = true;
+  add(spareTable);
   const extinguisher = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 12), standard(0xc62a22, { roughness: 0.4 }));
   extinguisher.position.set(east - 0.15, 0.25, 4.3);
   add(extinguisher);
@@ -1594,6 +1617,167 @@ function makeItem(type) {
   return group;
 }
 
+// ---------- Pynt på bordene og handleliste ----------
+// Hvert valg i panelet slår av og på pynt på alle bordene. Handlelista teller opp
+// hvor mye som trengs ut fra bordene og plassene i oppsettet.
+
+const STYLE_CHOICES = [
+  { id: 'runner', bit: 1, label: 'Bordløper' },
+  { id: 'candles', bit: 2, label: 'Kronelys i lysestaker' },
+  { id: 'greenery', bit: 4, label: 'Eukalyptusgirlander' },
+  { id: 'napkins', bit: 8, label: 'Tøyservietter' },
+];
+// Antall per bord: [rundt bord, langbord 5,4 m, langbord 7,2 m]. For servietter telles plassene.
+// Prisene er hentet fra butikkens nettside og kan ha endret seg.
+const SHOPPING = [
+  {
+    choice: 'runner', name: 'Bordløper', perTable: [1, 4, 5], pack: 1, price: null,
+    product: 'SVARTSENAP løper, natur, 35 × 130 cm (IKEA)',
+    url: 'https://www.ikea.com/no/no/p/svartsenap-loper-natur-40533063/',
+  },
+  {
+    choice: 'candles', name: 'Kronelys', perTable: [3, 6, 9], pack: 8, price: 79,
+    product: 'JUBLA lys uparfymert, hvit, 35 cm, 8 stk. (IKEA)',
+    url: 'https://www.ikea.com/no/no/p/jubla-lys-uparfymert-hvit-40154401/',
+  },
+  {
+    choice: 'candles', name: 'Lysestaker', perTable: [3, 6, 9], pack: 3, price: 159,
+    product: 'FULLTALIG lysestake, sett 3 stk., messingfarget (IKEA)',
+    url: 'https://www.ikea.com/no/no/p/fulltalig-lysestake-sett-3-stk-messingfarget-00608970/',
+  },
+  {
+    choice: 'greenery', name: 'Eukalyptusgirlander', perTable: [1, 3, 4], pack: 1, price: null,
+    product: 'Butikk er ikke valgt ennå',
+    url: null,
+  },
+  {
+    choice: 'napkins', name: 'Tøyservietter', perSeat: true, pack: 2, price: 99,
+    product: 'ANSELINA serviett, hvit, 45 × 45 cm, 2 stk. (IKEA)',
+    url: 'https://www.ikea.com/no/no/p/anselina-serviett-hvit-10511661/',
+  },
+];
+const hasStyle = (id) => (styleMask & STYLE_CHOICES.find((choice) => choice.id === id).bit) !== 0;
+
+const styleMaterials = {
+  runner: standard(0xcbb994, { roughness: 1 }),
+  brass: standard(0xb08d4a, { roughness: 0.35, metalness: 0.6 }),
+  candle: standard(0xfaf6ec, { roughness: 0.6 }),
+  leaf: standard(0x7c9a86, { roughness: 0.9 }),
+  plate: standard(0xf4f1ea, { roughness: 0.3 }),
+  napkin: standard(0xfbfaf6, { roughness: 1 }),
+};
+const styleGeometries = {
+  holder: new THREE.CylinderGeometry(0.018, 0.04, 1, 12),
+  candle: new THREE.CylinderGeometry(0.011, 0.011, 0.35, 8),
+  flame: new THREE.SphereGeometry(0.014, 6, 5),
+  leaf: new THREE.SphereGeometry(0.09, 8, 6),
+  plate: new THREE.CylinderGeometry(0.135, 0.1, 0.014, 24),
+  napkin: new THREE.BoxGeometry(0.09, 0.012, 0.19),
+};
+for (const geometry of Object.values(styleGeometries)) sharedGeometries.add(geometry);
+
+function addTableStyling(group, table, spec) {
+  const top = 0.762;
+  const round = table.type === 'round';
+  const length = round ? 1.3 : spec.width;
+  if (hasStyle('runner')) {
+    const runner = new THREE.Mesh(new THREE.BoxGeometry(round ? 1.3 : spec.width - 0.1, 0.004, 0.35), styleMaterials.runner);
+    runner.position.y = top;
+    group.add(runner);
+  }
+  if (hasStyle('greenery')) {
+    // Girlanderen ligger langs midten av bordet, som en rekke små bladklaser
+    const count = Math.round(length / 0.13);
+    for (let i = 0; i < count; i++) {
+      const leaf = new THREE.Mesh(styleGeometries.leaf, styleMaterials.leaf);
+      leaf.scale.set(0.9, 0.3, 0.75);
+      leaf.position.set(-length / 2 + (i + 0.5) * (length / count), top + 0.03, (i % 2 ? 0.035 : -0.035));
+      leaf.rotation.y = i * 1.3;
+      group.add(leaf);
+    }
+  }
+  if (hasStyle('candles')) {
+    const sets = round ? 1 : Math.round(spec.width / 2.4);
+    for (let set = 0; set < sets; set++) {
+      const centre = round ? 0 : -spec.width / 2 + (set + 0.5) * (spec.width / sets);
+      [[-0.2, 0.1, 0.06], [0, 0.2, -0.07], [0.2, 0.15, 0.07]].forEach(([dx, height, dz]) => {
+        const holder = new THREE.Mesh(styleGeometries.holder, styleMaterials.brass);
+        holder.scale.y = height;
+        holder.position.set(centre + dx, top + height / 2, dz);
+        const candle = new THREE.Mesh(styleGeometries.candle, styleMaterials.candle);
+        candle.position.set(centre + dx, top + height + 0.175, dz);
+        const flame = new THREE.Mesh(styleGeometries.flame, materials.bulb);
+        flame.scale.y = 1.7;
+        flame.position.set(centre + dx, top + height + 0.37, dz);
+        group.add(holder, candle, flame);
+      });
+    }
+  }
+  if (hasStyle('napkins')) {
+    // Tallerken med en brettet serviett på ved hver plass
+    for (const child of [...group.children]) {
+      if (!child.userData.seat) continue;
+      const distance = Math.hypot(child.position.x, child.position.z);
+      const inward = (distance - 0.52) / distance;
+      const plate = new THREE.Mesh(styleGeometries.plate, styleMaterials.plate);
+      plate.position.set(child.position.x * (round ? inward : 1), top + 0.008, round ? child.position.z * inward : child.position.z - Math.sign(child.position.z) * 0.47);
+      const napkin = new THREE.Mesh(styleGeometries.napkin, styleMaterials.napkin);
+      napkin.position.copy(plate.position);
+      napkin.position.y += 0.014;
+      napkin.rotation.y = child.rotation.y;
+      group.add(plate, napkin);
+    }
+  }
+}
+
+// Teller opp hva som trengs for bordene i oppsettet og viser det med lenker.
+function updateShopping() {
+  if (!ui.shopping) return;
+  const tables = state.tables.filter((t) => !TYPES[t.type].outdoor);
+  const seats = tables.reduce((sum, t) => sum + t.seats, 0);
+  const kinds = ['round', 'long3', 'long4'];
+  ui.shopping.replaceChildren();
+  let total = 0;
+  let unknown = 0;
+  for (const item of SHOPPING) {
+    if (!hasStyle(item.choice)) continue;
+    const needed = item.perSeat ? seats : tables.reduce((sum, t) => sum + item.perTable[kinds.indexOf(t.type)], 0);
+    if (!needed) continue;
+    const packs = Math.ceil(needed / item.pack);
+    const row = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = `${item.name}: ${needed} stk.`;
+    row.append(title);
+    const detail = document.createElement('span');
+    if (item.url) {
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.product;
+      detail.append(link);
+    } else {
+      detail.textContent = item.product;
+    }
+    row.append(detail);
+    const cost = document.createElement('span');
+    if (item.price === null) {
+      unknown++;
+      cost.textContent = item.url ? `${packs} stk., se prisen i butikken` : 'Pris ikke funnet';
+    } else {
+      total += packs * item.price;
+      cost.textContent = `${packs} ${item.pack > 1 ? 'pakker' : 'stk.'} à ca. ${item.price} kr = ca. ${packs * item.price} kr`;
+    }
+    row.append(cost);
+    ui.shopping.append(row);
+  }
+  if (!ui.shopping.children.length) {
+    ui.shoppingTotal.textContent = 'Velg pynt over for å få en handleliste.';
+  } else {
+    ui.shoppingTotal.textContent = `Omtrent ${total} kr` + (unknown ? `, pluss ${unknown} ${unknown === 1 ? 'vare' : 'varer'} uten pris.` : '.');
+  }
+}
+
 function makeTable(table) {
   const spec = TYPES[table.type];
   if (spec.outdoor) return makeItem(table.type);
@@ -1609,13 +1793,15 @@ function makeTable(table) {
     leaves.position.y = 0.98;
     const flower = new THREE.Mesh(geometries.flower, materials.flower);
     flower.position.set(0.03, 1.07, 0.02);
-    group.add(top, skirt, vase, leaves, flower);
+    group.add(top, skirt);
+    if (!hasStyle('candles')) group.add(vase, leaves, flower); // lysestakene tar plassen til vasen
     const distance = spec.radius + 0.32;
     for (let i = 0; i < table.seats; i++) {
       const angle = (i / table.seats) * Math.PI * 2;
       const chair = makeChair();
       chair.position.set(Math.sin(angle) * distance, 0, Math.cos(angle) * distance);
       chair.rotation.y = angle;
+      chair.userData.seat = true;
       group.add(chair);
     }
   } else {
@@ -1635,10 +1821,12 @@ function makeTable(table) {
         const chair = makeChair();
         chair.position.set(-spec.width / 2 + spacing * (i + 0.5), 0, side * (spec.depth / 2 + 0.32));
         chair.rotation.y = side === 1 ? 0 : Math.PI;
+        chair.userData.seat = true;
         group.add(chair);
       }
     }
   }
+  addTableStyling(group, table, spec);
   group.traverse((o) => { if (o.isMesh && !o.userData.model) { o.castShadow = true; o.receiveShadow = true; } });
   group.add(table.type === 'round' ? blobShadow(3.4, 3.4) : blobShadow(spec.width + 1.2, spec.depth + 2.2));
   return group;
@@ -1700,6 +1888,8 @@ const ui = {
   height: document.getElementById('room-height'),
   curtain: document.getElementById('curtain-state'),
   roof: document.getElementById('show-roof'),
+  shopping: document.getElementById('shopping'),
+  shoppingTotal: document.getElementById('shopping-total'),
 };
 
 const HELP = {
@@ -1714,6 +1904,7 @@ function updateCount() {
   const others = state.tables.filter((t) => TYPES[t.type].outdoor).length;
   const tables = state.tables.length - others;
   ui.count.textContent = `${tables} bord, ${seats} plasser` + (others ? `, ${others} andre ting` : '');
+  updateShopping();
 }
 
 function updateSelection() {
@@ -1829,6 +2020,17 @@ ui.height.addEventListener('change', () => {
 
 ui.curtain.addEventListener('change', () => setCurtain(ui.curtain.value));
 ui.roof.addEventListener('change', updateVisibility);
+
+for (const choice of STYLE_CHOICES) {
+  const input = document.getElementById(`style-${choice.id}`);
+  if (!input) continue;
+  input.checked = (styleMask & choice.bit) !== 0;
+  input.addEventListener('change', () => {
+    styleMask = input.checked ? styleMask | choice.bit : styleMask & ~choice.bit;
+    rebuildTables();
+    save();
+  });
+}
 
 ui.share.addEventListener('click', async () => {
   save();
