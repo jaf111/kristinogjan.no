@@ -148,34 +148,70 @@ function randomSource(seed) {
 }
 
 // Bordkledning tegnet på et lerret. 512 px tilsvarer TILE meter.
-function woodTexture({ base, boardPx, vertical, seed }) {
+// Bordene har ulik bredde, svak fargeforskjell, årer og kvister, slik at flaten
+// ligner værbitt treverk og ikke striper. Gir også et relieffkart for sprekkene.
+function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14 }) {
   const size = 512;
   const random = randomSource(seed);
-  const textureCanvas = document.createElement('canvas');
-  textureCanvas.width = size;
-  textureCanvas.height = size;
-  const context = textureCanvas.getContext('2d');
-  for (let offset = 0; offset < size; offset += boardPx) {
-    const shade = 0.82 + random() * 0.3;
-    const [r, g, b] = base.map((channel) => Math.min(255, Math.round(channel * shade)));
-    context.fillStyle = `rgb(${r}, ${g}, ${b})`;
-    if (vertical) context.fillRect(offset, 0, boardPx, size); else context.fillRect(0, offset, size, boardPx);
-    // Årer i treet
-    for (let i = 0; i < 5; i++) {
-      context.fillStyle = `rgba(60, 35, 15, ${0.05 + random() * 0.08})`;
-      const across = offset + random() * boardPx;
-      if (vertical) context.fillRect(across, 0, 1 + random() * 2, size); else context.fillRect(0, across, size, 1 + random() * 2);
+  const colorCanvas = document.createElement('canvas');
+  const bumpCanvas = document.createElement('canvas');
+  for (const target of [colorCanvas, bumpCanvas]) { target.width = size; target.height = size; }
+  const color = colorCanvas.getContext('2d');
+  const bump = bumpCanvas.getContext('2d');
+  // Tegner et rektangel langs bordretningen: «across» er på tvers av bordene.
+  const rect = (context, across, along, width, length) => {
+    if (vertical) context.fillRect(across, along, width, length); else context.fillRect(along, across, length, width);
+  };
+  bump.fillStyle = '#c8c8c8';
+  bump.fillRect(0, 0, size, size);
+
+  let offset = 0;
+  while (offset < size) {
+    const width = Math.min(size - offset, Math.round(boardPx * (0.7 + random() * 0.6)));
+    const shade = 1 - contrast / 2 + random() * contrast;
+    const warm = (random() - 0.5) * 10;
+    const [r, g, b] = [base[0] * shade + warm, base[1] * shade, base[2] * shade - warm].map((c) => clamp(Math.round(c), 0, 255));
+    color.fillStyle = `rgb(${r}, ${g}, ${b})`;
+    rect(color, offset, 0, width, size);
+    // Årer: mange tynne, svake streker langs bordet
+    for (let i = 0; i < 14; i++) {
+      const dark = random() < 0.7;
+      color.fillStyle = dark ? `rgba(50, 30, 14, ${0.03 + random() * 0.06})` : `rgba(255, 240, 215, ${0.02 + random() * 0.05})`;
+      rect(color, offset + random() * width, 0, 1 + random() * 1.5, size);
+    }
+    // Kvister på noen av bordene
+    if (random() < 0.35) {
+      const across = offset + width * (0.3 + random() * 0.4);
+      const along = random() * size;
+      const cx = vertical ? across : along;
+      const cy = vertical ? along : across;
+      color.fillStyle = 'rgba(60, 36, 18, 0.55)';
+      color.beginPath();
+      color.ellipse(cx, cy, vertical ? 3 : 5, vertical ? 5 : 3, 0, 0, Math.PI * 2);
+      color.fill();
+    }
+    // Skjøter i lengderetningen, så bordene ikke ser endeløse ut
+    if (random() < 0.5) {
+      color.fillStyle = 'rgba(30, 18, 8, 0.35)';
+      rect(color, offset, random() * size, width, 1.5);
     }
     // Sprekken mellom bordene
-    context.fillStyle = 'rgba(35, 20, 10, 0.55)';
-    if (vertical) context.fillRect(offset, 0, 2, size); else context.fillRect(0, offset, size, 2);
+    color.fillStyle = 'rgba(28, 16, 8, 0.5)';
+    rect(color, offset, 0, 1.5, size);
+    bump.fillStyle = '#303030';
+    rect(bump, offset, 0, 2.5, size);
+    offset += width;
   }
-  const texture = new THREE.CanvasTexture(textureCanvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.anisotropy = 8;
-  return texture;
+
+  const finish = (source, isColor) => {
+    const texture = new THREE.CanvasTexture(source);
+    if (isColor) texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+    return texture;
+  };
+  return { map: finish(colorCanvas, true), bumpMap: finish(bumpCanvas, false), bumpScale: 1.5 };
 }
 
 // Låvedøra sett fra innsiden: to dørblad med kryssbånd.
@@ -236,17 +272,29 @@ function standard(color, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
 }
 
+// Tak og vegger får litt eget lys, siden lyset ellers bare kommer ovenfra og utenfra.
+function glowing(material, strength) {
+  material.emissive = new THREE.Color(0xffffff);
+  material.emissiveMap = material.map;
+  material.emissiveIntensity = strength;
+  return material;
+}
+
 const materials = {
-  floor: standard(0xffffff, { map: woodTexture({ base: [146, 104, 66], boardPx: 36, vertical: false, seed: 11 }), roughness: 0.75 }),
-  wall: standard(0xffffff, { map: woodTexture({ base: [176, 122, 70], boardPx: 32, vertical: true, seed: 23 }), roughness: 0.95 }),
-  ceiling: standard(0xffffff, { map: woodTexture({ base: [196, 146, 88], boardPx: 40, vertical: false, seed: 37 }), roughness: 0.95 }),
-  beam: standard(0x8a5a30, { roughness: 0.9 }),
+  floor: standard(0xffffff, { ...woodTexture({ base: [128, 92, 60], boardPx: 34, vertical: false, seed: 11 }), roughness: 0.7 }),
+  wall: standard(0xffffff, { ...woodTexture({ base: [156, 118, 80], boardPx: 30, vertical: true, seed: 23 }), roughness: 0.95 }),
+  ceiling: standard(0xffffff, { ...woodTexture({ base: [214, 186, 146], boardPx: 36, vertical: false, seed: 37, contrast: 0.1 }), roughness: 0.95 }),
+  beam: standard(0x8f6a45, { roughness: 0.9 }),
+  piano: standard(0x4a2f1c, { roughness: 0.45 }),
+  keys: standard(0xf4f0e6, { roughness: 0.4 }),
+  frame: standard(0x3a2a1c),
+  picture: standard(0xcfc8b4),
   cloth: standard(0xfbf9f4, { roughness: 0.95 }),
   chair: standard(0x1e1e1e, { roughness: 0.6 }),
   vase: standard(0xdfe9e6, { roughness: 0.2, transparent: true, opacity: 0.7 }),
   leaves: standard(0x5e8a4a),
   flower: standard(0xe58a8f),
-  stage: standard(0xffffff, { map: woodTexture({ base: [120, 84, 52], boardPx: 36, vertical: false, seed: 51 }) }),
+  stage: standard(0xffffff, { ...woodTexture({ base: [150, 112, 72], boardPx: 34, vertical: false, seed: 51 }) }),
   bar: standard(0x5a3d25),
   barTop: standard(0x8a6540, { roughness: 0.5 }),
   barZone: standard(0x9fa58c, { transparent: true, opacity: 0.4 }),
@@ -264,7 +312,7 @@ const materials = {
   // Utsiden
   grass: standard(0x7f9c5c, { roughness: 1 }),
   gravel: standard(0xb9b2a6, { roughness: 1 }),
-  redWall: standard(0xffffff, { map: woodTexture({ base: [150, 44, 34], boardPx: 32, vertical: true, seed: 71 }), roughness: 0.95 }),
+  redWall: standard(0xffffff, { ...woodTexture({ base: [146, 42, 34], boardPx: 30, vertical: true, seed: 71, contrast: 0.1 }), roughness: 0.95 }),
   roofOut: standard(0x4b4b4e, { roughness: 0.8 }),
   trim: standard(0xf6f3ec),
   outerDoor: standard(0xffffff, { map: doorTexture([158, 46, 36], '#f6f3ec') }),
@@ -309,6 +357,10 @@ const geometries = {
   ring: new THREE.RingGeometry(0.94, 1, 64),
   bulb: new THREE.SphereGeometry(0.045, 8, 6),
 };
+glowing(materials.ceiling, 0.5);
+glowing(materials.wall, 0.22);
+glowing(materials.floor, 0.1);
+
 const sharedGeometries = new Set(Object.values(geometries));
 
 const roomGroup = new THREE.Group(); // gulv, vegger og tak
@@ -447,8 +499,9 @@ function buildRoom() {
       beam([x, EAVE, 0], [x, ridge - 0.15, 0], 0.14, 0.14),
       beam([x, EAVE, -0.2], [x, mid, -halfW / 2], 0.1, 0.12),
       beam([x, EAVE, 0.2], [x, mid, halfW / 2], 0.1, 0.12),
-      beam([x, 1.6, -halfW + 0.1], [x, EAVE, -halfW + 1.3], 0.1, 0.12),
-      beam([x, 1.6, halfW - 0.1], [x, EAVE, halfW - 1.3], 0.1, 0.12),
+      // Skråstivere fra gulvet ved veggen og opp til sperrene, som på bildene
+      beam([x, 0, -halfW + 0.15], [x, mid, -halfW / 2], 0.14, 0.16),
+      beam([x, 0, halfW - 0.15], [x, mid, halfW / 2], 0.14, 0.16),
     );
     // Lyslenker langs sperrene
     for (const side of [-1, 1]) {
@@ -724,6 +777,25 @@ function buildFixed() {
   // Scene med trappetrinn, og bar med hylle bak, langs sørveggen.
   add(box(-3.8, -0.5, 2.8, south, 0.3, materials.stage), box(-3.6, -2.2, 2.45, 2.8, 0.15, materials.stage));
   guide(label('Scene', -2.15, 3.9, 0.32));
+
+  // Pianoet står inntil sørveggen like vest for scenen, slik bildene viser.
+  add(
+    box(-5.6, -4.15, 4.42, south - 0.03, 1.22, materials.piano),
+    box(-5.55, -4.2, 4.12, 4.42, 0.1, materials.piano, 0.66),
+    box(-5.5, -4.25, 4.14, 4.4, 0.02, materials.keys, 0.76),
+    box(-5.58, -5.5, 4.14, 4.42, 0.66, materials.piano),
+    box(-4.25, -4.17, 4.14, 4.42, 0.66, materials.piano),
+    box(-5.15, -4.6, 3.55, 3.9, 0.48, materials.piano), // pianokrakk
+  );
+  guide(label('Piano', -4.88, 3.2, 0.02, 0.35));
+
+  // Innrammede bilder på nordveggen
+  for (const [x, width] of [[-6.5, 0.7], [-2.2, 0.5], [2.6, 0.8], [6.2, 0.55], [10.4, 0.7]]) {
+    add(
+      box(x - width / 2, x + width / 2, -south + 0.02, -south + 0.06, width * 0.75, materials.frame, 1.55),
+      box(x - width / 2 + 0.05, x + width / 2 - 0.05, -south + 0.06, -south + 0.07, width * 0.75 - 0.1, materials.picture, 1.6),
+    );
+  }
   add(
     box(1.6, 5.9, 2.8, 3.35, 1.08, materials.bar),
     box(1.55, 5.95, 2.72, 3.4, 0.05, materials.barTop, 1.08),
@@ -1382,4 +1454,4 @@ updateCount();
 requestAnimationFrame(frame);
 
 // Gjør tilstanden tilgjengelig for feilsøking i konsollen.
-window.venue = { get state() { return state; }, get view() { return view; }, camera, tables: tableMeshes };
+window.venue = { get state() { return state; }, get view() { return view; }, camera, walk, tables: tableMeshes };
