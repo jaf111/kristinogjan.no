@@ -473,3 +473,7 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 }
 .footer__crest { display: block; margin: 0 auto 1.2rem; color: var(--ochre); }
 .footer__toast { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink-soft); margin: 1rem 0 0; }
+
+/* Menylenker: overskriften skal havne rett under menyen, ikke midt på skjermen */
+
+.section { scroll-margin-top: calc(6.5rem - clamp(4rem, 10vw, 7rem)); }
