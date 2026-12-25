@@ -73,10 +73,64 @@ const PRESETS = {
   ],
 };
 
+// ---------- Stiler ----------
+// En stil er et navngitt utseende for lokalet. «Bart lokale» viser det som står der
+// fra før. Nye stiler legges til her, ut fra inspirasjonsbilder, med en liste over
+// hva som er lagt til og hvor det kan kjøpes.
+// «table» styrer pynten på bordene, «props» pynten ellers i lokalet, og «added» er
+// lista som vises i panelet. Antall: perTable = [rundt bord, langbord 5,4 m,
+// langbord 7,2 m], perSeat = per plass, qty = fast antall.
+// Prisene er fra ikea.com/no, sjekket 25.12.2026.
+
+const IKEA = 'https://www.ikea.com/no/no/p/';
+const AREAS = [
+  { id: 'tables', name: 'Bordene' },
+  { id: 'head', name: 'Hovedbordet' },
+  { id: 'entrance', name: 'Inngangen' },
+  { id: 'bar', name: 'Baren' },
+  { id: 'lounge', name: 'Loungen' },
+  { id: 'outside', name: 'Utsiden' },
+];
+const LOOKS = {
+  bare: {
+    name: 'Bart lokale',
+    about: 'Slik lokalet står før dere pynter: bord med hvite duker og dekketøy fra gården, bildene på veggene, skrivebordet, melkespannene og stativet med snorer.',
+    table: null,
+    props: [],
+    added: [],
+  },
+  hvitgronn: {
+    name: 'Hvitt og grønt',
+    about: 'Laget etter bildene gården har delt fra tidligere bryllup: høye hvite lys i glasstaker, små vaser med blomster, grønne servietter, grønt i taket og hortensia i melkespannene.',
+    table: { candles: true, vases: true, napkin: '#7d9479' },
+    props: ['churnFlowers', 'seatingChart', 'barSign', 'ceilingGreen'],
+    added: [
+      { area: 'tables', name: 'Høye hvite kronelys', perTable: [3, 6, 9], product: 'JUBLA lys, hvit, 35 cm, 8 stk. (IKEA)', price: 79, pack: 8, url: IKEA + 'jubla-lys-uparfymert-hvit-40154401/', search: 'kronelys hvit 35 cm' },
+      { area: 'tables', name: 'Lysestaker i glass', perTable: [3, 6, 9], product: 'FINSMAK lysestake, klart glass, 4 cm (IKEA)', price: 9, pack: 1, url: IKEA + 'finsmak-lysestake-klart-glass-80630774/', search: 'lysestake glass kronelys' },
+      { area: 'tables', name: 'Små vaser', perTable: [3, 6, 9], product: 'GRÅSPARV vase, klart glass, 10 cm (IKEA)', price: 12, pack: 1, url: IKEA + 'grasparv-vase-klart-glass-20639782/', search: 'liten vase glass' },
+      { area: 'tables', name: 'Blomster til vasene', perTable: [3, 6, 9], product: 'Ferske blomster, kjøpes rett før bryllupet', price: null, pack: 1, url: null, search: 'snittblomster' },
+      { area: 'tables', name: 'Grønne servietter', perSeat: true, product: 'FANTASTISK papirservietter, grønn, 40 × 40 cm, 50 stk. (IKEA)', price: 29, pack: 50, url: IKEA + 'fantastisk-servietter-gronn-30633280/', search: 'servietter grønn' },
+      { area: 'entrance', name: 'Hortensia til melkespannene', qty: 10, product: 'Kunstig eller fersk hortensia, 5 stilker per spann', price: null, pack: 1, url: null, search: 'kunstig hortensia' },
+      { area: 'entrance', name: 'Bordkart til stativet', qty: 1, product: 'Skrives ut selv og henges opp med klypene på stativet', price: null, pack: 1, url: null, search: null },
+      { area: 'bar', name: 'BAR-skilt', qty: 1, product: 'Frittstående bokstaver i hvitt', price: null, pack: 1, url: null, search: 'bar skilt bokstaver' },
+      { area: 'bar', name: 'Drinkmeny', qty: 1, product: 'Skrives ut selv', price: null, pack: 1, url: null, search: null },
+      { area: 'bar', name: 'Blomster til baren', qty: 2, product: 'Ferske blomster i vase', price: null, pack: 1, url: null, search: 'snittblomster' },
+      { area: 'lounge', name: 'Hengende grønt i taket', qty: 2, product: 'SMYCKA kunstig girlander, eukalyptus, 3 m (IKEA)', price: 89, pack: 1, url: IKEA + 'smycka-kunstig-girlander-inne-ute-eukalyptus-80606571/', search: 'kunstig hengende plante' },
+    ],
+  },
+};
+// Det gården leier ut. Prisene må dere få fra gården.
+const RENTALS = [
+  { id: 'covers', bit: 1, area: 'tables', name: 'Hvite stoltrekk', perSeat: true },
+  { id: 'carpet', bit: 2, area: 'entrance', name: 'Rød løper', qty: 1 },
+];
+
 function presetState(name) {
   return {
     height: DEFAULT_HEIGHT,
     tables: PRESETS[name].map(([type, x, z, seats]) => ({ type, x, z, rot: 0, seats })),
+    look: 'bare',
+    rent: 0,
   };
 }
 
@@ -85,7 +139,8 @@ function presetState(name) {
 function encode(state) {
   const compact = {
     h: state.height,
-    s: styleMask,
+    k: state.look,
+    r: state.rent,
     t: state.tables.map((t) => [TYPES[t.type].code, round2(t.x), round2(t.z), Math.round(t.rot), t.seats]),
   };
   return btoa(JSON.stringify(compact)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -106,7 +161,12 @@ function decode(text) {
         seats: seatsFor(type, Number(seats)),
       };
     });
-    return { height: clamp(height, 4, 12), tables, style: Number.isInteger(c.s) ? c.s : null };
+    return {
+      height: clamp(height, 4, 12),
+      tables,
+      look: Object.hasOwn(LOOKS, c.k) ? c.k : 'bare',
+      rent: Number.isInteger(c.r) ? c.r & 3 : 0,
+    };
   } catch {
     return null;
   }
@@ -575,8 +635,6 @@ selectionRing.visible = false;
 scene.add(selectionRing);
 
 let state = loadState();
-// Hvilken pynt som er slått på, som biter (se STYLE_CHOICES). Alt er på fra start.
-let styleMask = state.style ?? 15;
 let selected = null; // indeks i state.tables
 const tableMeshes = []; // samme rekkefølge som state.tables
 
@@ -1399,6 +1457,112 @@ function buildFixed() {
     box(-13.7, -13.25, -south + 0.06, -south + 0.07, 0.35, standard(0xc9b79a), 1.65),
   );
 
+  // --- Det som står i lokalet fra før, etter gårdens egne bilder ---
+  const wood = materials.lowTable;
+  const oldWood = standard(0x3b281b, { roughness: 0.6 });
+  const seatVelvet = standard(0x2f4a35, { roughness: 1 });
+  const zinc = standard(0x8d9196, { roughness: 0.55, metalness: 0.5 });
+  const onNorth = (x0, x1, y, height, material, depth = 0.04) => box(x0, x1, -south + 0.02, -south + 0.02 + depth, height, material, y);
+  const onSouth = (x0, x1, y, height, material, depth = 0.04) => box(x0, x1, south - 0.02 - depth, south - 0.02, height, material, y);
+  const framed = (wall, x, y, width, height, colour) => add(
+    wall(x - width / 2, x + width / 2, y, height, materials.frame),
+    wall(x - width / 2 + 0.04, x + width / 2 - 0.04, y + 0.04, height - 0.08, standard(colour, { roughness: 0.9 }), 0.05),
+  );
+
+  // Nordveggen langs bordene: hylle med kopper, to trau i tre og flere bilder
+  add(
+    onNorth(0.1, 1.3, 1.45, 0.75, oldWood, 0.1),
+    onNorth(0.15, 1.25, 1.68, 0.02, wood, 0.14),
+    onNorth(0.15, 1.25, 1.93, 0.02, wood, 0.14),
+  );
+  for (let i = 0; i < 10; i++) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.08, 10), standard(i % 3 ? 0xe9e4d6 : 0x9fb3bd, { roughness: 0.4 }));
+    cup.position.set(0.25 + (i % 5) * 0.225, i < 5 ? 1.74 : 1.99, -south + 0.11);
+    add(cup);
+  }
+  for (const x of [-4.4, 4.5]) {
+    const trough = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 10), standard(0x9a7448, { roughness: 0.9 }));
+    trough.scale.set(1, 1.5, 0.3);
+    trough.position.set(x, 2.0, -south + 0.08);
+    add(trough);
+  }
+  framed(onNorth, -8.6, 1.6, 0.45, 0.6, 0xb9b3a2);
+  framed(onNorth, -0.9, 1.65, 0.4, 0.5, 0x8ea29a);
+  framed(onNorth, 4.0, 1.7, 0.35, 0.45, 0xc7b48f);
+
+  // Sørveggen i loungen: en vegg med små bilder og et speil, mellom hjørneskapet og døra
+  [[-13.2, 1.9, 0.3, 0.38], [-12.8, 1.45, 0.26, 0.2], [-12.45, 1.85, 0.22, 0.3], [-12.1, 1.5, 0.34, 0.26],
+    [-11.7, 2.0, 0.5, 0.36], [-11.25, 1.55, 0.2, 0.26], [-10.9, 1.85, 0.24, 0.2], [-10.5, 1.5, 0.3, 0.4],
+    [-10.05, 1.95, 0.36, 0.28], [-9.6, 1.6, 0.22, 0.3]].forEach(([x, y, width, height], index) => {
+    framed(onSouth, x, y, width, height, [0xd8d2c2, 0x9c9a90, 0xbfae8e][index % 3]);
+  });
+  add(
+    onSouth(-12.25, -11.55, 0.95, 0.42, materials.frame),
+    onSouth(-12.2, -11.6, 1.0, 0.32, standard(0xcfd6d8, { roughness: 0.05, metalness: 0.9 }), 0.05),
+  );
+
+  // Inngangen, nordveggen: skrivebordet, en rekke utskårne stoler og tre malerier over
+  const deskZ0 = -south + 0.05;
+  add(
+    box(8.0, 9.6, deskZ0, deskZ0 + 0.72, 0.04, wood, 0.74),
+    box(8.05, 9.55, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.58),
+    box(8.05, 8.5, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
+    box(9.1, 9.55, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
+    box(8.05, 9.55, deskZ0, deskZ0 + 0.05, 0.3, wood, 0.78), // ryggstykke
+    box(8.1, 9.5, deskZ0, deskZ0 + 0.2, 0.03, wood, 1.08), // hylle øverst
+  );
+  for (const [x, z] of [[8.08, deskZ0 + 0.06], [9.52, deskZ0 + 0.06], [8.08, deskZ0 + 0.66], [9.52, deskZ0 + 0.66]]) {
+    add(box(x - 0.035, x + 0.035, z - 0.035, z + 0.035, 0.42, wood));
+  }
+  for (const x of [11.2, 11.85, 12.5]) {
+    add(
+      box(x - 0.23, x + 0.23, -south + 0.12, -south + 0.56, 0.05, seatVelvet, 0.45),
+      box(x - 0.24, x + 0.24, -south + 0.1, -south + 0.58, 0.04, oldWood, 0.41),
+      box(x - 0.22, x + 0.22, -south + 0.08, -south + 0.13, 0.6, oldWood, 0.5),
+      box(x - 0.1, x + 0.1, -south + 0.13, -south + 0.14, 0.34, seatVelvet, 0.62),
+    );
+    for (const [dx, dz] of [[-0.21, 0.13], [0.21, 0.13], [-0.21, 0.55], [0.21, 0.55]]) {
+      add(box(x + dx - 0.02, x + dx + 0.02, -south + dz - 0.02, -south + dz + 0.02, 0.41, oldWood));
+    }
+  }
+  framed(onNorth, 11.1, 1.45, 0.7, 0.5, 0x8fa7a0);
+  framed(onNorth, 12.15, 1.5, 0.65, 0.5, 0xa9a05e);
+  framed(onNorth, 13.4, 1.65, 0.95, 0.6, 0xd0a23c);
+  add(onNorth(11.6, 12.7, 2.25, 0.04, wood, 0.22));
+  guide(label('Skrivebord', 8.8, -4.1, 0.02, 0.3));
+
+  // Stativet med snorer og klyper, der man kan henge opp bordkart
+  const frameWood = standard(0x2e2018, { roughness: 0.7 });
+  const rope = standard(0xd8ccb0, { roughness: 1 });
+  const stand = new THREE.Group();
+  const standPart = (width, height, depth, x, y, z, material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    stand.add(mesh);
+    return mesh;
+  };
+  standPart(0.07, 1.9, 0.07, 0, 0.95, -0.75, frameWood);
+  standPart(0.07, 1.9, 0.07, 0, 0.95, 0.75, frameWood);
+  standPart(0.07, 0.07, 1.57, 0, 1.9, 0, frameWood);
+  standPart(0.07, 0.07, 1.57, 0, 0.12, 0, frameWood);
+  for (const y of [0.5, 0.9, 1.3, 1.65]) standPart(0.012, 0.012, 1.45, 0, y, 0, rope);
+  standPart(0.06, 1.85, 0.06, -0.5, 0.9, 0, frameWood).rotation.z = -0.28; // støttebein bak
+  stand.position.set(8.6, 0, -2.6);
+  stand.rotation.z = -0.08; // lener seg litt bakover
+  add(stand);
+  guide(label('Stativ', 8.6, -1.6, 0.02, 0.3));
+
+  // Melkespann på hver side av låvedøra
+  for (const z of [-1.9, 1.9]) {
+    const lathe = [[0, 0], [0.17, 0], [0.18, 0.02], [0.18, 0.46], [0.12, 0.58], [0.11, 0.7], [0.135, 0.72]]
+      .map(([radius, y]) => new THREE.Vector2(radius, y));
+    const churn = new THREE.Mesh(new THREE.LatheGeometry(lathe, 20), zinc);
+    churn.position.set(east - 0.7, 0, z);
+    churn.castShadow = true;
+    add(churn);
+  }
+
   // Dører: låvedøra i øst, og døra til WC og kjøkken i sør.
   const barnDoor = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), materials.door);
   barnDoor.position.set(east - 0.02, 1.3, 0.1);
@@ -1581,11 +1745,15 @@ async function loadAssets() {
   emptyGroup(fixedGroup);
   emptyGroup(guideGroup);
   buildFixed();
+  clearTints();
   rebuildTables();
+  rebuildLook();
   updateVisibility();
 }
 
 function makeChair() {
+  // Med stoltrekk fra gården vises stolen som et hvitt trekk
+  if (rented('covers')) return new THREE.Mesh(styleGeometries.cover, styleMaterials.cover);
   return new THREE.Mesh(geometries.chair, materials.chair);
 }
 
@@ -1639,164 +1807,259 @@ function makeItem(type) {
   return group;
 }
 
-// ---------- Pynt på bordene og handleliste ----------
-// Hvert valg i panelet slår av og på pynt på alle bordene. Handlelista teller opp
-// hvor mye som trengs ut fra bordene og plassene i oppsettet.
+// ---------- Stiler: bordene, pynten i lokalet og lista over det som er lagt til ----------
 
-const STYLE_CHOICES = [
-  { id: 'runner', bit: 1, label: 'Bordløper' },
-  { id: 'candles', bit: 2, label: 'Kronelys i lysestaker' },
-  { id: 'greenery', bit: 4, label: 'Eukalyptusgirlander' },
-  { id: 'napkins', bit: 8, label: 'Tøyservietter' },
-];
-// Antall per bord: [rundt bord, langbord 5,4 m, langbord 7,2 m]. For servietter telles plassene.
-// Prisene er hentet fra butikkens nettside og kan ha endret seg.
-const SHOPPING = [
-  {
-    choice: 'runner', name: 'Bordløper', perTable: [1, 4, 5], pack: 1, price: null,
-    product: 'SVARTSENAP løper, natur, 35 × 130 cm (IKEA)',
-    url: 'https://www.ikea.com/no/no/p/svartsenap-loper-natur-40533063/',
-  },
-  {
-    choice: 'candles', name: 'Kronelys', perTable: [3, 6, 9], pack: 8, price: 79,
-    product: 'JUBLA lys uparfymert, hvit, 35 cm, 8 stk. (IKEA)',
-    url: 'https://www.ikea.com/no/no/p/jubla-lys-uparfymert-hvit-40154401/',
-  },
-  {
-    choice: 'candles', name: 'Lysestaker', perTable: [3, 6, 9], pack: 3, price: 159,
-    product: 'FULLTALIG lysestake, sett 3 stk., messingfarget (IKEA)',
-    url: 'https://www.ikea.com/no/no/p/fulltalig-lysestake-sett-3-stk-messingfarget-00608970/',
-  },
-  {
-    choice: 'greenery', name: 'Eukalyptusgirlander', perTable: [1, 3, 4], pack: 1, price: null,
-    product: 'Butikk er ikke valgt ennå',
-    url: null,
-  },
-  {
-    choice: 'napkins', name: 'Tøyservietter', perSeat: true, pack: 2, price: 99,
-    product: 'ANSELINA serviett, hvit, 45 × 45 cm, 2 stk. (IKEA)',
-    url: 'https://www.ikea.com/no/no/p/anselina-serviett-hvit-10511661/',
-  },
-];
-const hasStyle = (id) => (styleMask & STYLE_CHOICES.find((choice) => choice.id === id).bit) !== 0;
+const lookGroup = new THREE.Group(); // pynt som hører til den valgte stilen, og rød løper
+scene.add(lookGroup);
+
+const look = () => LOOKS[state.look] || LOOKS.bare;
+const rented = (id) => (state.rent & RENTALS.find((rental) => rental.id === id).bit) !== 0;
+// Melkespannene står på hver side av låvedøra, og stativet med snorer rett innenfor.
+const CHURNS = [[ROOM.length / 2 - 0.7, -1.9], [ROOM.length / 2 - 0.7, 1.9]];
+const STAND = { x: 8.6, z: -2.6 };
 
 const styleMaterials = {
-  runner: standard(0xcbb994, { roughness: 1 }),
-  brass: standard(0xb08d4a, { roughness: 0.35, metalness: 0.6 }),
+  brass: standard(0xdfe6e6, { roughness: 0.15, transparent: true, opacity: 0.75 }), // lysestaker i glass
   candle: standard(0xfaf6ec, { roughness: 0.6 }),
   leaf: standard(0x7c9a86, { roughness: 0.9 }),
   plate: standard(0xf4f1ea, { roughness: 0.3 }),
   napkin: standard(0xfbfaf6, { roughness: 1 }),
+  steel: standard(0xc9ccd0, { roughness: 0.3, metalness: 0.6 }),
+  cover: standard(0xf6f4ef, { roughness: 0.95 }),
+  carpet: standard(0xa3202a, { roughness: 1 }),
+  hydrangea: standard(0xeef0e4, { roughness: 1 }),
+  hydrangeaGreen: standard(0xb9cf9a, { roughness: 1 }),
+  paper: standard(0xfbf8f0, { roughness: 0.9 }),
 };
 const styleGeometries = {
-  holder: new THREE.CylinderGeometry(0.018, 0.04, 1, 12),
+  holder: new THREE.CylinderGeometry(0.02, 0.03, 0.04, 12),
   candle: new THREE.CylinderGeometry(0.011, 0.011, 0.35, 8),
   flame: new THREE.SphereGeometry(0.014, 6, 5),
   leaf: new THREE.SphereGeometry(0.09, 8, 6),
   plate: new THREE.CylinderGeometry(0.135, 0.1, 0.014, 24),
   napkin: new THREE.BoxGeometry(0.09, 0.012, 0.19),
+  glass: new THREE.CylinderGeometry(0.035, 0.022, 0.13, 12),
+  smallVase: new THREE.CylinderGeometry(0.028, 0.038, 0.12, 12),
+  bloom: new THREE.SphereGeometry(0.045, 10, 8),
+  // Kniv og gaffel på hver side av tallerkenen, som én form
+  cutlery: mergeGeometries([
+    new THREE.BoxGeometry(0.016, 0.004, 0.2).translate(-0.165, 0, 0),
+    new THREE.BoxGeometry(0.018, 0.004, 0.21).translate(0.165, 0, 0),
+  ]),
+  // Hvitt stoltrekk: setet ned til gulvet og ryggen. Ryggen er mot +z, som på stolen.
+  cover: mergeGeometries([
+    new THREE.BoxGeometry(0.47, 0.47, 0.47).translate(0, 0.235, 0),
+    new THREE.BoxGeometry(0.45, 0.5, 0.07).translate(0, 0.7, 0.21),
+  ]),
 };
 for (const geometry of Object.values(styleGeometries)) sharedGeometries.add(geometry);
 
+function clearTints() {
+  for (const material of styleTints.values()) material.dispose();
+  styleTints.clear();
+}
+
+// Materialer i en bestemt farge. De lages én gang per farge.
+const styleTints = new Map();
+function tinted(base, hex) {
+  const key = base.uuid + hex;
+  let material = styleTints.get(key);
+  if (!material) {
+    material = base.clone();
+    material.color.set(hex);
+    styleTints.set(key, material);
+  }
+  return material;
+}
+
+// Dekketøyet fra gården står alltid på bordene. Resten kommer fra den valgte stilen.
 function addTableStyling(group, table, spec) {
   const top = 0.762;
   const round = table.type === 'round';
-  const length = round ? 1.3 : spec.width;
-  if (hasStyle('runner')) {
-    const runner = new THREE.Mesh(new THREE.BoxGeometry(round ? 1.3 : spec.width - 0.1, 0.004, 0.35), styleMaterials.runner);
-    runner.position.y = top;
-    group.add(runner);
+  const style = look().table;
+  const sets = round ? 1 : Math.round(spec.width / 2.4);
+  const centres = [];
+  for (let set = 0; set < sets; set++) centres.push(round ? 0 : -spec.width / 2 + (set + 0.5) * (spec.width / sets));
+  const put = (geometry, material, x, y, z) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  };
+
+  // Tallerken, bestikk og glass ved hver plass
+  const napkin = style?.napkin ? tinted(styleMaterials.napkin, style.napkin) : null;
+  for (const child of [...group.children]) {
+    if (!child.userData.seat) continue;
+    const distance = Math.hypot(child.position.x, child.position.z);
+    const inward = (distance - 0.52) / distance;
+    const x = child.position.x * (round ? inward : 1);
+    const z = round ? child.position.z * inward : child.position.z - Math.sign(child.position.z) * 0.47;
+    const turn = child.rotation.y;
+    put(styleGeometries.plate, styleMaterials.plate, x, top + 0.008, z);
+    put(styleGeometries.cutlery, styleMaterials.steel, x, top + 0.004, z).rotation.y = turn;
+    // Glasset står innenfor tallerkenen, litt til høyre
+    const glass = put(styleGeometries.glass, materials.vase, x, top + 0.065, z);
+    glass.position.x += -Math.sin(turn) * 0.19 + Math.cos(turn) * 0.1;
+    glass.position.z += -Math.cos(turn) * 0.19 - Math.sin(turn) * 0.1;
+    if (napkin) put(styleGeometries.napkin, napkin, x, top + 0.022, z).rotation.y = turn;
   }
-  if (hasStyle('greenery')) {
-    // Girlanderen ligger langs midten av bordet, som en rekke små bladklaser
-    const count = Math.round(length / 0.13);
-    for (let i = 0; i < count; i++) {
-      const leaf = new THREE.Mesh(styleGeometries.leaf, styleMaterials.leaf);
-      leaf.scale.set(0.9, 0.3, 0.75);
-      leaf.position.set(-length / 2 + (i + 0.5) * (length / count), top + 0.03, (i % 2 ? 0.035 : -0.035));
-      leaf.rotation.y = i * 1.3;
-      group.add(leaf);
+  if (!style) return;
+
+  for (const centre of centres) {
+    if (style.candles) {
+      // Høye lys i lave glasstaker
+      for (const [dx, dz] of [[-0.2, 0.05], [0, -0.06], [0.2, 0.06]]) {
+        put(styleGeometries.holder, styleMaterials.brass, centre + dx, top + 0.02, dz);
+        put(styleGeometries.candle, styleMaterials.candle, centre + dx, top + 0.215, dz);
+        put(styleGeometries.flame, materials.bulb, centre + dx, top + 0.405, dz).scale.y = 1.7;
+      }
     }
-  }
-  if (hasStyle('candles')) {
-    const sets = round ? 1 : Math.round(spec.width / 2.4);
-    for (let set = 0; set < sets; set++) {
-      const centre = round ? 0 : -spec.width / 2 + (set + 0.5) * (spec.width / sets);
-      [[-0.2, 0.1, 0.06], [0, 0.2, -0.07], [0.2, 0.15, 0.07]].forEach(([dx, height, dz]) => {
-        const holder = new THREE.Mesh(styleGeometries.holder, styleMaterials.brass);
-        holder.scale.y = height;
-        holder.position.set(centre + dx, top + height / 2, dz);
-        const candle = new THREE.Mesh(styleGeometries.candle, styleMaterials.candle);
-        candle.position.set(centre + dx, top + height + 0.175, dz);
-        const flame = new THREE.Mesh(styleGeometries.flame, materials.bulb);
-        flame.scale.y = 1.7;
-        flame.position.set(centre + dx, top + height + 0.37, dz);
-        group.add(holder, candle, flame);
+    if (style.vases) {
+      // Tre små vaser med blandede blomster
+      const spots = round ? [[-0.36, 0], [0.36, 0], [0, 0.3]] : [[-0.42, 0.02], [0.42, -0.02], [0.64, 0.02]];
+      spots.forEach(([dx, dz], index) => {
+        put(styleGeometries.smallVase, materials.vase, centre + dx, top + 0.06, dz);
+        put(styleGeometries.leaf, styleMaterials.leaf, centre + dx, top + 0.15, dz).scale.set(0.55, 0.45, 0.55);
+        put(styleGeometries.bloom, index % 2 ? materials.flower : styleMaterials.hydrangea, centre + dx - 0.02, top + 0.2, dz + 0.01);
+        put(styleGeometries.bloom, styleMaterials.hydrangea, centre + dx + 0.03, top + 0.18, dz - 0.02).scale.setScalar(0.8);
       });
-    }
-  }
-  if (hasStyle('napkins')) {
-    // Tallerken med en brettet serviett på ved hver plass
-    for (const child of [...group.children]) {
-      if (!child.userData.seat) continue;
-      const distance = Math.hypot(child.position.x, child.position.z);
-      const inward = (distance - 0.52) / distance;
-      const plate = new THREE.Mesh(styleGeometries.plate, styleMaterials.plate);
-      plate.position.set(child.position.x * (round ? inward : 1), top + 0.008, round ? child.position.z * inward : child.position.z - Math.sign(child.position.z) * 0.47);
-      const napkin = new THREE.Mesh(styleGeometries.napkin, styleMaterials.napkin);
-      napkin.position.copy(plate.position);
-      napkin.position.y += 0.014;
-      napkin.rotation.y = child.rotation.y;
-      group.add(plate, napkin);
     }
   }
 }
 
-// Teller opp hva som trengs for bordene i oppsettet og viser det med lenker.
-function updateShopping() {
-  if (!ui.shopping) return;
-  const tables = state.tables.filter((t) => !TYPES[t.type].outdoor);
-  const seats = tables.reduce((sum, t) => sum + t.seats, 0);
+// Pynt som ikke står på bordene: rød løper fra gården, og det stilen legger til
+// i melkespannene, på stativet, på baren og i taket.
+function rebuildLook() {
+  emptyGroup(lookGroup);
+  const add = (...objects) => lookGroup.add(...objects);
+  const east = ROOM.length / 2;
+
+  if (rented('carpet')) {
+    // Løperen går opp låvebrua og inn til gardinen
+    const edge = east + SHELL + 0.03;
+    const run = RAMP.end - edge;
+    const ramp = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(run, YARD_LEVEL), 0.012, 1.4), styleMaterials.carpet);
+    ramp.position.set(edge + run / 2, YARD_LEVEL / 2 + 0.02, 0);
+    ramp.rotation.z = Math.atan2(YARD_LEVEL, run);
+    add(ramp, box(CURTAIN_X + 0.4, edge, -0.7, 0.7, 0.012, styleMaterials.carpet, 0.016));
+  }
+
+  const props = look().props;
+  if (props.includes('churnFlowers')) {
+    for (const [x, z] of CHURNS) {
+      for (const [dx, dy, dz, green] of [[0, 0.86, 0, 0], [0.11, 0.8, 0.05, 1], [-0.1, 0.8, 0.07, 0], [0.02, 0.79, -0.12, 1], [-0.06, 0.93, -0.03, 0]]) {
+        const head = new THREE.Mesh(styleGeometries.bloom, green ? styleMaterials.hydrangeaGreen : styleMaterials.hydrangea);
+        head.scale.setScalar(2.6);
+        head.position.set(x + dx, dy, z + dz);
+        add(head);
+      }
+    }
+  }
+  if (props.includes('seatingChart')) {
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.6, 0.85), styleMaterials.paper);
+    sheet.position.set(STAND.x + 0.03, 1.25, STAND.z);
+    add(sheet);
+  }
+  if (props.includes('barSign')) {
+    // BAR-skilt, drinkmeny og blomster på disken, ved enden mot inngangen
+    add(
+      box(5.0, 5.5, 2.95, 2.98, 0.22, styleMaterials.paper, 1.09),
+      box(4.55, 4.85, 2.93, 2.95, 0.42, styleMaterials.paper, 1.09),
+    );
+    for (const x of [4.25, 3.2]) {
+      const vase = new THREE.Mesh(styleGeometries.smallVase, materials.vase);
+      vase.scale.setScalar(1.5);
+      vase.position.set(x, 1.18, 3.0);
+      const bunch = new THREE.Mesh(styleGeometries.bloom, styleMaterials.hydrangea);
+      bunch.scale.setScalar(2.2);
+      bunch.position.set(x, 1.34, 3.0);
+      add(vase, bunch);
+    }
+  }
+  if (props.includes('ceilingGreen')) {
+    // To klaser med hengende grønt og hvite blomster under mønet, mot loungen
+    for (const x of [-7.5, -10.5]) {
+      for (let i = 0; i < 9; i++) {
+        const strand = new THREE.Mesh(styleGeometries.leaf, i % 3 ? styleMaterials.leaf : styleMaterials.hydrangea);
+        strand.scale.set(1.2, 3 + (i % 4), 1.2);
+        strand.position.set(x + ((i % 3) - 1) * 0.28, 3.55 - (i % 4) * 0.12, (Math.floor(i / 3) - 1) * 0.3);
+        add(strand);
+      }
+    }
+  }
+  lookGroup.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+}
+
+const kroner = (amount) => `${Math.round(amount).toLocaleString('nb-NO')} kr`;
+const searchUrl = (term) => `https://www.prisjakt.no/search?search=${encodeURIComponent(term)}`;
+
+function element(tag, properties = {}, children = []) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function outLink(href, text) {
+  return element('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: text });
+}
+
+// Hvor mange som trengs av en ting, ut fra bordene og plassene i oppsettet.
+function quantityOf(item) {
+  if (Number.isFinite(item.qty)) return item.qty;
   const kinds = ['round', 'long3', 'long4'];
-  ui.shopping.replaceChildren();
+  let total = 0;
+  for (const table of state.tables) {
+    const k = kinds.indexOf(table.type);
+    if (k < 0) continue;
+    total += item.perSeat ? table.seats : item.perTable[k];
+  }
+  return total;
+}
+
+// Lista over det stilen legger til, delt på område, med lenker og omtrentlig pris.
+function updateAdded() {
+  if (!ui.added) return;
+  ui.added.replaceChildren();
   let total = 0;
   let unknown = 0;
-  for (const item of SHOPPING) {
-    if (!hasStyle(item.choice)) continue;
-    const needed = item.perSeat ? seats : tables.reduce((sum, t) => sum + item.perTable[kinds.indexOf(t.type)], 0);
-    if (!needed) continue;
-    const packs = Math.ceil(needed / item.pack);
-    const row = document.createElement('li');
-    const title = document.createElement('strong');
-    title.textContent = `${item.name}: ${needed} stk.`;
-    row.append(title);
-    const detail = document.createElement('span');
-    if (item.url) {
-      const link = document.createElement('a');
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = item.product;
-      detail.append(link);
-    } else {
-      detail.textContent = item.product;
-    }
-    row.append(detail);
-    const cost = document.createElement('span');
-    if (item.price === null) {
+  const rentals = RENTALS.filter((rental) => rented(rental.id));
+  for (const area of AREAS) {
+    const bought = look().added.filter((item) => item.area === area.id);
+    const hired = rentals.filter((rental) => rental.area === area.id);
+    if (!bought.length && !hired.length) continue;
+    const list = element('ul', { className: 'shopping' });
+    for (const rental of hired) {
+      list.append(element('li', {}, [
+        element('strong', { textContent: `${rental.name}: ${quantityOf(rental)} stk.` }),
+        element('span', { textContent: 'Leies av gården. Spør dem om prisen.' }),
+      ]));
       unknown++;
-      cost.textContent = item.url ? `${packs} stk., se prisen i butikken` : 'Pris ikke funnet';
-    } else {
-      total += packs * item.price;
-      cost.textContent = `${packs} ${item.pack > 1 ? 'pakker' : 'stk.'} à ca. ${item.price} kr = ca. ${packs * item.price} kr`;
     }
-    row.append(cost);
-    ui.shopping.append(row);
+    for (const item of bought) {
+      const need = quantityOf(item);
+      if (!need) continue;
+      const row = element('li', {}, [element('strong', { textContent: `${item.name}: ${need} stk.` })]);
+      row.append(item.url ? element('span', {}, [outLink(item.url, item.product)]) : element('span', { textContent: item.product }));
+      const packs = Math.ceil(need / item.pack);
+      if (item.price === null && !item.search) {
+        row.append(element('span', { textContent: 'Lager dere selv' }));
+      } else if (item.price === null) {
+        unknown++;
+        row.append(element('span', { textContent: 'Pris ikke funnet ennå' }));
+      } else {
+        total += packs * item.price;
+        row.append(element('span', { textContent: `${packs} × ${kroner(item.price)} = ${kroner(packs * item.price)}` }));
+      }
+      if (item.search) row.append(element('span', {}, [outLink(searchUrl(item.search), 'Søk etter billigere')]));
+      list.append(row);
+    }
+    ui.added.append(element('h3', { className: 'panel__sub', textContent: area.name }), list);
   }
-  if (!ui.shopping.children.length) {
-    ui.shoppingTotal.textContent = 'Velg pynt over for å få en handleliste.';
+  if (!ui.added.children.length) {
+    ui.addedTotal.textContent = 'Ingenting er lagt til. Dette er lokalet slik det står.';
   } else {
-    ui.shoppingTotal.textContent = `Omtrent ${total} kr` + (unknown ? `, pluss ${unknown} ${unknown === 1 ? 'vare' : 'varer'} uten pris.` : '.');
+    ui.addedTotal.textContent = `Til sammen omtrent ${kroner(total)}` + (unknown ? `, pluss ${unknown} ting uten pris.` : '.');
   }
 }
 
@@ -1809,14 +2072,7 @@ function makeTable(table) {
     top.position.y = 0.745;
     const skirt = new THREE.Mesh(geometries.roundSkirt, materials.cloth);
     skirt.position.y = 0.365;
-    const vase = new THREE.Mesh(geometries.vase, materials.vase);
-    vase.position.y = 0.84;
-    const leaves = new THREE.Mesh(geometries.leaves, materials.leaves);
-    leaves.position.y = 0.98;
-    const flower = new THREE.Mesh(geometries.flower, materials.flower);
-    flower.position.set(0.03, 1.07, 0.02);
     group.add(top, skirt);
-    if (!hasStyle('candles')) group.add(vase, leaves, flower); // lysestakene tar plassen til vasen
     const distance = spec.radius + 0.32;
     for (let i = 0; i < table.seats; i++) {
       const angle = (i / table.seats) * Math.PI * 2;
@@ -1910,8 +2166,11 @@ const ui = {
   height: document.getElementById('room-height'),
   curtain: document.getElementById('curtain-state'),
   roof: document.getElementById('show-roof'),
-  shopping: document.getElementById('shopping'),
-  shoppingTotal: document.getElementById('shopping-total'),
+  added: document.getElementById('added'),
+  addedTotal: document.getElementById('added-total'),
+  looks: document.getElementById('looks'),
+  lookAbout: document.getElementById('look-about'),
+  focusButtons: [...document.querySelectorAll('[data-focus]')],
 };
 
 const HELP = {
@@ -1926,7 +2185,7 @@ function updateCount() {
   const others = state.tables.filter((t) => TYPES[t.type].outdoor).length;
   const tables = state.tables.length - others;
   ui.count.textContent = `${tables} bord, ${seats} plasser` + (others ? `, ${others} andre ting` : '');
-  updateShopping();
+  updateAdded();
 }
 
 function updateSelection() {
@@ -2016,7 +2275,7 @@ function applyPreset(name) {
   const others = state.tables.filter((t) => TYPES[t.type].outdoor);
   if (state.tables.length > others.length && !window.confirm(`Vil du bytte ut bordene med oppsettet for ${name} gjester?`)) return;
   // Ting som ikke er bord (ståbord, lykter og lignende) blir stående.
-  state = { height: state.height, tables: [...presetState(name).tables, ...others] };
+  state = { ...state, tables: [...presetState(name).tables, ...others] };
   selected = null;
   rebuildTables();
   save();
@@ -2043,16 +2302,61 @@ ui.height.addEventListener('change', () => {
 ui.curtain.addEventListener('change', () => setCurtain(ui.curtain.value));
 ui.roof.addEventListener('change', updateVisibility);
 
-for (const choice of STYLE_CHOICES) {
-  const input = document.getElementById(`style-${choice.id}`);
+// ---------- Stil, leie og områder i panelet ----------
+
+function updateLooks() {
+  if (!ui.looks) return;
+  ui.looks.replaceChildren();
+  for (const [id, entry] of Object.entries(LOOKS)) {
+    const button = element('button', { type: 'button', textContent: entry.name });
+    button.setAttribute('aria-pressed', String(id === state.look));
+    button.addEventListener('click', () => {
+      state.look = id;
+      rebuildTables();
+      rebuildLook();
+      updateLooks();
+      save();
+    });
+    ui.looks.append(button);
+  }
+  ui.lookAbout.textContent = look().about;
+}
+
+for (const rental of RENTALS) {
+  const input = document.getElementById(`rent-${rental.id}`);
   if (!input) continue;
-  input.checked = (styleMask & choice.bit) !== 0;
+  input.checked = rented(rental.id);
   input.addEventListener('change', () => {
-    styleMask = input.checked ? styleMask | choice.bit : styleMask & ~choice.bit;
+    state.rent = input.checked ? state.rent | rental.bit : state.rent & ~rental.bit;
     rebuildTables();
+    rebuildLook();
     save();
   });
 }
+
+// Områdene man kan hoppe til. Kameraet settes i øyehøyde, vendt mot området.
+// yaw: 0 ser mot nord, pi/2 mot vest (loungen), pi mot sør (baren), -pi/2 mot øst (låvedøra).
+const FOCUS = {
+  tables: () => ({ x: 6.2, z: 0.4, yaw: Math.PI / 2 }),
+  head: () => {
+    const table = state.tables.find((t) => t.type === 'long3' || t.type === 'long4');
+    return table ? { x: table.x, z: table.z + 4.4, yaw: 0 } : { x: -2, z: 1, yaw: 0 };
+  },
+  entrance: () => ({ x: 7.6, z: 0.3, yaw: -Math.PI / 2 }),
+  bar: () => ({ x: 3.7, z: -0.6, yaw: Math.PI }),
+  lounge: () => ({ x: -8.6, z: 0.2, yaw: Math.PI / 2 }),
+};
+
+function focusArea(id) {
+  if (id === 'outside') { setView('outside'); return; }
+  const spot = FOCUS[id]?.();
+  if (!spot) return;
+  Object.assign(walk, { x: spot.x, z: spot.z, yaw: spot.yaw, pitch: -0.05 });
+  setView('walk');
+}
+for (const button of ui.focusButtons) button.addEventListener('click', () => focusArea(button.dataset.focus));
+
+updateLooks();
 
 ui.share.addEventListener('click', async () => {
   save();
@@ -2354,6 +2658,7 @@ buildRoom();
 buildFixed();
 buildGround();
 rebuildTables();
+rebuildLook();
 resize();
 setView('orbit');
 updateCount();

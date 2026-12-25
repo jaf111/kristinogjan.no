@@ -20,7 +20,7 @@
     <header class="panel__head">
       <p class="eyebrow">Bordplan</p>
       <h1>Låven, Lerflaten gård</h1>
-      <p class="panel__note">Rommet er 30 × 10 meter og tegnet etter gårdens oversiktskart. Tak, pynt og utsiden er tegnet etter bildene deres. Høydene og området rundt er anslag.</p>
+      <p class="panel__note">Rommet er 30 × 10 meter og tegnet etter gårdens oversiktskart. Tak, vegger, møbler og utsiden er tegnet etter bilder. Høydene og plasseringene er anslag.</p>
     </header>
 
     <section class="panel__group">
@@ -31,6 +31,36 @@
         <button type="button" data-view="walk" aria-pressed="false">Gå rundt</button>
         <button type="button" data-view="outside" aria-pressed="false">Utsiden</button>
       </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Gå til område</h2>
+      <div class="buttons">
+        <button type="button" data-focus="tables">Bordene</button>
+        <button type="button" data-focus="head">Hovedbordet</button>
+        <button type="button" data-focus="entrance">Inngangen</button>
+        <button type="button" data-focus="bar">Baren</button>
+        <button type="button" data-focus="lounge">Loungen</button>
+        <button type="button" data-focus="outside">Utsiden</button>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Stil</h2>
+      <div class="buttons" id="looks" role="group" aria-label="Stil"></div>
+      <p class="panel__hint" id="look-about" aria-live="polite"></p>
+      <h3 class="panel__sub">Leie fra gården</h3>
+      <div class="fields">
+        <label class="check"><input type="checkbox" id="rent-covers"> Hvite stoltrekk</label>
+        <label class="check"><input type="checkbox" id="rent-carpet"> Rød løper ved inngangen</label>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Dette er lagt til</h2>
+      <div id="added"></div>
+      <p class="panel__count" id="added-total" aria-live="polite"></p>
+      <p class="panel__hint">Antallet regnes ut fra bordene og plassene i oppsettet. Prisene ble sjekket 25.12.2026 og kan ha endret seg. Nye stiler lages ved å sende inspirasjonsbilder til Claude og gi stilen et navn.</p>
     </section>
 
     <section class="panel__group">
@@ -91,23 +121,6 @@
           </select>
         </label>
       </div>
-    </section>
-
-    <section class="panel__group">
-      <h2>Pynt på bordene</h2>
-      <div class="fields">
-        <label class="check"><input type="checkbox" id="style-runner"> Bordløper</label>
-        <label class="check"><input type="checkbox" id="style-candles"> Kronelys i lysestaker</label>
-        <label class="check"><input type="checkbox" id="style-greenery"> Eukalyptusgirlander</label>
-        <label class="check"><input type="checkbox" id="style-napkins"> Tøyservietter</label>
-      </div>
-    </section>
-
-    <section class="panel__group">
-      <h2>Handleliste</h2>
-      <ul class="shopping" id="shopping"></ul>
-      <p class="panel__hint" id="shopping-total" aria-live="polite"></p>
-      <p class="panel__hint">Antallet regnes ut fra bordene og plassene i oppsettet. Prisene er omtrentlige og kan ha endret seg.</p>
     </section>
 
     <section class="panel__group">

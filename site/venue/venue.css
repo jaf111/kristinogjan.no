@@ -118,3 +118,7 @@
 .shopping li { display: grid; gap: 0.15rem; }
 .shopping a { color: var(--accent); }
 .shopping span { color: var(--ink-soft); }
+
+/* Stil og lista over det som er lagt til */
+.panel__sub { margin: 0.7rem 0 0.35rem; font-size: 0.75rem; font-weight: 500; color: var(--ink-soft); }
+#added .shopping { margin-bottom: 0.2rem; }
