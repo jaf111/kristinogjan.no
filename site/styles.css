@@ -448,3 +448,9 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .map__river--mid { stroke-width: 56; stroke-linecap: butt; }
 .map__bridge--foot { stroke-width: 4; }
 .map__sub { font-family: var(--sans); font-size: 13px; fill: var(--ink-soft); }
+
+/* Ikoner for kjente steder */
+
+.map__icon circle { fill: var(--moss); stroke: #fbf7f0; stroke-width: 3; }
+.map__icon path { fill: #fff; }
+.pin--icon { background: var(--moss); }
