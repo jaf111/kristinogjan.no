@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Holder GitHub Actions-versjonene i deploy-pipelinen oppdatert
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,0 +1,231 @@
+/* Kristin og Jan: rolig, klassisk uttrykk. Ingen byggesteg, bare ren CSS. */
+
+:root {
+  --paper: #f7f4ee;
+  --paper-tint: #efeae0;
+  --ink: #2b2a27;
+  --ink-soft: #6b675f;
+  --accent: #7c8468;      /* dempet salviegrønn */
+  --line: #d9d2c4;
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --measure: 38rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+
+a { color: inherit; }
+
+.skip {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1rem;
+  z-index: 10;
+}
+.skip:focus { left: 0; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Typografi */
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 0;
+}
+
+h1 { font-size: clamp(3.25rem, 11vw, 7rem); letter-spacing: 0.01em; }
+h2 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 1.5rem; }
+h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+.amp { font-style: italic; color: var(--accent); padding: 0 0.1em; }
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 1rem;
+}
+
+/* Toppbilde */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #fff;
+  background: #4a4a44; /* vises hvis bildet ikke laster */
+  overflow: hidden;
+}
+
+.hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(20, 20, 18, 0.25), rgba(20, 20, 18, 0.5));
+}
+
+.hero__text { position: relative; padding: 2rem 1.5rem; }
+
+.hero .eyebrow { color: rgba(255, 255, 255, 0.85); }
+.hero .amp { color: #fff; opacity: 0.85; }
+
+.hero__date {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  margin: 1.25rem 0 0;
+}
+
+.hero__scroll {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+}
+.hero__scroll span {
+  width: 1px;
+  height: 2.5rem;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+/* Meny */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 5vw, 3rem);
+  padding: 1rem;
+  background: rgba(247, 244, 238, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.nav a { text-decoration: none; padding: 0.25rem 0; border-bottom: 1px solid transparent; }
+.nav a:hover { border-bottom-color: var(--ink); }
+
+/* Seksjoner */
+
+.section {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: clamp(4rem, 10vw, 7rem) 1.5rem;
+  text-align: center;
+  scroll-margin-top: 3.5rem;
+}
+.section--narrow > p:not(.eyebrow) { max-width: var(--measure); margin-inline: auto; }
+.section--tint {
+  max-width: none;
+  background: var(--paper-tint);
+}
+
+.section p { color: var(--ink-soft); margin: 0 0 1rem; }
+
+.ornament {
+  width: 1px;
+  height: 4rem;
+  background: var(--line);
+  margin: 3rem auto 0;
+}
+
+/* Program */
+
+.timeline {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 30rem;
+}
+.timeline li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.timeline__time { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft); }
+.timeline__what { font-family: var(--serif); font-size: 1.4rem; text-align: right; }
+
+/* Bildebånd */
+
+.band { height: clamp(16rem, 45vw, 30rem); background: #4a4a44; }
+.band img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Kort */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.card { background: var(--paper); padding: 2rem; }
+.card p { margin: 0; font-size: 0.95rem; }
+
+/* Bunn */
+
+.footer {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.footer__names { font-family: var(--serif); font-size: 2rem; margin: 0; }
+.footer__meta { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); margin: 0.5rem 0 0; }
+
+/* Enkel feilside */
+
+.notfound {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 2rem;
+}
+.notfound a { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
