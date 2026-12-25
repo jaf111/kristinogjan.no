@@ -952,41 +952,164 @@ function buildFixed() {
   add(extinguisher);
   guide(label('Garderobe', 13.1, 3.2, 0.02, 0.4));
 
-  // Salongen i vest: sofagrupper, småbord og puffer.
-  const sofas = [
-    [-14.8, -11.3, -4.8, -3.9], [-14.8, -14.0, -3.8, -1.3], [-14.8, -14.0, -1.1, 1.3],
-    [-14.8, -14.0, 1.6, 4.0], [-9.7, -8.1, -4.9, -4.3],
+  // Salongen i vest, tegnet etter bildene: mørkegrønne sofaer langs gavlveggen,
+  // lave teakbord foran og lenestoler vendt mot sofaene.
+  const furniture = (parts, x, z, turn) => {
+    const group = new THREE.Group();
+    for (const [w, h, d, px, py, pz, material] of parts) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(px, py, pz);
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
+    group.position.set(x, 0, z);
+    group.rotation.y = turn;
+    add(group);
+  };
+  const teak = standard(0x8a5a33, { roughness: 0.5 });
+  const legs = (halfX, halfZ, height) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
+    [0.05, height, 0.05, sx * halfX, height / 2, sz * halfZ, teak]
+  )));
+  // Sofa med ryggen mot lokal -z, og lengden langs lokal x.
+  const sofa = (length, material) => [
+    [length, 0.22, 0.7, 0, 0.31, 0.05, material],
+    [length, 0.45, 0.16, 0, 0.62, -0.34, material],
+    [0.14, 0.34, 0.8, -length / 2 + 0.07, 0.42, 0, material],
+    [0.14, 0.34, 0.8, length / 2 - 0.07, 0.42, 0, material],
+    ...legs(length / 2 - 0.1, 0.3, 0.2),
   ];
-  for (const [x0, x1, z0, z1] of sofas) add(box(x0, x1, z0, z1, 0.75, materials.sofa));
-  const lowTables = [
-    [-13.6, -13.0, -3.4, -1.6], [-13.6, -13.0, -0.2, 1.0], [-13.6, -13.0, 1.7, 2.6],
-    [-13.6, -13.0, 3.1, 4.0], [-9.3, -8.3, -4.1, -3.7],
+  const armchair = (material) => [
+    [0.62, 0.18, 0.6, 0, 0.36, 0.03, material],
+    [0.62, 0.42, 0.12, 0, 0.62, -0.27, material],
+    [0.08, 0.2, 0.6, -0.31, 0.5, 0, material],
+    [0.08, 0.2, 0.6, 0.31, 0.5, 0, material],
+    ...legs(0.26, 0.24, 0.27),
   ];
-  for (const [x0, x1, z0, z1] of lowTables) add(box(x0, x1, z0, z1, 0.45, materials.lowTable));
-  const poufGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.42, 20);
-  const poufs = [
-    ...[-3.2, -2.3, -1.5, -0.6, 0.3, 1.1, 2.0, 2.9, 3.8].map((z) => [-12.1, z]),
-    [-9.9, -3.9], [-8.0, -3.9],
+  const lowTable = (lengthZ) => [
+    [0.6, 0.04, lengthZ, 0, 0.46, 0, teak],
+    [0.26, 0.006, lengthZ * 0.55, 0, 0.483, 0, materials.cloth], // hvit løper
+    ...legs(0.24, lengthZ / 2 - 0.1, 0.46),
   ];
-  for (const [x, z] of poufs) {
-    const pouf = new THREE.Mesh(poufGeometry, materials.sofa);
-    pouf.position.set(x, 0.21, z);
-    pouf.castShadow = true;
-    add(pouf);
+  const green = standard(0x2f4034, { roughness: 0.95 });
+  const olive = standard(0x6c7355, { roughness: 0.95 });
+  const teal = standard(0x2d5a5e, { roughness: 0.95 });
+  const striped = standard(0x6a5140, { roughness: 0.95 });
+  const floral = standard(0xbcae90, { roughness: 0.95 });
+  const faceEast = Math.PI / 2;
+  const faceWest = -Math.PI / 2;
+  for (const z of [3.15, 0, -2.4]) {
+    furniture(sofa(2.3, green), west + 0.5, z, faceEast);
+    furniture(lowTable(1.9), west + 1.55, z, 0);
   }
-  add(box(-11.2, -10.3, -4.7, -4.3, 1.8, materials.lowTable)); // skap
-  add(box(-12.8, -11.7, 4.6, 4.95, 0.9, materials.lowTable)); // kommode
-  guide(label('Salong', -11.2, -2.2, 0.02, 0.5));
+  furniture(sofa(2.1, olive), -12.9, -south + 0.5, 0); // sofaen langs nordveggen
+  furniture(lowTable(1.2), -12.9, -south + 1.5, Math.PI / 2);
+  const chairs = [
+    [4.3, green, 0.5], [2.75, teal, 0], [0.75, olive, 0.15], [-0.45, olive, -0.1],
+    [-1.75, striped, 0], [-2.9, green, 0], [-3.9, olive, -0.5],
+  ];
+  for (const [z, material, turn] of chairs) furniture(armchair(material), west + 2.65, z, faceWest + turn);
+  furniture(armchair(green), west + 0.6, -4.05, faceEast - 0.5);
+  furniture(armchair(floral), -9.6, -south + 0.55, 0.15);
+  furniture(armchair(floral), -8.7, -south + 0.55, -0.15);
 
-  // Tre vinduer med hvite gardiner i vestveggen, som på bildene.
+  // Mørkt hjørneskap i sørvest, skjenk ved nordveggen og hylle med kurver i nordvest.
+  const darkWood = standard(0x2e2018, { roughness: 0.7 });
+  const mahogany = standard(0x4a2418, { roughness: 0.5 });
+  add(
+    box(west + 0.1, west + 1.15, south - 0.7, south - 0.05, 2.1, darkWood),
+    box(west + 0.06, west + 1.19, south - 0.74, south - 0.05, 0.08, darkWood, 2.1),
+    box(west + 0.12, west + 1.13, south - 0.72, south - 0.7, 0.04, materials.frame, 1.0),
+    box(west + 0.62, west + 0.64, south - 0.72, south - 0.7, 1.9, materials.frame, 0.1),
+    box(-11.3, -10.2, -south + 0.05, -south + 0.5, 1.1, mahogany),
+    box(-11.0, -10.5, -south + 0.1, -south + 0.4, 0.35, darkWood, 1.1),
+    box(west + 0.08, west + 0.6, -south + 0.08, -south + 0.45, 0.04, materials.metal, 0.45),
+    box(west + 0.08, west + 0.6, -south + 0.08, -south + 0.45, 0.04, materials.metal, 0.9),
+    box(west + 0.08, west + 0.12, -south + 0.08, -south + 0.45, 0.9, materials.metal),
+    box(west + 0.56, west + 0.6, -south + 0.08, -south + 0.45, 0.9, materials.metal),
+  );
+  const basketMaterial = standard(0xb5682e, { roughness: 0.8 });
+  for (const [x, y, radius] of [[west + 0.22, 0.94, 0.11], [west + 0.45, 0.94, 0.13], [west + 0.34, 0.49, 0.14]]) {
+    const basket = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.2, 14), basketMaterial);
+    basket.position.set(x, y + 0.1, -south + 0.27);
+    add(basket);
+  }
+  guide(label('Salong', -11.6, 0.6, 0.02, 0.5));
+
+  // Vestveggen: tre lave vinduer med oppbundne gardiner, og et høyt vindu i gavlen
+  // med lange, hvite draperinger som deles og bindes opp på hver side.
+  const ridge = state.height;
   for (const z of [-3, 0, 3]) {
     add(
-      box(west + 0.01, west + 0.05, z - 0.55, z + 0.55, 1.1, materials.windowFrame, 1.25),
-      box(west + 0.05, west + 0.07, z - 0.45, z + 0.45, 0.9, materials.windowPane, 1.35),
-      box(west + 0.07, west + 0.11, z - 0.85, z - 0.5, 1.6, materials.cloth, 0.95),
-      box(west + 0.07, west + 0.11, z + 0.5, z + 0.85, 1.6, materials.cloth, 0.95),
+      box(west + 0.01, west + 0.05, z - 0.55, z + 0.55, 0.85, materials.windowFrame, 1.2),
+      box(west + 0.05, west + 0.07, z - 0.47, z + 0.47, 0.69, materials.windowPane, 1.28),
+      box(west + 0.07, west + 0.11, z - 0.8, z - 0.42, 0.75, materials.cloth, 1.4),
+      box(west + 0.07, west + 0.11, z + 0.42, z + 0.8, 0.75, materials.cloth, 1.4),
+      box(west + 0.07, west + 0.11, z - 0.8, z - 0.62, 0.65, materials.cloth, 0.78),
+      box(west + 0.07, west + 0.11, z + 0.62, z + 0.8, 0.65, materials.cloth, 0.78),
+      box(west + 0.05, west + 0.14, z - 0.62, z + 0.62, 0.1, materials.beam, 1.1),
     );
   }
+  const highTop = Math.max(3.6, Math.min(5.3, ridge - 0.9));
+  add(
+    box(west + 0.01, west + 0.05, -0.55, 0.55, highTop - 3.1, materials.windowFrame, 3.1),
+    box(west + 0.05, west + 0.07, -0.47, 0.47, highTop - 3.26, materials.windowPane, 3.18),
+  );
+  for (const side of [-1, 1]) {
+    const x = west + 0.16;
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(x, highTop + 0.1, side * 0.3),
+      new THREE.Vector3(x, 2.6, side * 0.45),
+      new THREE.Vector3(x, 1.55, side * 1.6),
+    );
+    const positions = [];
+    const indices = [];
+    const steps = 18;
+    for (let i = 0; i <= steps; i++) {
+      const point = curve.getPoint(i / steps);
+      const half = (0.56 - 0.34 * (i / steps)) / 2;
+      positions.push(point.x, point.y, point.z - half, point.x, point.y, point.z + half);
+      if (i < steps) indices.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setIndex(indices);
+    add(new THREE.Mesh(geometry, materials.drape));
+    const z = side * 1.6;
+    add(box(west + 0.1, west + 0.18, z - 0.11, z + 0.11, 1.15, materials.cloth, 0.4));
+  }
+  // Lyslenker i buer på gavlveggen
+  const swag = (from, to, sag, count) => {
+    const start = new THREE.Vector3(...from);
+    const end = new THREE.Vector3(...to);
+    const middle = start.clone().add(end).multiplyScalar(0.5);
+    middle.y -= sag;
+    const curve = new THREE.QuadraticBezierCurve3(start, middle, end);
+    add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.008, 4), materials.dark));
+    for (let i = 0; i < count; i++) {
+      const bulb = new THREE.Mesh(geometries.bulb, materials.bulb);
+      bulb.position.copy(curve.getPoint((i + 0.5) / count));
+      bulb.position.y -= 0.05;
+      add(bulb);
+    }
+  };
+  const gableY = (z, drop) => EAVE + (ridge - EAVE) * (1 - Math.abs(z) / south) - drop;
+  const lightX = west + 0.22;
+  swag([lightX, 2.6, -4.8], [lightX, 2.75, 0], 0.5, 9);
+  swag([lightX, 2.75, 0], [lightX, 2.6, 4.8], 0.5, 9);
+  swag([lightX, gableY(3.6, 0.5), -3.6], [lightX, gableY(0, 0.9), 0], 0.35, 6);
+  swag([lightX, gableY(0, 0.9), 0], [lightX, gableY(3.6, 0.5), 3.6], 0.35, 6);
+  // Lykter mellom vinduene, og vevde tepper og bilder i nordvesthjørnet
+  add(
+    box(west + 0.03, west + 0.13, 3.92, 4.04, 0.3, materials.dark, 1.4),
+    box(west + 0.03, west + 0.13, -4.0, -3.9, 0.3, materials.dark, 1.4),
+    box(west + 0.02, west + 0.05, -4.3, -4.06, 0.26, standard(0x7c3b34), 1.42),
+    box(west + 0.02, west + 0.05, -4.52, -4.34, 0.85, standard(0x40201c), 1.3),
+    box(west + 0.02, west + 0.05, -4.92, -4.58, 0.8, standard(0x2f5c6e), 1.35),
+    box(-14.5, -13.95, -south + 0.02, -south + 0.06, 0.7, materials.frame, 1.5),
+    box(-14.45, -14.0, -south + 0.06, -south + 0.07, 0.6, standard(0x9db7a8), 1.55),
+    box(-13.75, -13.2, -south + 0.02, -south + 0.06, 0.45, materials.frame, 1.6),
+    box(-13.7, -13.25, -south + 0.06, -south + 0.07, 0.35, standard(0xc9b79a), 1.65),
+  );
 
   // Dører: låvedøra i øst, og døra til WC og kjøkken i sør.
   const barnDoor = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), materials.door);
