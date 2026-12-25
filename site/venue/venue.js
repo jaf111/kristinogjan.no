@@ -150,7 +150,7 @@ function randomSource(seed) {
 // Bordkledning tegnet på et lerret. 512 px tilsvarer TILE meter.
 // Bordene har ulik bredde, svak fargeforskjell, årer og kvister, slik at flaten
 // ligner værbitt treverk og ikke striper. Gir også et relieffkart for sprekkene.
-function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = false }) {
+function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = false, worn = false }) {
   const size = 512;
   const random = randomSource(seed);
   const colorCanvas = document.createElement('canvas');
@@ -164,6 +164,10 @@ function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = 
   };
   bump.fillStyle = '#c8c8c8';
   bump.fillRect(0, 0, size, size);
+  // Slitte gulv er blanke noen steder og matte andre: eget kart for glansen.
+  const roughCanvas = worn ? document.createElement('canvas') : null;
+  const rough = roughCanvas ? roughCanvas.getContext('2d') : null;
+  if (roughCanvas) { roughCanvas.width = size; roughCanvas.height = size; }
 
   let offset = 0;
   while (offset < size) {
@@ -180,6 +184,11 @@ function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = 
     const [r, g, b] = [tone[0] * shade + warm, tone[1] * shade, tone[2] * shade - warm].map((c) => clamp(Math.round(c), 0, 255));
     color.fillStyle = `rgb(${r}, ${g}, ${b})`;
     rect(color, offset, 0, width, size);
+    if (rough) {
+      const grey = Math.round(120 + random() * 80);
+      rough.fillStyle = `rgb(${grey}, ${grey}, ${grey})`;
+      rect(rough, offset, 0, width, size);
+    }
     // Årer: mange tynne, svake streker langs bordet
     for (let i = 0; i < 14; i++) {
       const dark = random() < 0.7;
@@ -209,6 +218,25 @@ function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = 
     rect(bump, offset, 0, 2.5, size);
     offset += width;
   }
+  if (rough) {
+    for (let i = 0; i < 46; i++) {
+      const glossy = random() < 0.5;
+      const cx = random() * size;
+      const cy = random() * size;
+      const rx = 14 + random() * 60;
+      const ry = 8 + random() * 30;
+      rough.fillStyle = glossy ? `rgba(70, 70, 70, ${0.25 + random() * 0.3})` : `rgba(235, 235, 235, ${0.2 + random() * 0.3})`;
+      rough.beginPath();
+      rough.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      rough.fill();
+      if (!glossy) {
+        color.fillStyle = `rgba(150, 140, 126, ${0.05 + random() * 0.1})`;
+        color.beginPath();
+        color.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        color.fill();
+      }
+    }
+  }
 
   const finish = (source, isColor) => {
     const texture = new THREE.CanvasTexture(source);
@@ -218,7 +246,9 @@ function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = 
     texture.anisotropy = 8;
     return texture;
   };
-  return { map: finish(colorCanvas, true), bumpMap: finish(bumpCanvas, false), bumpScale: 1.5 };
+  const result = { map: finish(colorCanvas, true), bumpMap: finish(bumpCanvas, false), bumpScale: 1.5 };
+  if (roughCanvas) result.roughnessMap = finish(roughCanvas, false);
+  return result;
 }
 
 // Låvedøra sett fra innsiden: to dørblad med kryssbånd.
@@ -323,6 +353,10 @@ for (const x of [-12, -7, -2, 3, 8, 12.5]) {
 const windowLight = new THREE.SpotLight(0xbcd6ff, 60, 22, 1.1, 1, 1.6);
 windowLight.position.set(-14.4, 2.2, 0);
 windowLight.target.position.set(-6, 0, 0);
+windowLight.castShadow = true;
+windowLight.shadow.mapSize.set(1024, 1024);
+windowLight.shadow.bias = -0.002;
+windowLight.shadow.radius = 6;
 lampLight.add(windowLight, windowLight.target);
 scene.add(lampLight);
 
@@ -382,7 +416,7 @@ function glowing(material, strength) {
 }
 
 const materials = {
-  floor: standard(0xffffff, { ...woodTexture({ base: [104, 74, 50], boardPx: 26, vertical: false, seed: 11, contrast: 0.26, varied: true }), roughness: 0.42, envMapIntensity: 1.3 }),
+  floor: standard(0xffffff, { ...woodTexture({ base: [104, 74, 50], boardPx: 26, vertical: false, seed: 11, contrast: 0.26, varied: true, worn: true }), roughness: 0.8, envMapIntensity: 1.3 }),
   wall: standard(0xffffff, { ...woodTexture({ base: [156, 118, 80], boardPx: 30, vertical: true, seed: 23, contrast: 0.22, varied: true }), roughness: 0.95 }),
   ceiling: standard(0xffffff, { ...woodTexture({ base: [214, 186, 146], boardPx: 36, vertical: false, seed: 37, contrast: 0.1 }), roughness: 0.95 }),
   beam: standard(0x8f6a45, { roughness: 0.9 }),
@@ -444,9 +478,26 @@ function mergeBoxes(boxes) {
   return geometry;
 }
 
+// Duken faller i myke folder som blir dypere ned mot gulvet.
+function foldedSkirt(radius, height) {
+  const geometry = new THREE.CylinderGeometry(radius, radius, height, 112, 8, true);
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const down = 0.5 - position.getY(i) / height;
+    const angle = Math.atan2(z, x);
+    const scale = 1 + down * (0.045 + 0.04 * Math.sin(angle * 16) + 0.015 * Math.sin(angle * 7 + 1));
+    position.setX(i, x * scale);
+    position.setZ(i, z * scale);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 const geometries = {
   roundTop: new THREE.CylinderGeometry(TYPES.round.radius, TYPES.round.radius, 0.03, 48),
-  roundSkirt: new THREE.CylinderGeometry(TYPES.round.radius, TYPES.round.radius + 0.05, 0.73, 48, 1, true),
+  roundSkirt: foldedSkirt(TYPES.round.radius, 0.73),
   chair: mergeBoxes([
     [0.42, 0.04, 0.42, 0, 0.46, 0], // sete
     [0.42, 0.4, 0.03, 0, 0.74, 0.2], // rygg
