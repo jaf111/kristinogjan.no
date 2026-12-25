@@ -132,10 +132,18 @@
     <section id="kart" class="section">
       <p class="eyebrow">Kart</p>
       <h2>Her skjer det</h2>
+      <input class="map-switch__input" type="radio" name="kartvalg" id="kart-helg" checked>
+      <input class="map-switch__input" type="radio" name="kartvalg" id="kart-historie">
+      <div class="map-switch">
+        <label for="kart-helg">Bryllupshelgen</label>
+        <label for="kart-historie">Vårt Trondheim</label>
+      </div>
+
+      <div class="map-view map-view--helg">
       <p class="lead">
         Tallene på kartene er de samme som i programmet. Det første kartet viser
         hele strekningen fra Trondheim til Stjørdal, der også flyplassen ligger.
-        Det andre viser sentrum, der hotellet ligger ved Nidelva, rett ved kirken.
+        Det andre viser sentrum, med togstasjonen, hotellet ved Nidelva og gangveien til kirken.
       </p>
 
       <figure class="map">
@@ -171,6 +179,7 @@
             <path d="M0 -10L2.5 -3L10 2V4L2.5 2.5L2 7.5L4.5 9.5V10.5L0 9.5L-4.5 10.5V9.5L-2 7.5L-2.5 2.5L-10 4V2L-2.5 -3Z"/>
           </g>
           <text class="map__label map__label--small" x="590" y="164" text-anchor="middle">Værnes</text>
+          <text class="map__sub" x="634" y="181" text-anchor="end">(Trondheim flyplass)</text>
 
           <g class="map__pin" transform="translate(572 62)">
             <circle r="15"/><text y="6" text-anchor="middle">1</text>
@@ -183,7 +192,6 @@
           <g class="map__pin" transform="translate(174 164)">
             <circle r="13"/><text y="6" text-anchor="middle">2</text>
           </g>
-          <text class="map__label map__label--small" x="196" y="206">Sentrum</text>
 
           <g class="map__pin" transform="translate(164 262)">
             <circle r="15"/><text y="6" text-anchor="middle">3</text>
@@ -194,42 +202,53 @@
 
       <figure class="map">
         <h3 class="map__title">Utsnitt: Trondheim sentrum</h3>
-        <svg class="map__svg" viewBox="0 0 640 310" role="img" aria-labelledby="utsnitt-tittel utsnitt-beskrivelse">
+        <svg class="map__svg" viewBox="0 0 640 440" role="img" aria-labelledby="utsnitt-tittel utsnitt-beskrivelse">
           <title id="utsnitt-tittel">Utsnitt av Trondheim sentrum</title>
           <desc id="utsnitt-beskrivelse">
-            Nidelva renner nordover gjennom sentrum. Scandic Nidelven ligger på
-            vestbredden av elva. Bakke kirke ligger på østbredden ved Bakke bru,
-            noen minutter til fots fra hotellet.
+            Nidelva renner nordover mot havna. Scandic Nidelven ligger på
+            vestbredden, nord for kanalen og like øst for togstasjonen. Bakke
+            kirke ligger på østsiden av elva, ved Innherredsveien. Gangveien
+            mellom dem går gjennom Solsiden og over gangbrua, omtrent ti minutter.
           </desc>
 
-          <rect class="map__land" width="640" height="310" rx="6"/>
-          <path class="map__street" d="M0 176L346 214M394 224L640 252"/>
-          <path class="map__street" d="M418 310L404 240M300 0L322 70"/>
-          <path class="map__river map__river--wide" d="M150 330C240 304 330 282 366 222C388 180 362 130 372 84C378 50 384 20 392 -20"/>
-          <path class="map__bridge" d="M344 214L396 225"/>
-          <text class="map__water-name" x="232" y="300" transform="rotate(-17 232 300)">Nidelva</text>
-          <text class="map__area" x="60" y="110">Midtbyen</text>
-          <text class="map__area" x="468" y="70">Solsiden</text>
-          <text class="map__area" x="452" y="292">Bakklandet</text>
-          <text class="map__note" x="330" y="246" text-anchor="end">Bakke bru</text>
+          <rect class="map__land" width="640" height="440" rx="6"/>
+          <path class="map__rail" d="M0 44C120 38 240 24 348 18L640 10"/>
+          <path class="map__street" d="M0 296L195 306L256 344M322 380L334 390L640 142"/>
+          <path class="map__street" d="M195 306L236 196L262 118"/>
+          <path class="map__river map__river--canal" d="M-10 160L318 168"/>
+          <path class="map__water" d="M350 84L486 80L498 112L350 122Z"/>
+          <path class="map__river map__river--mid" d="M270 450C282 400 292 350 300 300C308 250 312 200 318 160C324 110 338 60 352 -10"/>
+          <path class="map__bridge" d="M254 343L324 381"/>
+          <path class="map__bridge map__bridge--foot" d="M290 127L354 138"/>
+          <path class="map__bridge" d="M243 148L231 186"/>
 
-          <path class="map__route" d="M334 102C344 150 344 186 348 212L392 222"/>
-          <text class="map__note" x="318" y="160" text-anchor="end">noen minutter til fots</text>
+          <text class="map__water-name" x="300" y="318" transform="rotate(-80 300 318)">Nidelva</text>
+          <text class="map__water-name" x="44" y="170">Kanalen</text>
+          <text class="map__area" x="40" y="246">Midtbyen</text>
+          <text class="map__area" x="376" y="62">Solsiden</text>
+          <text class="map__area" x="400" y="428">Bakklandet</text>
+          <text class="map__note" x="244" y="378" text-anchor="end">Bakke bru</text>
 
-          <g class="map__compass" transform="translate(606 268)">
+          <path class="map__route" d="M395 341L473 264L400 184L354 138L290 127L276 112"/>
+          <text class="map__note" x="488" y="318">ca. 10 min til fots</text>
+
+          <g class="map__compass" transform="translate(606 396)">
             <path d="M0 -22L7 6L0 1L-7 6Z"/>
             <text x="0" y="24" text-anchor="middle">N</text>
           </g>
 
-          <g class="map__pin" transform="translate(330 84)">
+          <circle class="map__dot" cx="44" cy="70" r="7"/>
+          <text class="map__label map__label--small" x="30" y="102">Togstasjonen</text>
+
+          <g class="map__pin" transform="translate(270 100)">
             <circle r="17"/><text y="7" text-anchor="middle">4</text>
           </g>
-          <text class="map__label" x="304" y="92" text-anchor="end">Scandic Nidelven</text>
+          <text class="map__label" x="292" y="72" text-anchor="end">Scandic Nidelven</text>
 
-          <g class="map__pin" transform="translate(412 228)">
+          <g class="map__pin" transform="translate(395 341)">
             <circle r="17"/><text y="7" text-anchor="middle">2</text>
           </g>
-          <text class="map__label" x="438" y="236">Bakke kirke</text>
+          <text class="map__label" x="420" y="378">Bakke kirke</text>
         </svg>
         <figcaption>Skissekart tegnet etter virkelig geografi, men ikke i nøyaktig målestokk.</figcaption>
       </figure>
@@ -276,6 +295,129 @@
           </div>
         </li>
       </ol>
+      </div>
+
+      <div class="map-view map-view--historie">
+      <p class="lead">
+        Steder i Trondheim som betyr noe for oss. Hjertene viser hvor vi møttes
+        og hvor vi hadde vår første date. De grønne punktene er kjente steder i byen.
+      </p>
+
+      <figure class="map">
+        <svg class="map__svg" viewBox="0 0 640 420" role="img" aria-labelledby="historie-tittel historie-beskrivelse">
+          <title id="historie-tittel">Kart over våre steder i Trondheim</title>
+          <desc id="historie-beskrivelse">
+            Nidelva renner i en bue rundt Midtbyen. Nidarosdomen ligger sør i
+            Midtbyen. Gamle Bybro går over elva til Bakklandet, der vi møttes for
+            andre gang og hadde vår første date. Samfundet, der vi møttes første
+            gang, ligger sør for Elgeseter bru, og NTNU Gløshaugen ligger sørøst for det.
+          </desc>
+
+          <rect class="map__land" width="640" height="420" rx="6"/>
+          <path class="map__street" d="M250 264L262 420"/>
+          <path class="map__river map__river--wide map__river--city" d="M96 440C92 380 80 320 110 272C140 232 220 236 290 244C350 250 410 262 440 214C462 176 448 110 456 60C460 30 464 0 468 -20"/>
+          <path class="map__bridge" d="M250 218L250 264"/>
+          <path class="map__bridge" d="M430 172L474 172"/>
+          <text class="map__water-name" x="296" y="253" transform="rotate(4 296 253)">Nidelva</text>
+          <text class="map__area" x="150" y="112">Midtbyen</text>
+          <text class="map__area" x="506" y="172">Bakklandet</text>
+          <text class="map__note" x="238" y="302" text-anchor="end">Elgeseter bru</text>
+
+          <g class="map__compass" transform="translate(36 40)">
+            <path d="M0 -22L7 6L0 1L-7 6Z"/>
+            <text x="0" y="24" text-anchor="middle">N</text>
+          </g>
+
+          <circle class="map__dot" cx="340" cy="206" r="7"/>
+          <text class="map__label" x="326" y="213" text-anchor="end">Nidarosdomen</text>
+
+          <circle class="map__dot" cx="452" cy="172" r="7"/>
+          <text class="map__label map__label--small" x="420" y="164" text-anchor="end">Gamle Bybro</text>
+
+          <circle class="map__dot" cx="410" cy="366" r="7"/>
+          <text class="map__label" x="426" y="374">NTNU Gløshaugen</text>
+
+          <g class="map__pin" transform="translate(490 34)">
+            <circle r="13"/><text y="6" text-anchor="middle">2</text>
+          </g>
+          <text class="map__label map__label--small" x="510" y="41">Bakke kirke</text>
+
+          <g class="map__heart" transform="translate(284 300) scale(1.3)">
+            <path d="M0 15C-19 3 -18 -14 -9 -14C-4 -14 0 -10 0 -6C0 -10 4 -14 9 -14C18 -14 19 3 0 15Z"/><text y="4" text-anchor="middle">1</text>
+          </g>
+          <text class="map__label map__label--small" x="310" y="300">Første møte</text>
+          <text class="map__note" x="310" y="322">Samfundet</text>
+
+          <g class="map__heart" transform="translate(498 112) scale(1.3)">
+            <path d="M0 15C-19 3 -18 -14 -9 -14C-4 -14 0 -10 0 -6C0 -10 4 -14 9 -14C18 -14 19 3 0 15Z"/><text y="4" text-anchor="middle">2</text>
+          </g>
+          <text class="map__label map__label--small" x="524" y="119">Andre møte</text>
+
+          <g class="map__heart" transform="translate(498 226) scale(1.3)">
+            <path d="M0 15C-19 3 -18 -14 -9 -14C-4 -14 0 -10 0 -6C0 -10 4 -14 9 -14C18 -14 19 3 0 15Z"/><text y="4" text-anchor="middle">3</text>
+          </g>
+          <text class="map__label map__label--small" x="524" y="233">Første date</text>
+        </svg>
+        <figcaption>Skissekart, ikke i nøyaktig målestokk. Hjertene på Bakklandet er plassert omtrentlig.</figcaption>
+      </figure>
+
+      <ol class="places">
+        <li class="place">
+          <span class="pin pin--heart"><svg viewBox="-20 -17 40 34" aria-hidden="true"><path d="M0 15C-19 3 -18 -14 -9 -14C-4 -14 0 -10 0 -6C0 -10 4 -14 9 -14C18 -14 19 3 0 15Z"/></svg><span>1</span></span>
+          <div>
+            <h3>Første møte</h3>
+            <p>Studentersamfundet, Elgeseter gate 1.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Studentersamfundet+i+Trondhjem" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin pin--heart"><svg viewBox="-20 -17 40 34" aria-hidden="true"><path d="M0 15C-19 3 -18 -14 -9 -14C-4 -14 0 -10 0 -6C0 -10 4 -14 9 -14C18 -14 19 3 0 15Z"/></svg><span>2</span></span>
+          <div>
+            <h3>Andre møte</h3>
+            <p>Bakklandet. Adresse kommer.</p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin pin--heart"><svg viewBox="-20 -17 40 34" aria-hidden="true"><path d="M0 15C-19 3 -18 -14 -9 -14C-4 -14 0 -10 0 -6C0 -10 4 -14 9 -14C18 -14 19 3 0 15Z"/></svg><span>3</span></span>
+          <div>
+            <h3>Første date</h3>
+            <p>Bakklandet. Adresse kommer.</p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin pin--dot" aria-hidden="true"></span>
+          <div>
+            <h3>Nidarosdomen</h3>
+            <p>Katedralen sør i Midtbyen.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Nidarosdomen" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin pin--dot" aria-hidden="true"></span>
+          <div>
+            <h3>Gamle Bybro</h3>
+            <p>Brua mellom Midtbyen og Bakklandet, også kalt Lykkens portal.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Gamle+Bybro+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin pin--dot" aria-hidden="true"></span>
+          <div>
+            <h3>Bakklandet</h3>
+            <p>Trehusene og brosteinsgatene på østsiden av Nidelva.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bakklandet+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin pin--dot" aria-hidden="true"></span>
+          <div>
+            <h3>NTNU Gløshaugen</h3>
+            <p>Universitetet på høyden sør for sentrum.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=NTNU+Gl%C3%B8shaugen" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+      </ol>
+      </div>
     </section>
 
     <section id="hotell" class="section section--narrow section--tint">

@@ -399,3 +399,52 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .map__river--wide { stroke-width: 36; stroke-linecap: butt; }
 .map__street { fill: none; stroke: #e2d5bf; stroke-width: 7; stroke-linecap: round; }
 .map__bridge { fill: none; stroke: #b9a88c; stroke-width: 7; }
+
+/* Kartbytte: bryllupshelgen eller våre steder i Trondheim (uten skript) */
+
+.map-switch__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.map-switch { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1.6rem; }
+.map-switch label {
+  cursor: pointer;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+#kart-helg:checked ~ .map-switch label[for="kart-helg"],
+#kart-historie:checked ~ .map-switch label[for="kart-historie"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+#kart-helg:focus-visible ~ .map-switch label[for="kart-helg"],
+#kart-historie:focus-visible ~ .map-switch label[for="kart-historie"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+#kart-helg:checked ~ .map-view--historie,
+#kart-historie:checked ~ .map-view--helg { display: none; }
+
+.map__river--city { stroke-width: 30; }
+.map__dot { fill: var(--moss); stroke: #fbf7f0; stroke-width: 3; }
+.map__heart path { fill: var(--accent); stroke: #fbf7f0; stroke-width: 2; }
+.map__heart text { font-family: var(--sans); font-size: 12px; font-weight: 500; fill: #fff; }
+.pin--heart { position: relative; background: none; }
+.pin--heart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pin--heart path { fill: var(--accent); }
+.pin--heart span { position: relative; top: -0.05rem; font-size: 0.7rem; }
+.pin--dot { background: var(--moss); transform: scale(0.5); }
+.map-switch + .map-view .lead, .map-view--historie .lead { margin-top: 1.6rem; }
+
+/* Utsnitt: jernbane, kanal, gangbru og undertekst */
+
+.map__rail { fill: none; stroke: #b9a88c; stroke-width: 3; stroke-dasharray: 11 5; }
+.map__river--canal { stroke-width: 34; stroke-linecap: butt; }
+.map__river--mid { stroke-width: 56; stroke-linecap: butt; }
+.map__bridge--foot { stroke-width: 4; }
+.map__sub { font-family: var(--sans); font-size: 13px; fill: var(--ink-soft); }
