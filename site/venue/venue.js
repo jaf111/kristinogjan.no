@@ -22,8 +22,20 @@ const TYPES = {
   round: { code: 0, label: 'Rundt bord', seats: 8, maxSeats: 10, radius: 0.8 },
   long3: { code: 1, label: 'Langbord 5,4 m', seats: 8, maxSeats: 18, width: 5.4, depth: 0.6 },
   long4: { code: 2, label: 'Langbord 7,2 m', seats: 10, maxSeats: 24, width: 7.2, depth: 0.6 },
+  // Ting til utsiden. De har ingen sitteplasser i tellingen, og kan også stå inne.
+  standing: { code: 3, label: 'Ståbord', seats: 0, maxSeats: 0, outdoor: true, ring: [0.7, 0.7] },
+  bench: { code: 4, label: 'Benk', seats: 0, maxSeats: 0, outdoor: true, ring: [1.15, 0.55] },
+  arch: { code: 5, label: 'Blomsterbue', seats: 0, maxSeats: 0, outdoor: true, ring: [1.3, 0.6] },
+  lantern: { code: 6, label: 'Lykt', seats: 0, maxSeats: 0, outdoor: true, ring: [0.4, 0.4] },
+  planter: { code: 7, label: 'Blomsterkrukke', seats: 0, maxSeats: 0, outdoor: true, ring: [0.55, 0.55] },
+  sign: { code: 8, label: 'Velkomstskilt', seats: 0, maxSeats: 0, outdoor: true, ring: [0.65, 0.65] },
+  firepit: { code: 9, label: 'Bålpanne', seats: 0, maxSeats: 0, outdoor: true, ring: [0.75, 0.75] },
 };
-const TYPE_BY_CODE = ['round', 'long3', 'long4'];
+const TYPE_BY_CODE = ['round', 'long3', 'long4', 'standing', 'bench', 'arch', 'lantern', 'planter', 'sign', 'firepit'];
+
+// Området man kan gå og plassere ting på. Låven ligger midt i, med tunet mot øst.
+const GROUND = { minX: -28, maxX: 46, minZ: -22, maxZ: 22 };
+const SHELL = 0.12; // Tykkelsen på ytterveggen
 
 const PRESETS = {
   // Gårdens eksempeloppsett, lest av fra tegningene deres.
@@ -165,7 +177,7 @@ function woodTexture({ base, boardPx, vertical, seed }) {
 }
 
 // Låvedøra sett fra innsiden: to dørblad med kryssbånd.
-function doorTexture() {
+function doorTexture(plank = [150, 98, 56], trim = '#6a4424') {
   const textureCanvas = document.createElement('canvas');
   textureCanvas.width = 512;
   textureCanvas.height = 512;
@@ -173,12 +185,12 @@ function doorTexture() {
   const random = randomSource(7);
   for (let x = 0; x < 512; x += 24) {
     const shade = 0.8 + random() * 0.25;
-    context.fillStyle = `rgb(${Math.round(150 * shade)}, ${Math.round(98 * shade)}, ${Math.round(56 * shade)})`;
+    context.fillStyle = `rgb(${Math.round(plank[0] * shade)}, ${Math.round(plank[1] * shade)}, ${Math.round(plank[2] * shade)})`;
     context.fillRect(x, 0, 24, 512);
     context.fillStyle = 'rgba(35, 20, 10, 0.5)';
     context.fillRect(x, 0, 2, 512);
   }
-  context.strokeStyle = '#6a4424';
+  context.strokeStyle = trim;
   context.lineWidth = 22;
   for (const left of [8, 264]) {
     context.strokeRect(left + 6, 14, 228, 484);
@@ -247,6 +259,19 @@ const materials = {
   curtain: standard(0xffffff, { transparent: true, opacity: 0.6, side: THREE.DoubleSide }),
   curtainLine: new THREE.LineDashedMaterial({ color: 0x3a2a1a, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.7 }),
   bulb: new THREE.MeshBasicMaterial({ color: 0xffe2a0 }),
+  // Utsiden
+  grass: standard(0x7f9c5c, { roughness: 1 }),
+  gravel: standard(0xb9b2a6, { roughness: 1 }),
+  redWall: standard(0xffffff, { map: woodTexture({ base: [150, 44, 34], boardPx: 32, vertical: true, seed: 71 }), roughness: 0.95 }),
+  roofOut: standard(0x4b4b4e, { roughness: 0.8 }),
+  trim: standard(0xf6f3ec),
+  outerDoor: standard(0xffffff, { map: doorTexture([158, 46, 36], '#f6f3ec') }),
+  trunk: standard(0xe6e2d8),
+  crown: standard(0x8fae5e, { roughness: 1 }),
+  terracotta: standard(0xa5674a),
+  metal: standard(0x2f2f31, { roughness: 0.5 }),
+  glow: new THREE.MeshBasicMaterial({ color: 0xffd27a }),
+  flame: new THREE.MeshBasicMaterial({ color: 0xff9a3c }),
   ring: new THREE.MeshBasicMaterial({ color: 0xd9e4b8, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
 };
 
@@ -288,7 +313,9 @@ const roofGroup = new THREE.Group(); // bjelker, lyslenker og draperinger
 const fixedGroup = new THREE.Group(); // scene, bar, salong og dører
 const guideGroup = new THREE.Group(); // rutenett og tekst, skjules når man går rundt
 const tableGroup = new THREE.Group();
-scene.add(roomGroup, roofGroup, fixedGroup, guideGroup, tableGroup);
+const groundGroup = new THREE.Group(); // gress, grus, låvebru, nabobygg og trær
+const exteriorGroup = new THREE.Group(); // låvens røde yttervegger og tak, vises utenfra og når man går
+scene.add(roomGroup, roofGroup, fixedGroup, guideGroup, tableGroup, groundGroup, exteriorGroup);
 
 const selectionRing = new THREE.Mesh(geometries.ring, materials.ring);
 selectionRing.visible = false;
@@ -449,11 +476,153 @@ function buildRoom() {
   bulbs.forEach(([x, y, z], index) => lights.setMatrixAt(index, matrix.makeTranslation(x, y, z)));
   roofGroup.add(lights);
 
-  sun.position.set(4, ridge + 10, -3);
-  sun.target.position.set(0, 0, 0);
-  const reach = halfL + 2;
+  buildExterior(ridge);
+
+  sun.position.set(12, ridge + 14, -6);
+  sun.target.position.set(8, 0, 0);
+  const reach = 40;
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: ridge + 25 });
   sun.shadow.camera.updateProjectionMatrix();
+}
+
+// Låven sett utenfra: røde vegger med hvite detaljer og mørkt tak, etter bildene.
+// Ytterflatene har bare en utside, så de ikke skjuler rommet når man står inne.
+function buildExterior(ridge) {
+  emptyGroup(exteriorGroup);
+  const add = (...objects) => exteriorGroup.add(...objects);
+  const xo = ROOM.length / 2 + SHELL;
+  const zo = ROOM.width / 2 + SHELL;
+  const top = ridge + 0.15;
+
+  const north = new THREE.Mesh(tileUV(new THREE.PlaneGeometry(xo * 2, EAVE), xo * 2, EAVE), materials.redWall);
+  north.position.set(0, EAVE / 2, -zo);
+  north.rotation.y = Math.PI;
+  const south = new THREE.Mesh(north.geometry, materials.redWall);
+  south.position.set(0, EAVE / 2, zo);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(-zo, 0);
+  shape.lineTo(zo, 0);
+  shape.lineTo(zo, EAVE);
+  shape.lineTo(0, top);
+  shape.lineTo(-zo, EAVE);
+  shape.closePath();
+  const gable = new THREE.ShapeGeometry(shape);
+  const uv = gable.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TILE, uv.getY(i) / TILE);
+  const west = new THREE.Mesh(gable, materials.redWall);
+  west.position.x = -xo;
+  west.rotation.y = -Math.PI / 2;
+  const east = new THREE.Mesh(gable, materials.redWall);
+  east.position.x = xo;
+  east.rotation.y = Math.PI / 2;
+  add(north, south, west, east);
+
+  // Taket med utstikk
+  const over = 0.45;
+  const xr = xo + 0.4;
+  const zr = zo + over;
+  const low = EAVE - (over * (top - EAVE)) / zo + 0.1;
+  const high = top + 0.1;
+  add(
+    quad([-xr, low, -zr], [-xr, high, 0], [xr, high, 0], [xr, low, -zr], materials.roofOut, 1, 1),
+    quad([xr, low, zr], [xr, high, 0], [-xr, high, 0], [-xr, low, zr], materials.roofOut, 1, 1),
+  );
+
+  // Hvite hjørnebord og vindskier
+  for (const [x, z] of [[-xo, -zo], [-xo, zo], [xo, -zo], [xo, zo]]) {
+    add(box(x - 0.08, x + 0.08, z - 0.08, z + 0.08, EAVE, materials.trim));
+  }
+  for (const x of [-xr, xr]) {
+    for (const side of [-1, 1]) {
+      const board = beam([x, low, side * zr], [x, high, 0], 0.06, 0.22);
+      board.material = materials.trim;
+      add(board);
+    }
+  }
+
+  // Låvedøra med hvite kryss, vinduer på hver side og et lite vindu i gavlen
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), materials.outerDoor);
+  door.position.set(xo + 0.02, 1.3, 0.1);
+  door.rotation.y = Math.PI / 2;
+  add(door);
+  add(
+    box(xo, xo + 0.06, -1.62, -1.5, 2.7, materials.trim),
+    box(xo, xo + 0.06, 1.7, 1.82, 2.7, materials.trim),
+    box(xo, xo + 0.06, -1.62, 1.82, 0.12, materials.trim, 2.6),
+  );
+  for (const [z, y, size] of [[-3.5, 1.5, 0.9], [3.7, 1.5, 0.9], [0.1, EAVE + 1.0, 0.7]]) {
+    add(
+      box(xo, xo + 0.05, z - size / 2, z + size / 2, size, materials.trim, y),
+      box(xo + 0.05, xo + 0.07, z - size / 2 + 0.08, z + size / 2 - 0.08, size - 0.16, materials.windowPane, y + 0.08),
+    );
+  }
+
+  // Tårnet på mønet
+  add(box(-0.45, 0.45, -0.45, 0.45, 0.9, materials.redWall, top - 0.1));
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.7, 4), materials.roofOut);
+  cap.position.set(0, top + 1.15, 0);
+  cap.rotation.y = Math.PI / 4;
+  add(cap);
+
+  // Tilbygget med kjøkken og WC på sørsiden
+  add(
+    box(-xo, -5, zo, zo + 5, 2.6, materials.redWall),
+    box(-xo - 0.2, -4.8, zo, zo + 5.2, 0.15, materials.roofOut, 2.6),
+  );
+}
+
+// Bakken rundt låven: gress, grusvei og tun, låvebru med rekkverk, et nabobygg og bjørker.
+function buildGround() {
+  const add = (...objects) => groundGroup.add(...objects);
+  const flat = (width, depth, x, z, y, material) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, y, z);
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+  const centerX = (GROUND.minX + GROUND.maxX) / 2;
+  add(flat(GROUND.maxX - GROUND.minX + 60, GROUND.maxZ - GROUND.minZ + 60, centerX, 0, -0.04, materials.grass));
+  add(flat(24, 5.4, 27, 0.1, -0.02, materials.gravel));
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(8, 40), materials.gravel);
+  yard.rotation.x = -Math.PI / 2;
+  yard.position.set(39, -0.025, 0.1);
+  yard.receiveShadow = true;
+  add(yard);
+
+  // Rekkverket langs låvebrua
+  const east = ROOM.length / 2;
+  for (const z of [-2.6, 2.8]) {
+    add(box(east + 0.6, east + 8.6, z - 0.04, z + 0.04, 0.1, materials.redWall, 0.95));
+    add(box(east + 0.6, east + 8.6, z - 0.03, z + 0.03, 0.08, materials.redWall, 0.5));
+    for (let x = east + 0.6; x <= east + 8.61; x += 2) add(box(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 1.05, materials.redWall));
+  }
+
+  // Nabobygget til venstre for veien, som på bildet av gårdsplassen
+  add(box(25, 37, -17, -10, 3.2, materials.redWall));
+  for (const side of [-1, 1]) {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.15, 4.5), materials.roofOut);
+    slab.position.set(31, 4.3, -13.5 + side * 1.75);
+    slab.rotation.x = side * 0.62;
+    slab.castShadow = true;
+    add(slab);
+  }
+
+  // Bjørker
+  const trunkGeometry = new THREE.CylinderGeometry(0.1, 0.16, 5, 10);
+  const crownGeometry = new THREE.SphereGeometry(2, 14, 10);
+  for (const [x, z, scale] of [[24, -8, 1], [33, 14, 1.2], [19.5, 9, 0.9], [43, -9, 1.1], [-22, -12, 1.2], [-20, 14, 1]]) {
+    const trunk = new THREE.Mesh(trunkGeometry, materials.trunk);
+    trunk.position.set(x, 2.5 * scale, z);
+    trunk.scale.setScalar(scale);
+    trunk.castShadow = true;
+    const crown = new THREE.Mesh(crownGeometry, materials.crown);
+    crown.position.set(x, 6 * scale, z);
+    crown.scale.set(scale, scale * 1.35, scale);
+    crown.castShadow = true;
+    add(trunk, crown);
+  }
 }
 
 // En boks gitt ved hjørnene på gulvet: x0..x1 og z0..z1.
@@ -585,8 +754,59 @@ function makeChair() {
   return new THREE.Mesh(geometries.chair, materials.chair);
 }
 
+// Ting til utsiden: ståbord, benk, blomsterbue, lykt, blomsterkrukke, skilt og bålpanne.
+function makeItem(type) {
+  const group = new THREE.Group();
+  const part = (geometry, material, x, y, z) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  };
+  if (type === 'standing') {
+    part(new THREE.CylinderGeometry(0.36, 0.36, 0.03, 28), materials.cloth, 0, 1.1, 0);
+    part(new THREE.CylinderGeometry(0.36, 0.2, 0.55, 28, 1, true), materials.cloth, 0, 0.82, 0);
+    part(new THREE.CylinderGeometry(0.2, 0.34, 0.55, 28, 1, true), materials.cloth, 0, 0.275, 0);
+  } else if (type === 'bench') {
+    part(new THREE.BoxGeometry(1.8, 0.06, 0.4), materials.lowTable, 0, 0.45, 0);
+    for (const x of [-0.75, 0.75]) part(new THREE.BoxGeometry(0.06, 0.45, 0.36), materials.lowTable, x, 0.225, 0);
+  } else if (type === 'arch') {
+    for (const x of [-0.95, 0.95]) part(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 10), materials.lowTable, x, 0.75, 0);
+    part(new THREE.TorusGeometry(0.95, 0.1, 8, 28, Math.PI), materials.leaves, 0, 1.5, 0);
+    for (let i = 0; i <= 8; i++) {
+      const angle = (i / 8) * Math.PI;
+      part(geometries.flower, i % 2 ? materials.flower : materials.cloth, Math.cos(angle) * 0.95, 1.5 + Math.sin(angle) * 0.95, 0.1).scale.setScalar(1.6);
+    }
+  } else if (type === 'lantern') {
+    part(new THREE.BoxGeometry(0.22, 0.04, 0.22), materials.metal, 0, 0.02, 0);
+    part(new THREE.BoxGeometry(0.15, 0.26, 0.15), materials.glow, 0, 0.17, 0);
+    part(new THREE.ConeGeometry(0.17, 0.1, 4), materials.metal, 0, 0.35, 0).rotation.y = Math.PI / 4;
+  } else if (type === 'planter') {
+    part(new THREE.CylinderGeometry(0.3, 0.22, 0.45, 20), materials.terracotta, 0, 0.225, 0);
+    part(new THREE.SphereGeometry(0.34, 14, 10), materials.leaves, 0, 0.62, 0);
+    for (const [x, y, z] of [[0.18, 0.85, 0.1], [-0.15, 0.9, -0.08], [0.02, 0.95, -0.2], [-0.1, 0.8, 0.22]]) {
+      part(geometries.flower, materials.flower, x, y, z).scale.setScalar(1.5);
+    }
+  } else if (type === 'sign') {
+    const board = part(new THREE.BoxGeometry(0.7, 0.95, 0.03), materials.trim, 0, 1.05, 0);
+    board.rotation.x = -0.14;
+    for (const x of [-0.3, 0.3]) part(new THREE.BoxGeometry(0.04, 1.5, 0.04), materials.lowTable, x, 0.75, 0.06).rotation.x = -0.14;
+    part(new THREE.BoxGeometry(0.04, 1.45, 0.04), materials.lowTable, 0, 0.7, -0.28).rotation.x = 0.3;
+  } else {
+    part(new THREE.CylinderGeometry(0.42, 0.24, 0.22, 20), materials.metal, 0, 0.45, 0);
+    for (let i = 0; i < 3; i++) {
+      const angle = (i / 3) * Math.PI * 2;
+      part(new THREE.CylinderGeometry(0.02, 0.02, 0.36, 6), materials.metal, Math.cos(angle) * 0.25, 0.18, Math.sin(angle) * 0.25);
+    }
+    part(new THREE.ConeGeometry(0.2, 0.5, 10), materials.flame, 0, 0.78, 0);
+  }
+  group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return group;
+}
+
 function makeTable(table) {
   const spec = TYPES[table.type];
+  if (spec.outdoor) return makeItem(table.type);
   const group = new THREE.Group();
   if (table.type === 'round') {
     const top = new THREE.Mesh(geometries.roundTop, materials.cloth);
@@ -656,17 +876,19 @@ function placeTable(index) {
 
 function placeRing(table) {
   const spec = TYPES[table.type];
-  const halfX = table.type === 'round' ? spec.radius + 0.75 : spec.width / 2 + 0.4;
-  const halfZ = table.type === 'round' ? spec.radius + 0.75 : spec.depth / 2 + 0.95;
+  let halfX = spec.radius + 0.75;
+  let halfZ = halfX;
+  if (spec.ring) [halfX, halfZ] = spec.ring;
+  else if (table.type !== 'round') { halfX = spec.width / 2 + 0.4; halfZ = spec.depth / 2 + 0.95; }
   selectionRing.scale.set(halfX, halfZ, 1);
   selectionRing.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(table.rot));
   selectionRing.position.set(table.x, 0.012, table.z);
 }
 
 function clampToRoom(table) {
-  const margin = 0.6;
-  table.x = clamp(table.x, -ROOM.length / 2 + margin, ROOM.length / 2 - margin);
-  table.z = clamp(table.z, -ROOM.width / 2 + margin, ROOM.width / 2 - margin);
+  // Alt kan stå både inne og ute, så grensen er området rundt låven, ikke veggene.
+  table.x = clamp(table.x, GROUND.minX + 1, GROUND.maxX - 1);
+  table.z = clamp(table.z, GROUND.minZ + 1, GROUND.maxZ - 1);
 }
 
 // ---------- Panelet ----------
@@ -692,27 +914,34 @@ const ui = {
 const HELP = {
   orbit: 'Dra for å snu modellen. Rull for å zoome. Høyreklikk og dra, eller hold Shift, for å flytte utsnittet. Dra et bord for å flytte det.',
   top: 'Dra for å flytte utsnittet. Rull for å zoome. Dra et bord for å flytte det.',
-  walk: 'Gå med piltastene eller W, A, S og D. Dra for å se deg rundt. Dobbeltklikk på gulvet for å gå dit.',
+  walk: 'Gå med piltastene eller W, A, S og D. Dra for å se deg rundt. Dobbeltklikk på bakken for å gå dit. Du kan gå rett ut gjennom låvedøra.',
+  outside: 'Dra for å snu modellen. Rull for å zoome. Høyreklikk og dra, eller hold Shift, for å flytte utsnittet. Dra en ting for å flytte den.',
 };
 
 function updateCount() {
   const seats = state.tables.reduce((sum, t) => sum + t.seats, 0);
-  ui.count.textContent = `${state.tables.length} bord, ${seats} plasser`;
+  const others = state.tables.filter((t) => TYPES[t.type].outdoor).length;
+  const tables = state.tables.length - others;
+  ui.count.textContent = `${tables} bord, ${seats} plasser` + (others ? `, ${others} andre ting` : '');
 }
 
 function updateSelection() {
   const table = selected !== null ? state.tables[selected] : null;
   if (!table) selected = null;
   selectionRing.visible = Boolean(table);
-  for (const control of [ui.rotate, ui.duplicate, ui.remove, ui.seats]) control.disabled = !table;
+  for (const control of [ui.rotate, ui.duplicate, ui.remove]) control.disabled = !table;
+  const hasSeats = Boolean(table) && TYPES[table.type].maxSeats > 0;
+  ui.seats.disabled = !hasSeats;
   if (table) {
     placeRing(table);
     ui.seats.max = TYPES[table.type].maxSeats;
-    ui.seats.value = table.seats;
-    ui.hint.textContent = `${TYPES[table.type].label}. Plass til opptil ${TYPES[table.type].maxSeats}. Dra for å flytte, trykk R for å rotere.`;
+    ui.seats.value = hasSeats ? table.seats : '';
+    ui.hint.textContent = hasSeats
+      ? `${TYPES[table.type].label}. Plass til opptil ${TYPES[table.type].maxSeats}. Dra for å flytte, trykk R for å rotere.`
+      : `${TYPES[table.type].label}. Dra for å flytte, trykk R for å rotere.`;
   } else {
     ui.seats.value = '';
-    ui.hint.textContent = 'Klikk på et bord for å velge det.';
+    ui.hint.textContent = 'Klikk på et bord eller en ting for å velge.';
   }
 }
 
@@ -724,12 +953,16 @@ function setStatus(text) {
 
 function addTable(type) {
   // Nye bord settes midt i rommet, litt forskjøvet hvis plassen er opptatt.
-  const table = { type, x: 0, z: 0, rot: 0, seats: TYPES[type].seats };
+  // Ting til utsiden settes på låvebrua, rett utenfor døra.
+  const outdoor = Boolean(TYPES[type].outdoor);
+  const startX = outdoor ? ROOM.length / 2 + 4 : 0;
+  const gap = outdoor ? 1.4 : 2.6;
+  const table = { type, x: startX, z: 0, rot: outdoor ? 90 : 0, seats: TYPES[type].seats };
   let tries = 0;
-  while (tries < 60 && state.tables.some((t) => Math.hypot(t.x - table.x, t.z - table.z) < 2.6)) {
+  while (tries < 60 && state.tables.some((t) => Math.hypot(t.x - table.x, t.z - table.z) < gap)) {
     const angle = tries * 0.9;
-    const distance = 1.2 + tries * 0.3;
-    table.x = snap(Math.cos(angle) * distance);
+    const distance = (outdoor ? 0.8 : 1.2) + tries * 0.3;
+    table.x = snap(startX + Math.cos(angle) * distance);
     table.z = snap(Math.sin(angle) * distance * 0.5);
     clampToRoom(table);
     tries++;
@@ -776,8 +1009,10 @@ function setSeats(wanted) {
 }
 
 function applyPreset(name) {
-  if (state.tables.length && !window.confirm(`Vil du bytte ut bordene med oppsettet for ${name} gjester?`)) return;
-  state = { ...presetState(name), height: state.height };
+  const others = state.tables.filter((t) => TYPES[t.type].outdoor);
+  if (state.tables.length > others.length && !window.confirm(`Vil du bytte ut bordene med oppsettet for ${name} gjester?`)) return;
+  // Ting som ikke er bord (ståbord, lykter og lignende) blir stående.
+  state = { height: state.height, tables: [...presetState(name).tables, ...others] };
   selected = null;
   rebuildTables();
   save();
@@ -817,20 +1052,30 @@ ui.share.addEventListener('click', async () => {
 // ---------- Kamera og navigasjon ----------
 
 let view = 'orbit';
-const orbit = { target: new THREE.Vector3(-3, 0.6, 0), radius: 29, theta: 0.3, phi: 0.9 }; // Litt til venstre, siden panelet dekker venstre kant
+// To kamerastillinger: én for rommet (uten yttervegger) og én for utsiden.
+const cameras = {
+  orbit: { target: new THREE.Vector3(-3, 0.6, 0), radius: 29, theta: 0.3, phi: 0.9 }, // Litt til venstre, siden panelet dekker venstre kant
+  outside: { target: new THREE.Vector3(14, 2, 0), radius: 24, theta: 1.35, phi: 1.25 }, // Fra tunet mot låvedøra
+};
+let orbit = cameras.orbit;
 const walk = { x: ROOM.length / 2 - 1.5, z: 0.1, yaw: Math.PI / 2, pitch: 0.02 }; // Innenfor låvedøra, vendt inn i rommet
 const keys = new Set();
 
+// Man kan gå fritt, også gjennom veggene og ut på tunet.
 function clampWalk() {
-  walk.x = clamp(walk.x, -ROOM.length / 2 + 0.4, ROOM.length / 2 - 0.4);
-  walk.z = clamp(walk.z, -ROOM.width / 2 + 0.4, ROOM.width / 2 - 0.4);
+  walk.x = clamp(walk.x, GROUND.minX, GROUND.maxX);
+  walk.z = clamp(walk.z, GROUND.minZ, GROUND.maxZ);
 }
 
-// Tak og pynt skjules ovenfra, og rutenett og tekst skjules når man går rundt.
+// Ytterveggene vises utenfra og når man går. Tak og pynt skjules ovenfra,
+// og rutenett og tekst vises bare i oversikten og ovenfra.
 function updateVisibility() {
+  const outside = view === 'walk' || view === 'outside';
+  exteriorGroup.visible = outside;
   roofGroup.visible = ui.roof.checked && view !== 'top';
-  guideGroup.visible = view !== 'walk';
+  guideGroup.visible = !outside;
   if (drapeGroup) drapeGroup.visible = view === 'walk';
+  scene.background.set(outside ? 0xcfe3f2 : 0xe9e4d8);
 }
 
 function setView(next) {
@@ -839,6 +1084,7 @@ function setView(next) {
   ui.help.textContent = HELP[view];
   camera.fov = view === 'walk' ? 68 : 55;
   camera.updateProjectionMatrix();
+  if (view !== 'walk') orbit = view === 'outside' ? cameras.outside : cameras.orbit;
   if (view === 'top') {
     orbit.theta = 0;
     orbit.radius = Math.max(ROOM.width / 1.04, ROOM.length / (1.04 * camera.aspect)) * 1.45;
@@ -867,8 +1113,8 @@ function updateCamera() {
 function pan(dx, dy) {
   const scale = orbit.radius * 0.0016;
   const { theta } = orbit;
-  orbit.target.x = clamp(orbit.target.x + (-Math.cos(theta) * dx - Math.sin(theta) * dy) * scale, -ROOM.length, ROOM.length);
-  orbit.target.z = clamp(orbit.target.z + (Math.sin(theta) * dx - Math.cos(theta) * dy) * scale, -ROOM.length, ROOM.length);
+  orbit.target.x = clamp(orbit.target.x + (-Math.cos(theta) * dx - Math.sin(theta) * dy) * scale, GROUND.minX, GROUND.maxX);
+  orbit.target.z = clamp(orbit.target.z + (Math.sin(theta) * dx - Math.cos(theta) * dy) * scale, GROUND.minX, GROUND.maxX);
 }
 
 function zoom(factor) {
@@ -1072,6 +1318,7 @@ state.tables.forEach(clampToRoom);
 ui.height.value = state.height;
 buildRoom();
 buildFixed();
+buildGround();
 rebuildTables();
 resize();
 setView('orbit');

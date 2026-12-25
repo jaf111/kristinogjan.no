@@ -20,7 +20,7 @@
     <header class="panel__head">
       <p class="eyebrow">Bordplan</p>
       <h1>Låven, Lerflaten gård</h1>
-      <p class="panel__note">Rommet er 30 × 10 meter og tegnet etter gårdens oversiktskart. Tak, bjelker og pynt er tegnet etter bildene deres, og høydene er anslag.</p>
+      <p class="panel__note">Rommet er 30 × 10 meter og tegnet etter gårdens oversiktskart. Tak, pynt og utsiden er tegnet etter bildene deres. Høydene og området rundt er anslag.</p>
     </header>
 
     <section class="panel__group">
@@ -29,6 +29,7 @@
         <button type="button" data-view="orbit" aria-pressed="true">Oversikt</button>
         <button type="button" data-view="top" aria-pressed="false">Ovenfra</button>
         <button type="button" data-view="walk" aria-pressed="false">Gå rundt</button>
+        <button type="button" data-view="outside" aria-pressed="false">Utsiden</button>
       </div>
     </section>
 
@@ -52,8 +53,21 @@
     </section>
 
     <section class="panel__group">
-      <h2>Valgt bord</h2>
-      <p class="panel__hint" id="selection-hint">Klikk på et bord for å velge det.</p>
+      <h2>Legg til ute</h2>
+      <div class="buttons">
+        <button type="button" data-add="standing">Ståbord</button>
+        <button type="button" data-add="bench">Benk</button>
+        <button type="button" data-add="arch">Blomsterbue</button>
+        <button type="button" data-add="lantern">Lykt</button>
+        <button type="button" data-add="planter">Blomsterkrukke</button>
+        <button type="button" data-add="sign">Velkomstskilt</button>
+        <button type="button" data-add="firepit">Bålpanne</button>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Valgt bord eller ting</h2>
+      <p class="panel__hint" id="selection-hint">Klikk på et bord eller en ting for å velge.</p>
       <div class="buttons">
         <button type="button" data-action="rotate" disabled>Roter</button>
         <button type="button" data-action="duplicate" disabled>Dupliser</button>
