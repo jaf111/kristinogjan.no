@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sikkerhet: egne filer, three.js fra jsDelivr og skrifter fra Bunny -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Lokalet | Kristin og Jan</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:400,400i,500|inter:400,500&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/venue/venue.css">
+</head>
+<body class="venue">
+  <canvas id="scene" aria-label="3D-modell av lokalet"></canvas>
+
+  <aside class="panel" aria-label="Verktøy">
+    <header class="panel__head">
+      <p class="eyebrow">Bordplan</p>
+      <h1>Lerflaten gård</h1>
+      <p class="panel__note">Målene er foreløpige anslag. Legg inn de riktige målene under.</p>
+    </header>
+
+    <section class="panel__group">
+      <h2>Visning</h2>
+      <div class="buttons" role="group" aria-label="Visning">
+        <button type="button" data-view="orbit" aria-pressed="true">Oversikt</button>
+        <button type="button" data-view="top" aria-pressed="false">Ovenfra</button>
+        <button type="button" data-view="walk" aria-pressed="false">Gå rundt</button>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Legg til bord</h2>
+      <div class="buttons">
+        <button type="button" data-add="round">Rundt bord</button>
+        <button type="button" data-add="long">Langbord</button>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Valgt bord</h2>
+      <p class="panel__hint" id="selection-hint">Klikk på et bord for å velge det.</p>
+      <div class="buttons">
+        <button type="button" data-action="rotate" disabled>Roter</button>
+        <button type="button" data-action="duplicate" disabled>Dupliser</button>
+        <button type="button" data-action="delete" disabled>Slett</button>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <h2>Rommet (meter)</h2>
+      <div class="fields">
+        <label>Lengde <input type="number" id="room-length" min="4" max="60" step="0.5"></label>
+        <label>Bredde <input type="number" id="room-width" min="3" max="40" step="0.5"></label>
+        <label>Høyde <input type="number" id="room-height" min="2" max="12" step="0.1"></label>
+      </div>
+    </section>
+
+    <section class="panel__group">
+      <p class="panel__count" id="count" aria-live="polite"></p>
+      <div class="buttons">
+        <button type="button" data-action="share">Kopier lenke</button>
+        <button type="button" data-action="reset">Nullstill</button>
+      </div>
+      <p class="panel__hint" id="status" aria-live="polite"></p>
+    </section>
+
+    <p class="panel__help" id="help"></p>
+    <p class="panel__back"><a href="/">Til forsiden</a></p>
+  </aside>
+
+  <noscript><p class="venue__fallback">Denne siden trenger JavaScript.</p></noscript>
+  <script type="module" src="/venue/venue.js"></script>
+</body>
+</html>

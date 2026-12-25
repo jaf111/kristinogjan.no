@@ -36,6 +36,14 @@ try {
       $rel = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath).TrimStart('/')
       if ($rel -eq '' -or $rel.EndsWith('/')) { $rel += 'index.html' }
       $path = [IO.Path]::GetFullPath((Join-Path $root $rel))
+
+      # Mappe uten skraastrek til slutt: send videre, slik GitHub Pages gjor
+      if ($path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path $path -PathType Container)) {
+        $ctx.Response.StatusCode = 301
+        $ctx.Response.RedirectLocation = $ctx.Request.Url.AbsolutePath + '/'
+        Write-Host "301 $($ctx.Request.HttpMethod) $($ctx.Request.Url.AbsolutePath)"
+        continue
+      }
       $status = 200
 
       # Ikke server noe utenfor site/, og fall tilbake til 404-siden
