@@ -102,3 +102,6 @@
     border-width: 1px 0 0;
   }
 }
+
+.fields--seats { margin-top: 0.7rem; }
+.fields input:disabled { opacity: 0.45; }
