@@ -272,11 +272,102 @@ scene.background = new THREE.Color(0xe9e4d8);
 
 const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 300);
 
-scene.add(new THREE.HemisphereLight(0xfff0d8, 0x9a7650, 1.9));
+// Filmaktig toneskala, så lyse og mørke flater oppfører seg mer som på et bilde.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const skyLight = new THREE.HemisphereLight(0xfff0d8, 0x9a7650, 1.0);
+scene.add(skyLight);
 const sun = new THREE.DirectionalLight(0xffe6c2, 1.0);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 scene.add(sun, sun.target);
+
+// Omgivelseslys og speilinger: et lite, forenklet rom med varme lamper og kjølige
+// vinduer, som blanke flater (gulv, bardisk, stål) kan speile.
+{
+  const surroundings = new THREE.Scene();
+  const side = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.BackSide });
+  const wallSide = side(0.32, 0.22, 0.13);
+  surroundings.add(new THREE.Mesh(
+    new THREE.BoxGeometry(30, 7, 10),
+    [wallSide, wallSide, side(0.75, 0.62, 0.44), side(0.1, 0.07, 0.05), wallSide, wallSide],
+  ));
+  const lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6.2, 3.2) });
+  for (let x = -13; x <= 13; x += 2.6) {
+    for (const z of [-4.5, 0, 4.5]) {
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), lamp);
+      bulb.position.set(x, z === 0 ? 3.1 : 2.2, z);
+      surroundings.add(bulb);
+    }
+  }
+  const daylight = new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 4.2, 5.5), side: THREE.DoubleSide });
+  for (const z of [-3, 0, 3]) {
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.8), daylight);
+    pane.position.set(-14.9, 0.2, z);
+    pane.rotation.y = Math.PI / 2;
+    surroundings.add(pane);
+  }
+  const generator = new THREE.PMREMGenerator(renderer);
+  scene.environment = generator.fromScene(surroundings, 0.03).texture;
+  generator.dispose();
+}
+
+// Varmt lys fra lyslenkene, som svinner med avstanden, og kjølig dagslys fra vestvinduene.
+const lampLight = new THREE.Group();
+for (const x of [-12, -7, -2, 3, 8, 12.5]) {
+  const lamp = new THREE.PointLight(0xffc27a, 16, 0, 2);
+  lamp.position.set(x, 3.0, 0);
+  lampLight.add(lamp);
+}
+const windowLight = new THREE.SpotLight(0xbcd6ff, 60, 22, 1.1, 1, 1.6);
+windowLight.position.set(-14.4, 2.2, 0);
+windowLight.target.position.set(-6, 0, 0);
+lampLight.add(windowLight, windowLight.target);
+scene.add(lampLight);
+
+// Mykt, rundt lysskjær rundt hver lyspære, og myke skygger under møbler.
+function radialTexture(stops) {
+  const size = 128;
+  const source = document.createElement('canvas');
+  source.width = size;
+  source.height = size;
+  const context = source.getContext('2d');
+  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [at, color] of stops) gradient.addColorStop(at, color);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+  const texture = new THREE.CanvasTexture(source);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const glowMaterial = new THREE.PointsMaterial({
+  map: radialTexture([[0, 'rgba(255, 214, 150, 0.9)'], [0.25, 'rgba(255, 190, 110, 0.35)'], [1, 'rgba(255, 170, 80, 0)']]),
+  size: 0.55,
+  sizeAttenuation: true,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  toneMapped: false,
+});
+function glowPoints(positions) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions.flat(), 3));
+  return new THREE.Points(geometry, glowMaterial);
+}
+const blobMaterial = new THREE.MeshBasicMaterial({
+  map: radialTexture([[0, 'rgba(0, 0, 0, 0.5)'], [0.55, 'rgba(0, 0, 0, 0.32)'], [1, 'rgba(0, 0, 0, 0)']]),
+  transparent: true,
+  depthWrite: false,
+  toneMapped: false,
+});
+function blobShadow(width, depth, y = 0.018) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), blobMaterial);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  mesh.renderOrder = 1;
+  return mesh;
+}
 
 function standard(color, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
@@ -291,7 +382,7 @@ function glowing(material, strength) {
 }
 
 const materials = {
-  floor: standard(0xffffff, { ...woodTexture({ base: [128, 92, 60], boardPx: 34, vertical: false, seed: 11 }), roughness: 0.7 }),
+  floor: standard(0xffffff, { ...woodTexture({ base: [104, 74, 50], boardPx: 26, vertical: false, seed: 11, contrast: 0.26, varied: true }), roughness: 0.42, envMapIntensity: 1.3 }),
   wall: standard(0xffffff, { ...woodTexture({ base: [156, 118, 80], boardPx: 30, vertical: true, seed: 23, contrast: 0.22, varied: true }), roughness: 0.95 }),
   ceiling: standard(0xffffff, { ...woodTexture({ base: [214, 186, 146], boardPx: 36, vertical: false, seed: 37, contrast: 0.1 }), roughness: 0.95 }),
   beam: standard(0x8f6a45, { roughness: 0.9 }),
@@ -369,11 +460,12 @@ const geometries = {
   ring: new THREE.RingGeometry(0.94, 1, 64),
   bulb: new THREE.SphereGeometry(0.045, 8, 6),
 };
-glowing(materials.ceiling, 0.5);
-glowing(materials.wall, 0.22);
-glowing(materials.floor, 0.1);
+glowing(materials.ceiling, 0.3);
+glowing(materials.wall, 0.1);
 glowing(materials.redWall, 0.18);
 glowing(materials.outerDoor, 0.35);
+materials.bulb.toneMapped = false;
+materials.windowPane.toneMapped = false;
 materials.trim.emissive = new THREE.Color(0xffffff);
 materials.trim.emissiveIntensity = 0.35; // hvite detaljer skal være hvite også i skyggen
 
@@ -547,6 +639,7 @@ function buildRoom() {
   const matrix = new THREE.Matrix4();
   bulbs.forEach(([x, y, z], index) => lights.setMatrixAt(index, matrix.makeTranslation(x, y, z)));
   roofGroup.add(lights);
+  roofGroup.add(glowPoints(bulbs));
 
   buildExterior(ridge);
 
@@ -803,6 +896,7 @@ let curtain = null;
 let drapeGroup = null; // draperingene vises bare når man går rundt, så de ikke dekker bordene
 
 function buildFixed() {
+  const fixedGlow = [];
   const add = (...objects) => fixedGroup.add(...objects);
   const guide = (...objects) => guideGroup.add(...objects);
   const south = ROOM.width / 2;
@@ -909,6 +1003,7 @@ function buildFixed() {
   for (let i = 0; i <= 18; i++) {
     const bulb = new THREE.Mesh(geometries.bulb, materials.bulb);
     bulb.position.copy(lights.getPoint(i / 18));
+    fixedGlow.push(bulb.position.toArray());
     add(bulb);
   }
   const brace = beam([11.55, 0.1, south - 0.1], [13.5, 2.75, south - 0.1], 0.16, 0.16);
@@ -962,6 +1057,7 @@ function buildFixed() {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    group.add(blobShadow(parts[0][0] + 0.7, parts[0][2] + 0.8));
     group.position.set(x, 0, z);
     group.rotation.y = turn;
     add(group);
@@ -1089,6 +1185,7 @@ function buildFixed() {
       const bulb = new THREE.Mesh(geometries.bulb, materials.bulb);
       bulb.position.copy(curve.getPoint((i + 0.5) / count));
       bulb.position.y -= 0.05;
+      fixedGlow.push(bulb.position.toArray());
       add(bulb);
     }
   };
@@ -1148,6 +1245,8 @@ function buildFixed() {
     bundleSouth: panel(south - 0.6, south - 0.05, 0.3),
   };
   setCurtain(ui.curtain.value);
+
+  add(glowPoints(fixedGlow));
 
   // Grå løper innenfor låvedøra, og en tønne med tau ved enden av baren.
   add(box(CURTAIN_X + 0.6, east - 0.4, -1.5, 1.5, 0.015, standard(0x77777a, { roughness: 1 })));
@@ -1265,6 +1364,7 @@ function makeTable(table) {
     }
   }
   group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  group.add(table.type === 'round' ? blobShadow(3.4, 3.4) : blobShadow(spec.width + 1.2, spec.depth + 2.2));
   return group;
 }
 
@@ -1491,6 +1591,11 @@ function updateVisibility() {
   guideGroup.visible = !outside;
   if (drapeGroup) drapeGroup.visible = view === 'walk';
   scene.background.set(outside ? 0xcfe3f2 : 0xe9e4d8);
+  // Inne i rommet skal lyset komme fra lamper og vinduer, ikke fra en sol rett ovenfra.
+  const inside = view === 'walk';
+  skyLight.intensity = inside ? 0.45 : 1.0;
+  sun.intensity = inside ? 0.25 : 0.9;
+  renderer.toneMappingExposure = inside ? 1.15 : 1.0;
 }
 
 function setView(next) {
