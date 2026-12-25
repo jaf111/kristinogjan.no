@@ -36,6 +36,8 @@ const TYPE_BY_CODE = ['round', 'long3', 'long4', 'standing', 'bench', 'arch', 'l
 // Området man kan gå og plassere ting på. Låven ligger midt i, med tunet mot øst.
 const GROUND = { minX: -28, maxX: 46, minZ: -22, maxZ: 22 };
 const SHELL = 0.12; // Tykkelsen på ytterveggen
+const YARD_LEVEL = -1.6; // Tunet ligger lavere enn låvegulvet. Anslag fra bildene.
+const RAMP = { end: 28, z0: -2.6, z1: 2.8 }; // Låvebrua fra døra og ned til tunet
 
 const PRESETS = {
   // Gårdens eksempeloppsett, lest av fra tegningene deres.
@@ -270,6 +272,7 @@ const materials = {
   crown: standard(0x8fae5e, { roughness: 1 }),
   terracotta: standard(0xa5674a),
   metal: standard(0x2f2f31, { roughness: 0.5 }),
+  stone: standard(0x8f8b82, { roughness: 1 }),
   glow: new THREE.MeshBasicMaterial({ color: 0xffd27a }),
   flame: new THREE.MeshBasicMaterial({ color: 0xff9a3c }),
   ring: new THREE.MeshBasicMaterial({ color: 0xd9e4b8, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
@@ -572,9 +575,21 @@ function buildExterior(ridge) {
   );
 }
 
-// Bakken rundt låven: gress, grusvei og tun, låvebru med rekkverk, et nabobygg og bjørker.
+// Høyden på bakken. Låvegulvet ligger på 0, tunet ligger lavere, og låvebrua skrår imellom.
+function groundHeight(x, z) {
+  const edge = ROOM.length / 2 + SHELL + 0.03;
+  if (Math.abs(x) <= edge && Math.abs(z) <= ROOM.width / 2 + SHELL + 0.03) return 0;
+  if (x > edge && x <= RAMP.end && z >= RAMP.z0 && z <= RAMP.z1) return (YARD_LEVEL * (x - edge)) / (RAMP.end - edge);
+  return YARD_LEVEL;
+}
+
+// Bakken rundt låven: låven står på en steinmur, og låvebrua skrår opp fra tunet til døra,
+// slik bildene viser. Rundt ligger gress, grusvei og tun, et nabobygg og bjørker.
 function buildGround() {
   const add = (...objects) => groundGroup.add(...objects);
+  const low = new THREE.Group(); // alt som står nede på tunet
+  low.position.y = YARD_LEVEL;
+  add(low);
   const flat = (width, depth, x, z, y, material) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
     mesh.rotation.x = -Math.PI / 2;
@@ -583,30 +598,57 @@ function buildGround() {
     return mesh;
   };
   const centerX = (GROUND.minX + GROUND.maxX) / 2;
-  add(flat(GROUND.maxX - GROUND.minX + 60, GROUND.maxZ - GROUND.minZ + 60, centerX, 0, -0.04, materials.grass));
-  add(flat(24, 5.4, 27, 0.1, -0.02, materials.gravel));
+  low.add(flat(GROUND.maxX - GROUND.minX + 60, GROUND.maxZ - GROUND.minZ + 60, centerX, 0, -0.04, materials.grass));
+  low.add(flat(GROUND.maxX + 4 - RAMP.end, RAMP.z1 - RAMP.z0, (RAMP.end + GROUND.maxX + 4) / 2, (RAMP.z0 + RAMP.z1) / 2, -0.02, materials.gravel));
   const yard = new THREE.Mesh(new THREE.CircleGeometry(8, 40), materials.gravel);
   yard.rotation.x = -Math.PI / 2;
-  yard.position.set(39, -0.025, 0.1);
+  yard.position.set(40, -0.025, 0.1);
   yard.receiveShadow = true;
-  add(yard);
+  low.add(yard);
 
-  // Rekkverket langs låvebrua
-  const east = ROOM.length / 2;
-  for (const z of [-2.6, 2.8]) {
-    add(box(east + 0.6, east + 8.6, z - 0.04, z + 0.04, 0.1, materials.redWall, 0.95));
-    add(box(east + 0.6, east + 8.6, z - 0.03, z + 0.03, 0.08, materials.redWall, 0.5));
-    for (let x = east + 0.6; x <= east + 8.61; x += 2) add(box(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 1.05, materials.redWall));
+  // Steinmuren under låven og tilbygget
+  const xo = ROOM.length / 2 + SHELL;
+  const zo = ROOM.width / 2 + SHELL;
+  const depth = -YARD_LEVEL;
+  add(
+    box(-xo, xo, -zo, zo, depth - 0.02, materials.stone, YARD_LEVEL),
+    box(-xo, -5, zo, zo + 5, depth, materials.stone, YARD_LEVEL),
+  );
+
+  // Låvebrua: en skrå grusrampe med steinsider og rødt rekkverk som følger hellingen
+  const start = xo + 0.03;
+  const { end, z0, z1 } = RAMP;
+  const ramp = quad([start, 0, z1], [end, YARD_LEVEL, z1], [end, YARD_LEVEL, z0], [start, 0, z0], materials.gravel, 1, 1);
+  add(ramp);
+  for (const z of [z0, z1]) {
+    const side = new THREE.BufferGeometry();
+    side.setAttribute('position', new THREE.Float32BufferAttribute([start, 0, z, start, YARD_LEVEL, z, end, YARD_LEVEL, z], 3));
+    side.computeVertexNormals();
+    const sideMaterial = materials.stone.clone();
+    sideMaterial.side = THREE.DoubleSide;
+    add(new THREE.Mesh(side, sideMaterial));
+  }
+  const railLength = 9;
+  const heightAt = (x) => groundHeight(x, (z0 + z1) / 2);
+  for (const z of [z0 + 0.1, z1 - 0.1]) {
+    for (const lift of [0.5, 0.98]) {
+      const rail = beam([start + 0.4, heightAt(start + 0.4) + lift, z], [start + 0.4 + railLength, heightAt(start + 0.4 + railLength) + lift, z], 0.07, 0.09);
+      rail.material = materials.redWall;
+      add(rail);
+    }
+    for (let x = start + 0.4; x <= start + 0.41 + railLength; x += 1.8) {
+      add(box(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 1.05, materials.redWall, heightAt(x)));
+    }
   }
 
   // Nabobygget til venstre for veien, som på bildet av gårdsplassen
-  add(box(25, 37, -17, -10, 3.2, materials.redWall));
+  low.add(box(27, 39, -17, -10, 3.2, materials.redWall));
   for (const side of [-1, 1]) {
     const slab = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.15, 4.5), materials.roofOut);
-    slab.position.set(31, 4.3, -13.5 + side * 1.75);
+    slab.position.set(33, 4.3, -13.5 + side * 1.75);
     slab.rotation.x = side * 0.62;
     slab.castShadow = true;
-    add(slab);
+    low.add(slab);
   }
 
   // Bjørker
@@ -621,7 +663,7 @@ function buildGround() {
     crown.position.set(x, 6 * scale, z);
     crown.scale.set(scale, scale * 1.35, scale);
     crown.castShadow = true;
-    add(trunk, crown);
+    low.add(trunk, crown);
   }
 }
 
@@ -869,7 +911,7 @@ function rebuildTables() {
 function placeTable(index) {
   const table = state.tables[index];
   const mesh = tableMeshes[index];
-  mesh.position.set(table.x, 0, table.z);
+  mesh.position.set(table.x, groundHeight(table.x, table.z), table.z);
   mesh.rotation.y = THREE.MathUtils.degToRad(table.rot);
   if (index === selected) placeRing(table);
 }
@@ -882,7 +924,7 @@ function placeRing(table) {
   else if (table.type !== 'round') { halfX = spec.width / 2 + 0.4; halfZ = spec.depth / 2 + 0.95; }
   selectionRing.scale.set(halfX, halfZ, 1);
   selectionRing.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(table.rot));
-  selectionRing.position.set(table.x, 0.012, table.z);
+  selectionRing.position.set(table.x, groundHeight(table.x, table.z) + 0.012, table.z);
 }
 
 function clampToRoom(table) {
@@ -1055,10 +1097,10 @@ let view = 'orbit';
 // To kamerastillinger: én for rommet (uten yttervegger) og én for utsiden.
 const cameras = {
   orbit: { target: new THREE.Vector3(-3, 0.6, 0), radius: 29, theta: 0.3, phi: 0.9 }, // Litt til venstre, siden panelet dekker venstre kant
-  outside: { target: new THREE.Vector3(14, 2, 0), radius: 24, theta: 1.35, phi: 1.25 }, // Fra tunet mot låvedøra
+  outside: { target: new THREE.Vector3(15, 0.3, 0), radius: 27, theta: 1.3, phi: 1.22 }, // Fra tunet mot låvedøra
 };
 let orbit = cameras.orbit;
-const walk = { x: ROOM.length / 2 - 1.5, z: 0.1, yaw: Math.PI / 2, pitch: 0.02 }; // Innenfor låvedøra, vendt inn i rommet
+const walk = { x: ROOM.length / 2 - 1.5, z: 0.1, yaw: Math.PI / 2, pitch: 0.02, ground: 0 }; // Innenfor låvedøra, vendt inn i rommet
 const keys = new Set();
 
 // Man kan gå fritt, også gjennom veggene og ut på tunet.
@@ -1095,7 +1137,8 @@ function setView(next) {
 
 function updateCamera() {
   if (view === 'walk') {
-    camera.position.set(walk.x, EYE_HEIGHT, walk.z);
+    walk.ground += (groundHeight(walk.x, walk.z) - walk.ground) * 0.2; // myk overgang på låvebrua
+    camera.position.set(walk.x, EYE_HEIGHT + walk.ground, walk.z);
     camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
     return;
   }
@@ -1148,9 +1191,22 @@ function pickTable(event) {
   return object ? object.userData.index : null;
 }
 
+// Punktet på bakken under pekeren. Bakken har ulik høyde inne, på låvebrua og på tunet,
+// så punktet finnes ved å prøve seg fram mot riktig høyde.
 function floorPoint(event) {
   setRay(event);
-  return raycaster.ray.intersectPlane(floorPlane, hitPoint) ? hitPoint.clone() : null;
+  let height = 0;
+  let point = null;
+  for (let i = 0; i < 4; i++) {
+    floorPlane.constant = -height;
+    if (!raycaster.ray.intersectPlane(floorPlane, hitPoint)) break;
+    point = hitPoint.clone();
+    const next = groundHeight(point.x, point.z);
+    if (Math.abs(next - height) < 0.01) break;
+    height = next;
+  }
+  floorPlane.constant = 0;
+  return point;
 }
 
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
