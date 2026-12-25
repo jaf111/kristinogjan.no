@@ -374,3 +374,11 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   .nav { gap: 1rem; font-size: 0.68rem; letter-spacing: 0.14em; }
   .map__label { font-size: 27px; }
 }
+
+/* Kart: elvenavn og flyplass */
+
+.map__water-name { font-family: var(--serif); font-style: italic; font-size: 17px; fill: #7f9590; }
+.map__label--small { font-size: 20px; }
+.map__airport circle { fill: var(--moss); stroke: #fbf7f0; stroke-width: 3; }
+.map__airport path { fill: #fff; }
+.pin--plane { background: var(--moss); }
