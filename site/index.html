@@ -133,67 +133,105 @@
       <p class="eyebrow">Kart</p>
       <h2>Her skjer det</h2>
       <p class="lead">
-        Tallene på kartet er de samme som i programmet. Kirken og hotellet
-        ligger på hver sin side av Nidelva i Trondheim sentrum, og Lerflaten gård
-        ligger sør i byen. Stjørdal er omtrent en halv time unna, og der ligger
-        også flyplassen.
+        Tallene på kartene er de samme som i programmet. Det første kartet viser
+        hele strekningen fra Trondheim til Stjørdal, der også flyplassen ligger.
+        Det andre viser sentrum, der hotellet ligger ved Nidelva, rett ved kirken.
       </p>
 
       <figure class="map">
-        <svg class="map__svg" viewBox="0 0 640 460" role="img" aria-labelledby="kart-tittel kart-beskrivelse">
-          <title id="kart-tittel">Skissekart over stedene i bryllupshelgen</title>
+        <h3 class="map__title">Oversikt: Trondheim og Stjørdal</h3>
+        <svg class="map__svg" viewBox="0 0 640 310" role="img" aria-labelledby="kart-tittel kart-beskrivelse">
+          <title id="kart-tittel">Oversiktskart over Trondheim og Stjørdal</title>
           <desc id="kart-beskrivelse">
-            Melbruend gård ligger i Stjørdal, øst på kartet. Scandic Nidelven og
-            Bakke kirke ligger tett sammen i Trondheim sentrum, vest på kartet.
-            Lerflaten gård ligger sør for sentrum. Nidelva renner gjennom Trondheim
-            og ut i fjorden. Trondheim lufthavn Værnes ligger i Stjørdal.
+            Trondheim ligger vest på kartet ved Trondheimsfjorden, med Bakke kirke og
+            Scandic Nidelven i sentrum og Lerflaten gård sør for sentrum. Stjørdal
+            ligger øst på kartet. Flyplassen på Værnes ligger ved fjorden i Stjørdal,
+            og Melbruend gård ligger litt nord for flyplassen.
           </desc>
 
-          <rect class="map__land" width="640" height="460" rx="6"/>
-          <path class="map__water" d="M0 0H640V92C566 122 478 66 404 108C330 150 252 92 172 120C110 140 50 108 0 134Z"/>
-          <!-- Nidelva: kommer sørfra, svinger opp vest for sentrum, rundt Midtbyen og ut i fjorden -->
-          <path class="map__river" d="M120 460C112 410 126 360 108 310C92 262 74 210 92 172C104 148 128 158 132 186C136 214 160 232 184 224C210 214 204 180 196 158C190 140 190 128 186 110"/>
-          <text class="map__area" x="320" y="52" text-anchor="middle">Trondheimsfjorden</text>
-          <text class="map__water-name" x="100" y="352" transform="rotate(-80 100 352)">Nidelva</text>
-          <text class="map__area" x="262" y="296">Trondheim</text>
-          <text class="map__area" x="556" y="146" text-anchor="middle">Stjørdal</text>
+          <rect class="map__land" width="640" height="310" rx="6"/>
+          <!-- Trondheimsfjorden med kystlinjen fra Trondheim til Stjørdal -->
+          <path class="map__water" d="M0 0H452L458 58C476 86 506 104 542 111C556 114 566 124 563 142C558 150 536 152 517 162C508 176 500 200 488 208C474 204 470 188 464 180C450 170 436 168 422 167C396 162 370 152 345 156C322 164 304 180 282 179C262 176 248 174 236 170C222 158 212 128 194 120C182 124 174 138 165 146C146 140 126 134 106 136C92 138 80 138 67 136C44 132 20 128 0 129Z"/>
+          <path class="map__river map__river--thin" d="M130 310C128 286 136 262 142 240C150 214 152 190 160 174C164 162 168 154 172 146"/>
+          <text class="map__area" x="250" y="70" text-anchor="middle">Trondheimsfjorden</text>
+          <text class="map__area" x="34" y="176">Trondheim</text>
+          <text class="map__area" x="544" y="92" text-anchor="end">Stjørdal</text>
 
-          <path class="map__route" d="M224 190C330 196 450 232 556 196"/>
-          <text class="map__note" x="400" y="246" text-anchor="middle">ca. 30 min</text>
-          <path class="map__route" d="M224 190C250 250 226 320 236 372"/>
+          <path class="map__route" d="M178 168C210 170 250 180 296 184S380 174 422 184S470 216 490 210S545 166 558 142S568 104 571 84"/>
+          <text class="map__note" x="352" y="208" text-anchor="middle">ca. 30 min</text>
+          <path class="map__route" d="M170 174C178 200 162 226 164 246"/>
 
-          <g class="map__compass" transform="translate(596 410)">
+          <g class="map__compass" transform="translate(606 268)">
             <path d="M0 -22L7 6L0 1L-7 6Z"/>
             <text x="0" y="24" text-anchor="middle">N</text>
           </g>
 
-          <g class="map__airport" transform="translate(456 150)">
-            <circle r="15"/>
+          <g class="map__airport" transform="translate(566 126)">
+            <circle r="14"/>
             <path d="M0 -10L2.5 -3L10 2V4L2.5 2.5L2 7.5L4.5 9.5V10.5L0 9.5L-4.5 10.5V9.5L-2 7.5L-2.5 2.5L-10 4V2L-2.5 -3Z"/>
           </g>
-          <text class="map__label map__label--small" x="456" y="190" text-anchor="middle">Værnes lufthavn</text>
+          <text class="map__label map__label--small" x="590" y="164" text-anchor="middle">Værnes</text>
 
-          <g class="map__pin" transform="translate(556 196)">
-            <circle r="17"/><text y="7" text-anchor="middle">1</text>
+          <g class="map__pin" transform="translate(572 62)">
+            <circle r="15"/><text y="6" text-anchor="middle">1</text>
           </g>
-          <text class="map__label" x="556" y="242" text-anchor="middle">Melbruend gård</text>
+          <text class="map__label" x="548" y="40" text-anchor="end">Melbruend gård</text>
 
-          <g class="map__pin" transform="translate(224 190)">
-            <circle r="17"/><text y="7" text-anchor="middle">2</text>
+          <g class="map__pin" transform="translate(152 152)">
+            <circle r="13"/><text y="6" text-anchor="middle">4</text>
           </g>
-          <text class="map__label" x="256" y="230">Bakke kirke</text>
-
-          <g class="map__pin" transform="translate(236 372)">
-            <circle r="17"/><text y="7" text-anchor="middle">3</text>
+          <g class="map__pin" transform="translate(174 164)">
+            <circle r="13"/><text y="6" text-anchor="middle">2</text>
           </g>
-          <text class="map__label" x="262" y="380">Lerflaten gård</text>
+          <text class="map__label map__label--small" x="196" y="206">Sentrum</text>
 
-          <g class="map__pin" transform="translate(160 150)">
+          <g class="map__pin" transform="translate(164 262)">
+            <circle r="15"/><text y="6" text-anchor="middle">3</text>
+          </g>
+          <text class="map__label" x="188" y="270">Lerflaten gård</text>
+        </svg>
+      </figure>
+
+      <figure class="map">
+        <h3 class="map__title">Utsnitt: Trondheim sentrum</h3>
+        <svg class="map__svg" viewBox="0 0 640 310" role="img" aria-labelledby="utsnitt-tittel utsnitt-beskrivelse">
+          <title id="utsnitt-tittel">Utsnitt av Trondheim sentrum</title>
+          <desc id="utsnitt-beskrivelse">
+            Nidelva renner nordover gjennom sentrum. Scandic Nidelven ligger på
+            vestbredden av elva. Bakke kirke ligger på østbredden ved Bakke bru,
+            noen minutter til fots fra hotellet.
+          </desc>
+
+          <rect class="map__land" width="640" height="310" rx="6"/>
+          <path class="map__street" d="M0 176L346 214M394 224L640 252"/>
+          <path class="map__street" d="M418 310L404 240M300 0L322 70"/>
+          <path class="map__river map__river--wide" d="M150 330C240 304 330 282 366 222C388 180 362 130 372 84C378 50 384 20 392 -20"/>
+          <path class="map__bridge" d="M344 214L396 225"/>
+          <text class="map__water-name" x="232" y="300" transform="rotate(-17 232 300)">Nidelva</text>
+          <text class="map__area" x="60" y="110">Midtbyen</text>
+          <text class="map__area" x="468" y="70">Solsiden</text>
+          <text class="map__area" x="452" y="292">Bakklandet</text>
+          <text class="map__note" x="330" y="246" text-anchor="end">Bakke bru</text>
+
+          <path class="map__route" d="M334 102C344 150 344 186 348 212L392 222"/>
+          <text class="map__note" x="318" y="160" text-anchor="end">noen minutter til fots</text>
+
+          <g class="map__compass" transform="translate(606 268)">
+            <path d="M0 -22L7 6L0 1L-7 6Z"/>
+            <text x="0" y="24" text-anchor="middle">N</text>
+          </g>
+
+          <g class="map__pin" transform="translate(330 84)">
             <circle r="17"/><text y="7" text-anchor="middle">4</text>
           </g>
-          <text class="map__label" x="206" y="150">Scandic Nidelven</text>
+          <text class="map__label" x="304" y="92" text-anchor="end">Scandic Nidelven</text>
+
+          <g class="map__pin" transform="translate(412 228)">
+            <circle r="17"/><text y="7" text-anchor="middle">2</text>
+          </g>
+          <text class="map__label" x="438" y="236">Bakke kirke</text>
         </svg>
-        <figcaption>Skissekart. Avstandene er ikke i målestokk.</figcaption>
+        <figcaption>Skissekart tegnet etter virkelig geografi, men ikke i nøyaktig målestokk.</figcaption>
       </figure>
 
       <ol class="places">

@@ -382,3 +382,20 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .map__airport circle { fill: var(--moss); stroke: #fbf7f0; stroke-width: 3; }
 .map__airport path { fill: #fff; }
 .pin--plane { background: var(--moss); }
+
+/* To kart: oversikt og utsnitt */
+
+.map + .map { margin-top: 2rem; }
+.map__title {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.7rem;
+}
+.map__river--thin { stroke-width: 3.5; }
+.map__river--wide { stroke-width: 36; stroke-linecap: butt; }
+.map__street { fill: none; stroke: #e2d5bf; stroke-width: 7; stroke-linecap: round; }
+.map__bridge { fill: none; stroke: #b9a88c; stroke-width: 7; }
