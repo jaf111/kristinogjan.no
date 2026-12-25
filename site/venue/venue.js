@@ -1,30 +1,54 @@
-// Bordplanlegger for lokalet. Alt lagres i nettleseren og i lenken (etter #).
+// Bordplanlegger for låven på Lerflaten gård.
+// Rommet og de faste tingene er tegnet etter gårdens oversiktskart (30 x 10 m).
+// Oppsettet lagres i nettleseren og i lenken (etter #).
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-const STORAGE_KEY = 'venue-layout-v1';
+const STORAGE_KEY = 'venue-layout-v2';
+const HASH_PREFIX = '#l2=';
 const EYE_HEIGHT = 1.65;
 const SNAP = 0.1;
 
-// Bordtyper. Mål i meter.
-const TYPES = {
-  round: { code: 0, label: 'Rundt bord', seats: 8, radius: 0.75, reach: 1.25 },
-  long: { code: 1, label: 'Langbord', seats: 8, width: 2.4, depth: 0.8, reach: 1.3 },
-};
-const TYPE_BY_CODE = ['round', 'long'];
+// Fra oversiktskartet: låven er 30 m lang (x) og 10 m bred (z).
+// Vest (x = -15) er salongen, øst (x = +15) er inngangen, sør (z = +5) er scene og bar.
+const ROOM = { length: 30, width: 10 };
+const DEFAULT_HEIGHT = 5; // Anslag. Gården oppgir bare «høyt under taket».
+const CURTAIN_X = 7; // Gardinen kan trekkes for ca. 8 m inn fra låvedøra.
 
-// Foreløpige mål. Byttes ut når de riktige målene er kjent.
-function defaultState() {
+// Bordtyper. Mål i meter, fra gårdens eksempeloppsett.
+const TYPES = {
+  round: { code: 0, label: 'Rundt bord', seats: 8, minSeats: 6, maxSeats: 10, radius: 0.8 },
+  long3: { code: 1, label: 'Langbord 5,4 m', seats: 8, width: 5.4, depth: 0.6 },
+  long4: { code: 2, label: 'Langbord 7,2 m', seats: 10, width: 7.2, depth: 0.6 },
+};
+const TYPE_BY_CODE = ['round', 'long3', 'long4'];
+
+// Gårdens eksempeloppsett, lest av fra tegningene deres.
+const PRESETS = {
+  70: [
+    ['long3', -2.3, -3.7, 8],
+    ['round', -7.2, -1.5, 8], ['round', -3.8, -1.5, 8], ['round', -0.3, -1.5, 8], ['round', 3.2, -1.5, 8],
+    ['round', -9.0, 0.9, 8], ['round', -5.3, 0.9, 8], ['round', 1.1, 0.9, 8], ['round', 4.3, 0.9, 8],
+  ],
+  100: [
+    ['long4', -2.2, -3.8, 10],
+    ['round', -9.5, -1.5, 8], ['round', -6.8, -1.5, 8], ['round', -4.0, -1.5, 8],
+    ['round', -0.2, -1.5, 8], ['round', 2.6, -1.5, 8], ['round', 5.4, -1.5, 8],
+    ['round', -10.0, 1.4, 8], ['round', -7.3, 1.4, 8], ['round', -4.6, 1.4, 8],
+    ['round', -0.9, 1.4, 8], ['round', 2.0, 1.4, 8],
+  ],
+  150: [
+    ['long4', -2.1, -3.6, 10],
+    ['round', -9.5, -2.2, 9], ['round', -7.1, -1.5, 9], ['round', -4.3, -1.5, 10], ['round', -0.5, -1.5, 10],
+    ['round', 2.4, -1.5, 9], ['round', 5.0, -1.5, 9], ['round', 7.6, -2.7, 9], ['round', 8.2, -0.1, 9],
+    ['round', -9.9, 0.2, 9], ['round', -7.4, 1.4, 10], ['round', -4.7, 1.3, 10], ['round', -0.3, 1.3, 10],
+    ['round', 2.8, 1.3, 9], ['round', 5.7, 1.3, 9], ['round', -10.1, 2.75, 9],
+  ],
+};
+
+function presetState(name) {
   return {
-    room: { length: 18, width: 9, height: 3.5 },
-    tables: [
-      { type: 'long', x: 0, z: -3.2, rot: 0 },
-      { type: 'round', x: -5.5, z: -0.3, rot: 0 },
-      { type: 'round', x: -1.8, z: 0.2, rot: 0 },
-      { type: 'round', x: 1.8, z: 0.2, rot: 0 },
-      { type: 'round', x: 5.5, z: -0.3, rot: 0 },
-      { type: 'round', x: -3.6, z: 2.9, rot: 0 },
-      { type: 'round', x: 3.6, z: 2.9, rot: 0 },
-    ],
+    height: DEFAULT_HEIGHT,
+    tables: PRESETS[name].map(([type, x, z, seats]) => ({ type, x, z, rot: 0, seats })),
   };
 }
 
@@ -32,52 +56,54 @@ function defaultState() {
 
 function encode(state) {
   const compact = {
-    r: [state.room.length, state.room.width, state.room.height],
-    t: state.tables.map((t) => [TYPES[t.type].code, round2(t.x), round2(t.z), Math.round(t.rot)]),
+    h: state.height,
+    t: state.tables.map((t) => [TYPES[t.type].code, round2(t.x), round2(t.z), Math.round(t.rot), t.seats]),
   };
   return btoa(JSON.stringify(compact)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function decode(text) {
   try {
-    const json = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-    const c = JSON.parse(json);
-    const [length, width, height] = c.r.map(Number);
-    const tables = c.t.map(([code, x, z, rot]) => ({
-      type: TYPE_BY_CODE[code] || 'round',
-      x: Number(x) || 0,
-      z: Number(z) || 0,
-      rot: Number(rot) || 0,
-    }));
-    if (![length, width, height].every(Number.isFinite)) return null;
-    return {
-      room: {
-        length: clamp(length, 4, 60),
-        width: clamp(width, 3, 40),
-        height: clamp(height, 2, 12),
-      },
-      tables: tables.slice(0, 200),
-    };
+    const c = JSON.parse(atob(text.replace(/-/g, '+').replace(/_/g, '/')));
+    const height = Number(c.h);
+    if (!Number.isFinite(height) || !Array.isArray(c.t)) return null;
+    const tables = c.t.slice(0, 100).map(([code, x, z, rot, seats]) => {
+      const type = TYPE_BY_CODE[code] || 'round';
+      return {
+        type,
+        x: Number(x) || 0,
+        z: Number(z) || 0,
+        rot: Number(rot) || 0,
+        seats: seatsFor(type, Number(seats)),
+      };
+    });
+    return { height: clamp(height, 2.5, 12), tables };
   } catch {
     return null;
   }
 }
 
+function seatsFor(type, wanted) {
+  const spec = TYPES[type];
+  if (type !== 'round' || !Number.isFinite(wanted)) return spec.seats;
+  return clamp(Math.round(wanted), spec.minSeats, spec.maxSeats);
+}
+
 function loadState() {
-  const fromHash = location.hash.startsWith('#l=') ? decode(location.hash.slice(3)) : null;
+  const fromHash = location.hash.startsWith(HASH_PREFIX) ? decode(location.hash.slice(HASH_PREFIX.length)) : null;
   if (fromHash) return fromHash;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     const fromStorage = stored ? decode(stored) : null;
     if (fromStorage) return fromStorage;
   } catch { /* lagring kan være slått av */ }
-  return defaultState();
+  return presetState(70);
 }
 
 function save() {
   const text = encode(state);
   try { localStorage.setItem(STORAGE_KEY, text); } catch { /* ignorer */ }
-  history.replaceState(null, '', '#l=' + text);
+  history.replaceState(null, '', HASH_PREFIX + text);
   updateCount();
 }
 
@@ -104,32 +130,43 @@ sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 scene.add(sun, sun.target);
 
+function standard(color, extra = {}) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
+}
+
 const materials = {
-  floor: new THREE.MeshStandardMaterial({ color: 0xb48a5e, roughness: 0.85 }),
-  wall: new THREE.MeshStandardMaterial({ color: 0xf2ede3, roughness: 1, side: THREE.BackSide }),
-  cloth: new THREE.MeshStandardMaterial({ color: 0xfbf9f4, roughness: 0.9 }),
-  leg: new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 0.7 }),
-  chair: new THREE.MeshStandardMaterial({ color: 0xa98f6e, roughness: 0.8 }),
-  ring: new THREE.MeshBasicMaterial({ color: 0x7c8468, transparent: true, opacity: 0.85 }),
+  floor: standard(0xb08a62),
+  wall: standard(0xe7dccb, { roughness: 1, side: THREE.BackSide }),
+  cloth: standard(0xfbf9f4),
+  leg: standard(0x4a3d31),
+  chair: standard(0x2b2b2b), // Gården har svarte stoler
+  stage: standard(0x6f5539),
+  bar: standard(0x5b4632),
+  barZone: standard(0x9fa58c, { transparent: true, opacity: 0.45 }),
+  sofa: standard(0x8d9086),
+  lowTable: standard(0x7a6248),
+  wardrobe: standard(0x9a968c),
+  door: standard(0x7d5f3f),
+  curtain: standard(0xffffff, { transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+  curtainLine: new THREE.LineDashedMaterial({ color: 0x5b4a3a, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.6 }),
+  ring: new THREE.MeshBasicMaterial({ color: 0x7c8468, transparent: true, opacity: 0.9, side: THREE.DoubleSide }),
 };
 
 const geometries = {
   roundTop: new THREE.CylinderGeometry(TYPES.round.radius, TYPES.round.radius, 0.05, 48),
   roundLeg: new THREE.CylinderGeometry(0.07, 0.3, 0.72, 16),
-  longTop: new THREE.BoxGeometry(TYPES.long.width, 0.05, TYPES.long.depth),
-  longLeg: new THREE.BoxGeometry(0.06, 0.72, TYPES.long.depth - 0.2),
   seat: new THREE.BoxGeometry(0.42, 0.05, 0.42),
   back: new THREE.BoxGeometry(0.42, 0.45, 0.04),
-  chairLeg: new THREE.BoxGeometry(0.3, 0.44, 0.3),
+  chairBase: new THREE.BoxGeometry(0.3, 0.44, 0.3),
+  ring: new THREE.RingGeometry(0.94, 1, 64),
 };
 
 const roomGroup = new THREE.Group();
+const fixedGroup = new THREE.Group();
 const tableGroup = new THREE.Group();
-scene.add(roomGroup, tableGroup);
+scene.add(roomGroup, fixedGroup, tableGroup);
 
-const selectionRing = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.38, 64), materials.ring);
-selectionRing.rotation.x = -Math.PI / 2;
-selectionRing.position.y = 0.012;
+const selectionRing = new THREE.Mesh(geometries.ring, materials.ring);
 selectionRing.visible = false;
 scene.add(selectionRing);
 
@@ -142,12 +179,12 @@ function buildRoom() {
     roomGroup.remove(child);
     child.geometry?.dispose();
   }
-  const { length, width, height } = state.room;
+  const { length, width } = ROOM;
+  const height = state.height;
 
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(length, width), materials.floor);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
-  floor.name = 'floor';
   roomGroup.add(floor);
 
   // Vegger og tak tegnes bare fra innsiden, så man ser inn i rommet utenfra.
@@ -155,24 +192,126 @@ function buildRoom() {
   shell.position.y = height / 2 + 0.001;
   roomGroup.add(shell);
 
-  // Rutenett med én meter mellom linjene, som hjelp til å vurdere avstander.
+  // Rutenett med én meter mellom linjene.
   const points = [];
-  for (let x = -Math.floor(length / 2); x <= length / 2; x++) points.push(x, 0, -width / 2, x, 0, width / 2);
-  for (let z = -Math.floor(width / 2); z <= width / 2; z++) points.push(-length / 2, 0, z, length / 2, 0, z);
+  for (let x = -length / 2; x <= length / 2; x++) points.push(x, 0, -width / 2, x, 0, width / 2);
+  for (let z = -width / 2; z <= width / 2; z++) points.push(-length / 2, 0, z, length / 2, 0, z);
   const gridGeometry = new THREE.BufferGeometry();
   gridGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
   const lines = new THREE.LineSegments(
     gridGeometry,
-    new THREE.LineBasicMaterial({ color: 0x5b4a3a, transparent: true, opacity: 0.18 }),
+    new THREE.LineBasicMaterial({ color: 0x4a3d31, transparent: true, opacity: 0.16 }),
   );
   lines.position.y = 0.005;
   roomGroup.add(lines);
 
-  sun.position.set(length * 0.15, height + 8, width * 0.25);
+  sun.position.set(4, height + 10, -3);
   sun.target.position.set(0, 0, 0);
-  const reach = Math.max(length, width) / 2 + 2;
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: height + 20 });
+  const reach = length / 2 + 2;
+  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: height + 25 });
   sun.shadow.camera.updateProjectionMatrix();
+}
+
+// En boks gitt ved hjørnene på gulvet: x0..x1 og z0..z1.
+function box(x0, x1, z0, z1, height, material, y = 0) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, height, z1 - z0), material);
+  mesh.position.set((x0 + x1) / 2, y + height / 2, (z0 + z1) / 2);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+// Tekst som ligger flatt, lesbar ovenfra.
+function label(text, x, z, y, size = 0.55) {
+  const fontSize = 64;
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = `500 ${fontSize}px sans-serif`;
+  const textWidth = Math.ceil(measure.measureText(text).width) + 24;
+  const textCanvas = document.createElement('canvas');
+  textCanvas.width = textWidth;
+  textCanvas.height = fontSize + 24;
+  const context = textCanvas.getContext('2d');
+  context.font = `500 ${fontSize}px sans-serif`;
+  context.fillStyle = '#2f2a24';
+  context.textBaseline = 'middle';
+  context.fillText(text, 12, textCanvas.height / 2);
+  const texture = new THREE.CanvasTexture(textCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const worldHeight = size;
+  const worldWidth = (textCanvas.width / textCanvas.height) * worldHeight;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(worldWidth, worldHeight),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, y, z);
+  return mesh;
+}
+
+let curtain = null;
+
+function buildFixed() {
+  const add = (...objects) => fixedGroup.add(...objects);
+  const south = ROOM.width / 2;
+  const east = ROOM.length / 2;
+
+  // Scene og bar langs sørveggen.
+  add(box(-3.8, -0.5, 2.8, south, 0.3, materials.stage), label('Scene', -2.15, 3.9, 0.32));
+  add(box(1.6, 5.9, 2.8, south, 0.02, materials.barZone));
+  add(box(1.6, 5.9, 2.8, 3.35, 1.1, materials.bar), label('Bar', 3.75, 4.2, 0.04));
+
+  // Gavebord og garderobe.
+  add(box(6.6, 9.9, 4.5, 4.9, 0.74, materials.cloth), label('Gavebord', 8.25, 4.1, 0.02, 0.35));
+  add(box(6.0, 6.5, 3.4, 4.9, 0.74, materials.cloth));
+  add(box(11.3, 14.9, 3.8, 4.5, 1.6, materials.wardrobe), label('Garderobe', 13.1, 3.3, 0.02, 0.4));
+
+  // Salongen i vest: sofagrupper, småbord og puffer.
+  const sofas = [
+    [-14.8, -11.3, -4.8, -3.9], [-14.8, -14.0, -3.8, -1.3], [-14.8, -14.0, -1.1, 1.3],
+    [-14.8, -14.0, 1.6, 4.0], [-9.7, -8.1, -4.9, -4.3],
+  ];
+  for (const [x0, x1, z0, z1] of sofas) add(box(x0, x1, z0, z1, 0.75, materials.sofa));
+  const lowTables = [
+    [-13.6, -13.0, -3.4, -1.6], [-13.6, -13.0, -0.2, 1.0], [-13.6, -13.0, 1.7, 2.6],
+    [-13.6, -13.0, 3.1, 4.0], [-9.3, -8.3, -4.1, -3.7],
+  ];
+  for (const [x0, x1, z0, z1] of lowTables) add(box(x0, x1, z0, z1, 0.45, materials.lowTable));
+  const poufGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.42, 20);
+  const poufs = [
+    ...[-3.2, -2.3, -1.5, -0.6, 0.3, 1.1, 2.0, 2.9, 3.8].map((z) => [-12.1, z]),
+    [-9.9, -3.9], [-8.0, -3.9],
+  ];
+  for (const [x, z] of poufs) {
+    const pouf = new THREE.Mesh(poufGeometry, materials.sofa);
+    pouf.position.set(x, 0.21, z);
+    pouf.castShadow = true;
+    add(pouf);
+  }
+  add(box(-11.2, -10.3, -4.7, -4.3, 1.8, materials.lowTable)); // skap
+  add(box(-12.8, -11.7, 4.6, 4.95, 0.9, materials.lowTable)); // kommode
+  add(label('Salong', -11.2, -2.2, 0.02, 0.5));
+
+  // Dører: låvedøra i øst, og døra til WC og kjøkken i sør.
+  add(box(east - 0.06, east - 0.01, -1.5, 1.7, 3, materials.door), label('Inngang', east - 1.6, 0.1, 0.02, 0.45));
+  add(box(-8.9, -7.1, south - 0.06, south - 0.01, 2.1, materials.door), label('WC og kjøkken', -8.0, 4.4, 0.02, 0.35));
+
+  // Gardinen som kan trekkes for ved inngangen.
+  const linePoints = [new THREE.Vector3(CURTAIN_X, 0.01, -ROOM.width / 2), new THREE.Vector3(CURTAIN_X, 0.01, ROOM.width / 2)];
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePoints), materials.curtainLine);
+  line.computeLineDistances();
+  add(line);
+  curtain = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, 1), materials.curtain);
+  curtain.rotation.y = Math.PI / 2;
+  curtain.visible = false;
+  add(curtain);
+  sizeCurtain();
+}
+
+function sizeCurtain() {
+  const height = Math.min(state.height, 4);
+  curtain.scale.y = height;
+  curtain.position.set(CURTAIN_X, height / 2, 0);
 }
 
 function makeChair() {
@@ -181,48 +320,45 @@ function makeChair() {
   seat.position.y = 0.46;
   const back = new THREE.Mesh(geometries.back, materials.chair);
   back.position.set(0, 0.7, 0.2);
-  const base = new THREE.Mesh(geometries.chairLeg, materials.chair);
+  const base = new THREE.Mesh(geometries.chairBase, materials.chair);
   base.position.y = 0.22;
-  base.scale.set(1, 1, 1);
-  for (const part of [seat, back, base]) { part.castShadow = true; chair.add(part); }
+  chair.add(seat, back, base);
   return chair;
 }
 
-function makeTable(type) {
+function makeTable(table) {
+  const spec = TYPES[table.type];
   const group = new THREE.Group();
-  if (type === 'round') {
+  if (table.type === 'round') {
     const top = new THREE.Mesh(geometries.roundTop, materials.cloth);
     top.position.y = 0.745;
     const leg = new THREE.Mesh(geometries.roundLeg, materials.leg);
     leg.position.y = 0.36;
     group.add(top, leg);
-    const distance = TYPES.round.radius + 0.3;
-    for (let i = 0; i < TYPES.round.seats; i++) {
-      const angle = (i / TYPES.round.seats) * Math.PI * 2;
+    const distance = spec.radius + 0.3;
+    for (let i = 0; i < table.seats; i++) {
+      const angle = (i / table.seats) * Math.PI * 2;
       const chair = makeChair();
       chair.position.set(Math.sin(angle) * distance, 0, Math.cos(angle) * distance);
       chair.rotation.y = angle;
       group.add(chair);
     }
   } else {
-    const top = new THREE.Mesh(geometries.longTop, materials.cloth);
+    // Langbord av plater på 180 x 60 cm, med alle stolene på den ene langsiden.
+    const top = new THREE.Mesh(new THREE.BoxGeometry(spec.width, 0.05, spec.depth), materials.cloth);
     top.position.y = 0.745;
     group.add(top);
-    for (const x of [-0.95, 0.95]) {
-      const leg = new THREE.Mesh(geometries.longLeg, materials.leg);
-      leg.position.set(x, 0.36, 0);
+    for (let x = -spec.width / 2 + 0.3; x <= spec.width / 2 - 0.29; x += 1.8) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, spec.depth - 0.15), materials.leg);
+      leg.position.set(clamp(x, -spec.width / 2 + 0.3, spec.width / 2 - 0.3), 0.36, 0);
       group.add(leg);
     }
-    const perSide = TYPES.long.seats / 2;
-    const spacing = TYPES.long.width / perSide;
-    for (let i = 0; i < perSide; i++) {
-      const x = -TYPES.long.width / 2 + spacing * (i + 0.5);
-      for (const side of [1, -1]) {
-        const chair = makeChair();
-        chair.position.set(x, 0, side * (TYPES.long.depth / 2 + 0.3));
-        chair.rotation.y = side === 1 ? 0 : Math.PI;
-        group.add(chair);
-      }
+    const spacing = spec.width / spec.seats;
+    for (let i = 0; i < spec.seats; i++) {
+      const chair = makeChair();
+      chair.position.set(-spec.width / 2 + spacing * (i + 0.5), 0, -(spec.depth / 2 + 0.3));
+      chair.rotation.y = Math.PI;
+      group.add(chair);
     }
   }
   group.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -230,10 +366,13 @@ function makeTable(type) {
 }
 
 function rebuildTables() {
-  for (const mesh of tableMeshes) tableGroup.remove(mesh);
+  for (const mesh of tableMeshes) {
+    tableGroup.remove(mesh);
+    mesh.traverse((o) => { if (o.isMesh && !Object.values(geometries).includes(o.geometry)) o.geometry.dispose(); });
+  }
   tableMeshes.length = 0;
   state.tables.forEach((table, index) => {
-    const mesh = makeTable(table.type);
+    const mesh = makeTable(table);
     mesh.userData.index = index;
     tableGroup.add(mesh);
     tableMeshes.push(mesh);
@@ -247,15 +386,22 @@ function placeTable(index) {
   const mesh = tableMeshes[index];
   mesh.position.set(table.x, 0, table.z);
   mesh.rotation.y = THREE.MathUtils.degToRad(table.rot);
-  if (index === selected) selectionRing.position.set(table.x, 0.012, table.z);
+  if (index === selected) placeRing(table);
+}
+
+function placeRing(table) {
+  const spec = TYPES[table.type];
+  const halfX = table.type === 'round' ? spec.radius + 0.75 : spec.width / 2 + 0.4;
+  const halfZ = table.type === 'round' ? spec.radius + 0.75 : spec.depth / 2 + 0.95;
+  selectionRing.scale.set(halfX, halfZ, 1);
+  selectionRing.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(table.rot));
+  selectionRing.position.set(table.x, 0.012, table.z);
 }
 
 function clampToRoom(table) {
   const margin = 0.6;
-  const halfL = Math.max(0, state.room.length / 2 - margin);
-  const halfW = Math.max(0, state.room.width / 2 - margin);
-  table.x = clamp(table.x, -halfL, halfL);
-  table.z = clamp(table.z, -halfW, halfW);
+  table.x = clamp(table.x, -ROOM.length / 2 + margin, ROOM.length / 2 - margin);
+  table.z = clamp(table.z, -ROOM.width / 2 + margin, ROOM.width / 2 - margin);
 }
 
 // ---------- Panelet ----------
@@ -263,18 +409,19 @@ function clampToRoom(table) {
 const ui = {
   viewButtons: [...document.querySelectorAll('[data-view]')],
   addButtons: [...document.querySelectorAll('[data-add]')],
+  presetButtons: [...document.querySelectorAll('[data-preset]')],
   rotate: document.querySelector('[data-action="rotate"]'),
   duplicate: document.querySelector('[data-action="duplicate"]'),
   remove: document.querySelector('[data-action="delete"]'),
+  fewer: document.querySelector('[data-action="fewer"]'),
+  more: document.querySelector('[data-action="more"]'),
   share: document.querySelector('[data-action="share"]'),
-  reset: document.querySelector('[data-action="reset"]'),
   hint: document.getElementById('selection-hint'),
   count: document.getElementById('count'),
   status: document.getElementById('status'),
   help: document.getElementById('help'),
-  length: document.getElementById('room-length'),
-  width: document.getElementById('room-width'),
   height: document.getElementById('room-height'),
+  curtain: document.getElementById('show-curtain'),
 };
 
 const HELP = {
@@ -284,28 +431,24 @@ const HELP = {
 };
 
 function updateCount() {
-  const seats = state.tables.reduce((sum, t) => sum + TYPES[t.type].seats, 0);
+  const seats = state.tables.reduce((sum, t) => sum + t.seats, 0);
   ui.count.textContent = `${state.tables.length} bord, ${seats} plasser`;
 }
 
 function updateSelection() {
-  const has = selected !== null && state.tables[selected];
-  if (!has) selected = null;
-  selectionRing.visible = Boolean(has);
-  for (const button of [ui.rotate, ui.duplicate, ui.remove]) button.disabled = !has;
-  if (has) {
-    const table = state.tables[selected];
-    selectionRing.position.set(table.x, 0.012, table.z);
-    ui.hint.textContent = `${TYPES[table.type].label}, ${TYPES[table.type].seats} plasser. Dra for å flytte, trykk R for å rotere.`;
+  const table = selected !== null ? state.tables[selected] : null;
+  if (!table) selected = null;
+  selectionRing.visible = Boolean(table);
+  for (const button of [ui.rotate, ui.duplicate, ui.remove]) button.disabled = !table;
+  const isRound = table && table.type === 'round';
+  ui.fewer.disabled = !isRound || table.seats <= TYPES.round.minSeats;
+  ui.more.disabled = !isRound || table.seats >= TYPES.round.maxSeats;
+  if (table) {
+    placeRing(table);
+    ui.hint.textContent = `${TYPES[table.type].label}, ${table.seats} plasser. Dra for å flytte, trykk R for å rotere.`;
   } else {
     ui.hint.textContent = 'Klikk på et bord for å velge det.';
   }
-}
-
-function syncRoomInputs() {
-  ui.length.value = state.room.length;
-  ui.width.value = state.room.width;
-  ui.height.value = state.room.height;
 }
 
 function setStatus(text) {
@@ -316,13 +459,13 @@ function setStatus(text) {
 
 function addTable(type) {
   // Nye bord settes midt i rommet, litt forskjøvet hvis plassen er opptatt.
-  const table = { type, x: 0, z: 0, rot: 0 };
+  const table = { type, x: 0, z: 0, rot: 0, seats: TYPES[type].seats };
   let tries = 0;
-  while (tries < 40 && state.tables.some((t) => Math.hypot(t.x - table.x, t.z - table.z) < 2.4)) {
+  while (tries < 60 && state.tables.some((t) => Math.hypot(t.x - table.x, t.z - table.z) < 2.6)) {
     const angle = tries * 0.9;
-    const distance = 1.2 + tries * 0.35;
+    const distance = 1.2 + tries * 0.3;
     table.x = snap(Math.cos(angle) * distance);
-    table.z = snap(Math.sin(angle) * distance);
+    table.z = snap(Math.sin(angle) * distance * 0.5);
     clampToRoom(table);
     tries++;
   }
@@ -359,29 +502,43 @@ function deleteSelected() {
   save();
 }
 
-function onRoomInput() {
-  const length = Number(ui.length.value);
-  const width = Number(ui.width.value);
-  const height = Number(ui.height.value);
-  if (![length, width, height].every((v) => Number.isFinite(v) && v > 0)) return;
-  state.room = {
-    length: clamp(length, 4, 60),
-    width: clamp(width, 3, 40),
-    height: clamp(height, 2, 12),
-  };
-  state.tables.forEach(clampToRoom);
-  buildRoom();
+function changeSeats(delta) {
+  if (selected === null) return;
+  const table = state.tables[selected];
+  if (table.type !== 'round') return;
+  table.seats = seatsFor('round', table.seats + delta);
   rebuildTables();
-  clampWalk();
+  save();
+}
+
+function applyPreset(name) {
+  if (state.tables.length && !window.confirm(`Vil du bytte ut bordene med gårdens eksempeloppsett for ${name} gjester?`)) return;
+  state = { ...presetState(name), height: state.height };
+  selected = null;
+  rebuildTables();
   save();
 }
 
 for (const button of ui.viewButtons) button.addEventListener('click', () => setView(button.dataset.view));
 for (const button of ui.addButtons) button.addEventListener('click', () => addTable(button.dataset.add));
+for (const button of ui.presetButtons) button.addEventListener('click', () => applyPreset(button.dataset.preset));
 ui.rotate.addEventListener('click', rotateSelected);
 ui.duplicate.addEventListener('click', duplicateSelected);
 ui.remove.addEventListener('click', deleteSelected);
-for (const input of [ui.length, ui.width, ui.height]) input.addEventListener('change', onRoomInput);
+ui.fewer.addEventListener('click', () => changeSeats(-1));
+ui.more.addEventListener('click', () => changeSeats(1));
+
+ui.height.addEventListener('change', () => {
+  const height = Number(ui.height.value);
+  if (!Number.isFinite(height) || height <= 0) return;
+  state.height = clamp(height, 2.5, 12);
+  ui.height.value = state.height;
+  buildRoom();
+  sizeCurtain();
+  save();
+});
+
+ui.curtain.addEventListener('change', () => { curtain.visible = ui.curtain.checked; });
 
 ui.share.addEventListener('click', async () => {
   save();
@@ -393,36 +550,16 @@ ui.share.addEventListener('click', async () => {
   }
 });
 
-ui.reset.addEventListener('click', () => {
-  if (!window.confirm('Vil du nullstille rommet og alle bordene?')) return;
-  state = defaultState();
-  selected = null;
-  syncRoomInputs();
-  buildRoom();
-  rebuildTables();
-  frameRoom();
-  save();
-});
-
 // ---------- Kamera og navigasjon ----------
 
 let view = 'orbit';
-const orbit = { target: new THREE.Vector3(0, 0.6, 0), radius: 20, theta: 0.5, phi: 0.95 };
-const walk = { x: 0, z: 0, yaw: 0, pitch: -0.05 };
+const orbit = { target: new THREE.Vector3(-3, 0.6, 0), radius: 29, theta: 0.3, phi: 0.9 }; // Litt til venstre, siden panelet dekker venstre kant
+const walk = { x: ROOM.length / 2 - 1.5, z: 0.1, yaw: Math.PI / 2, pitch: -0.05 }; // Innenfor låvedøra, vendt inn i rommet
 const keys = new Set();
 
-function frameRoom() {
-  orbit.target.set(0, 0.6, 0);
-  orbit.radius = Math.max(state.room.length, state.room.width) * 1.05;
-  walk.x = -state.room.length / 2 + 1.2;
-  walk.z = state.room.width / 2 - 1.2;
-  walk.yaw = Math.atan2(walk.x, walk.z);
-  walk.pitch = -0.05;
-}
-
 function clampWalk() {
-  walk.x = clamp(walk.x, -state.room.length / 2 + 0.4, state.room.length / 2 - 0.4);
-  walk.z = clamp(walk.z, -state.room.width / 2 + 0.4, state.room.width / 2 - 0.4);
+  walk.x = clamp(walk.x, -ROOM.length / 2 + 0.4, ROOM.length / 2 - 0.4);
+  walk.z = clamp(walk.z, -ROOM.width / 2 + 0.4, ROOM.width / 2 - 0.4);
 }
 
 function setView(next) {
@@ -431,11 +568,8 @@ function setView(next) {
   ui.help.textContent = HELP[view];
   if (view === 'top') {
     orbit.theta = 0;
-    orbit.radius = Math.max(state.room.width / 1.04, state.room.length / (1.04 * camera.aspect)) * 1.3;
-    orbit.target.set(0, 0, 0);
-  } else if (view === 'orbit' && orbit.phi < 0.3) {
-    orbit.phi = 0.95;
-    orbit.theta = 0.5;
+    orbit.radius = Math.max(ROOM.width / 1.04, ROOM.length / (1.04 * camera.aspect)) * 1.45;
+    orbit.target.set(-3, 0, 0);
   }
 }
 
@@ -459,11 +593,8 @@ function updateCamera() {
 function pan(dx, dy) {
   const scale = orbit.radius * 0.0016;
   const { theta } = orbit;
-  orbit.target.x += (-Math.cos(theta) * dx - Math.sin(theta) * dy) * scale;
-  orbit.target.z += (Math.sin(theta) * dx - Math.cos(theta) * dy) * scale;
-  const limit = Math.max(state.room.length, state.room.width);
-  orbit.target.x = clamp(orbit.target.x, -limit, limit);
-  orbit.target.z = clamp(orbit.target.z, -limit, limit);
+  orbit.target.x = clamp(orbit.target.x + (-Math.cos(theta) * dx - Math.sin(theta) * dy) * scale, -ROOM.length, ROOM.length);
+  orbit.target.z = clamp(orbit.target.z + (Math.sin(theta) * dx - Math.cos(theta) * dy) * scale, -ROOM.length, ROOM.length);
 }
 
 function zoom(factor) {
@@ -477,7 +608,7 @@ const pointerNdc = new THREE.Vector2();
 const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const hitPoint = new THREE.Vector3();
 const pointers = new Map();
-let gesture = null; // { mode, ... }
+let gesture = null;
 
 function setRay(event) {
   const rect = canvas.getBoundingClientRect();
@@ -664,13 +795,13 @@ function frame(now) {
 }
 
 state.tables.forEach(clampToRoom);
-syncRoomInputs();
+ui.height.value = state.height;
 buildRoom();
+buildFixed();
 rebuildTables();
-frameRoom();
+resize();
 setView('orbit');
 updateCount();
-resize();
 requestAnimationFrame(frame);
 
 // Gjør tilstanden tilgjengelig for feilsøking i konsollen.

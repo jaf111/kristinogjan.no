@@ -6,7 +6,7 @@
   <!-- Sikkerhet: egne filer, three.js fra jsDelivr og skrifter fra Bunny -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; img-src 'self' data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Lokalet | Kristin og Jan</title>
+  <title>Låven | Kristin og Jan</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:400,400i,500|inter:400,500&display=swap">
@@ -14,13 +14,13 @@
   <link rel="stylesheet" href="/venue/venue.css">
 </head>
 <body class="venue">
-  <canvas id="scene" aria-label="3D-modell av lokalet"></canvas>
+  <canvas id="scene" aria-label="3D-modell av låven"></canvas>
 
   <aside class="panel" aria-label="Verktøy">
     <header class="panel__head">
       <p class="eyebrow">Bordplan</p>
-      <h1>Lerflaten gård</h1>
-      <p class="panel__note">Målene er foreløpige anslag. Legg inn de riktige målene under.</p>
+      <h1>Låven, Lerflaten gård</h1>
+      <p class="panel__note">Rommet er 30 × 10 meter og tegnet etter gårdens oversiktskart. Takhøyden er et anslag.</p>
     </header>
 
     <section class="panel__group">
@@ -33,10 +33,20 @@
     </section>
 
     <section class="panel__group">
+      <h2>Gårdens eksempeloppsett</h2>
+      <div class="buttons">
+        <button type="button" data-preset="70">70 gjester</button>
+        <button type="button" data-preset="100">100 gjester</button>
+        <button type="button" data-preset="150">150 gjester</button>
+      </div>
+    </section>
+
+    <section class="panel__group">
       <h2>Legg til bord</h2>
       <div class="buttons">
         <button type="button" data-add="round">Rundt bord</button>
-        <button type="button" data-add="long">Langbord</button>
+        <button type="button" data-add="long3">Langbord 5,4 m</button>
+        <button type="button" data-add="long4">Langbord 7,2 m</button>
       </div>
     </section>
 
@@ -47,15 +57,16 @@
         <button type="button" data-action="rotate" disabled>Roter</button>
         <button type="button" data-action="duplicate" disabled>Dupliser</button>
         <button type="button" data-action="delete" disabled>Slett</button>
+        <button type="button" data-action="fewer" disabled>Færre plasser</button>
+        <button type="button" data-action="more" disabled>Flere plasser</button>
       </div>
     </section>
 
     <section class="panel__group">
-      <h2>Rommet (meter)</h2>
+      <h2>Rommet</h2>
       <div class="fields">
-        <label>Lengde <input type="number" id="room-length" min="4" max="60" step="0.5"></label>
-        <label>Bredde <input type="number" id="room-width" min="3" max="40" step="0.5"></label>
-        <label>Høyde <input type="number" id="room-height" min="2" max="12" step="0.1"></label>
+        <label>Takhøyde (meter) <input type="number" id="room-height" min="2.5" max="12" step="0.1"></label>
+        <label class="check"><input type="checkbox" id="show-curtain"> Vis gardinen ved inngangen</label>
       </div>
     </section>
 
@@ -63,7 +74,6 @@
       <p class="panel__count" id="count" aria-live="polite"></p>
       <div class="buttons">
         <button type="button" data-action="share">Kopier lenke</button>
-        <button type="button" data-action="reset">Nullstill</button>
       </div>
       <p class="panel__hint" id="status" aria-live="polite"></p>
     </section>

@@ -70,9 +70,11 @@
 .panel button:disabled { opacity: 0.45; cursor: default; }
 .panel button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.fields { display: grid; gap: 0.6rem; }
 .fields label { display: grid; gap: 0.2rem; font-size: 0.75rem; color: var(--ink-soft); }
-.fields input {
+.fields label.check { display: flex; align-items: center; gap: 0.45rem; font-size: 0.8rem; color: var(--ink); }
+.fields input[type="number"] {
+  max-width: 6rem;
   font: inherit;
   width: 100%;
   padding: 0.35rem 0.4rem;
