@@ -7,10 +7,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; img-src 'self' https://images.unsplash.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Kristin og Jan</title>
-  <meta name="description" content="Vi gifter oss. Her finner du alt du trenger å vite om dagen.">
+  <meta name="description" content="Vi gifter oss 23. oktober 2027. Her finner du program, kart og hotell for bryllupshelgen.">
   <!-- Privat side for gjester: skal ikke indekseres av søkemotorer -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f7f4ee">
+  <meta name="theme-color" content="#f6f0e6">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:400,400i,500|inter:400,500&display=swap">
@@ -28,7 +28,8 @@
     <div class="hero__text">
       <p class="eyebrow">Vi gifter oss</p>
       <h1>Kristin <span class="amp">&amp;</span> Jan</h1>
-      <p class="hero__date">Dato og sted kommer snart</p>
+      <p class="hero__date">22.–24. oktober 2027</p>
+      <p class="hero__place">Trondheim og Stjørdal</p>
     </div>
     <a class="hero__scroll" href="#innhold" aria-label="Bla ned">
       <span></span>
@@ -36,8 +37,9 @@
   </header>
 
   <nav class="nav" aria-label="Hovedmeny">
-    <a href="#velkommen">Velkommen</a>
-    <a href="#dagen">Dagen</a>
+    <a href="#program">Program</a>
+    <a href="#kart">Kart</a>
+    <a href="#hotell">Hotell</a>
     <a href="#praktisk">Praktisk</a>
     <a href="#svar">Svar</a>
   </nav>
@@ -45,24 +47,81 @@
   <main id="innhold">
     <section id="velkommen" class="section section--narrow">
       <p class="eyebrow">Velkommen</p>
-      <h2>Vi gleder oss til å feire med dere</h2>
+      <h2>En høsthelg sammen med dere</h2>
       <p>
-        Denne siden er under arbeid. Her kommer alt dere trenger å vite om
-        bryllupet vårt: program for dagen, veibeskrivelse, overnatting og
-        hvordan dere svarer på invitasjonen.
+        Vi gifter oss lørdag 23. oktober 2027, og håper dere vil feire hele
+        helgen med oss. Her finner dere programmet, kart over stedene og
+        hotellet vi anbefaler. Flere detaljer kommer etter hvert.
       </p>
-      <div class="ornament" aria-hidden="true"></div>
+      <div class="leaf" aria-hidden="true">
+        <svg viewBox="0 0 120 24" width="120" height="24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <path d="M2 12h38M80 12h38"/>
+          <path d="M60 3c7 3 9 9 0 18c-9-9-7-15 0-18z"/>
+          <path d="M60 6v15M60 11l4-3M60 15l-4-3"/>
+        </svg>
+      </div>
     </section>
 
-    <section id="dagen" class="section">
-      <p class="eyebrow">Dagen</p>
-      <h2>Program</h2>
-      <ol class="timeline">
-        <li><span class="timeline__time">Tid kommer</span><span class="timeline__what">Vielse</span></li>
-        <li><span class="timeline__time">Tid kommer</span><span class="timeline__what">Mingling og fotografering</span></li>
-        <li><span class="timeline__time">Tid kommer</span><span class="timeline__what">Middag</span></li>
-        <li><span class="timeline__time">Tid kommer</span><span class="timeline__what">Kake, kaffe og dans</span></li>
-      </ol>
+    <section id="program" class="section">
+      <p class="eyebrow">Program</p>
+      <h2>Helgen dag for dag</h2>
+
+      <div class="days">
+        <article class="day">
+          <header class="day__head">
+            <p class="day__name">Fredag</p>
+            <p class="day__date">22. oktober</p>
+          </header>
+          <ol class="events">
+            <li class="event">
+              <span class="event__time">Tid kommer</span>
+              <div class="event__body">
+                <h3><span class="pin">1</span> Melbruend gård</h3>
+                <p>Innherredsvegen 101, Stjørdal. Vi samles kvelden før bryllupet. Detaljer kommer.</p>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+        <article class="day day--main">
+          <header class="day__head">
+            <p class="day__name">Lørdag</p>
+            <p class="day__date">23. oktober</p>
+          </header>
+          <ol class="events">
+            <li class="event">
+              <span class="event__time">13.00</span>
+              <div class="event__body">
+                <h3><span class="pin">2</span> Vielse i Bakke kirke</h3>
+                <p>Trondheim. Kom gjerne litt før, så alle har funnet plassen sin.</p>
+              </div>
+            </li>
+            <li class="event">
+              <span class="event__time">17.00</span>
+              <div class="event__body">
+                <h3><span class="pin">3</span> Fest på Lerflaten gård</h3>
+                <p>Lillekvamsvegen 45, Trondheim. Middag og fest på låven.</p>
+              </div>
+            </li>
+          </ol>
+        </article>
+
+        <article class="day">
+          <header class="day__head">
+            <p class="day__name">Søndag</p>
+            <p class="day__date">24. oktober</p>
+          </header>
+          <ol class="events">
+            <li class="event">
+              <span class="event__time">Tid kommer</span>
+              <div class="event__body">
+                <h3><span class="pin">4</span> Frokost på Scandic Nidelven</h3>
+                <p>Trondheim. Vi runder av helgen med frokost sammen på hotellet.</p>
+              </div>
+            </li>
+          </ol>
+        </article>
+      </div>
     </section>
 
     <section class="band" aria-hidden="true">
@@ -70,21 +129,121 @@
            alt="" loading="lazy">
     </section>
 
+    <section id="kart" class="section">
+      <p class="eyebrow">Kart</p>
+      <h2>Her skjer det</h2>
+      <p class="lead">
+        Tallene på kartet er de samme som i programmet. Kirken og hotellet
+        ligger rett ved hverandre i Trondheim sentrum, Lerflaten gård ligger
+        sør i byen, og Stjørdal er omtrent en halv time unna.
+      </p>
+
+      <figure class="map">
+        <svg class="map__svg" viewBox="0 0 640 460" role="img" aria-labelledby="kart-tittel kart-beskrivelse">
+          <title id="kart-tittel">Skissekart over stedene i bryllupshelgen</title>
+          <desc id="kart-beskrivelse">
+            Melbruend gård ligger i Stjørdal, øst på kartet. Scandic Nidelven og
+            Bakke kirke ligger tett sammen i Trondheim sentrum, vest på kartet.
+            Lerflaten gård ligger sør for sentrum.
+          </desc>
+
+          <rect class="map__land" width="640" height="460" rx="6"/>
+          <path class="map__water" d="M0 0H640V92C566 122 478 66 404 108C330 150 252 92 172 120C110 140 50 108 0 134Z"/>
+          <path class="map__river" d="M150 124C140 160 176 172 166 204C156 240 120 262 132 312C140 348 112 388 118 460"/>
+          <text class="map__area" x="320" y="52" text-anchor="middle">Trondheimsfjorden</text>
+          <text class="map__area" x="52" y="262">Trondheim</text>
+          <text class="map__area" x="500" y="232">Stjørdal</text>
+
+          <path class="map__route" d="M196 218C290 196 430 214 536 168"/>
+          <text class="map__note" x="410" y="184" text-anchor="middle">ca. 30 min</text>
+          <path class="map__route" d="M196 218C232 270 204 318 214 366"/>
+
+          <g class="map__compass" transform="translate(596 410)">
+            <path d="M0 -22L7 6L0 1L-7 6Z"/>
+            <text x="0" y="24" text-anchor="middle">N</text>
+          </g>
+
+          <g class="map__pin" transform="translate(536 168)">
+            <circle r="17"/><text y="7" text-anchor="middle">1</text>
+          </g>
+          <text class="map__label" x="536" y="134" text-anchor="middle">Melbruend gård</text>
+
+          <g class="map__pin" transform="translate(196 218)">
+            <circle r="17"/><text y="7" text-anchor="middle">2</text>
+          </g>
+          <text class="map__label" x="222" y="238">Bakke kirke</text>
+
+          <g class="map__pin" transform="translate(214 366)">
+            <circle r="17"/><text y="7" text-anchor="middle">3</text>
+          </g>
+          <text class="map__label" x="240" y="373">Lerflaten gård</text>
+
+          <g class="map__pin" transform="translate(178 166)">
+            <circle r="17"/><text y="7" text-anchor="middle">4</text>
+          </g>
+          <text class="map__label" x="204" y="164">Scandic Nidelven</text>
+        </svg>
+        <figcaption>Skissekart. Avstandene er ikke i målestokk.</figcaption>
+      </figure>
+
+      <ol class="places">
+        <li class="place">
+          <span class="pin">1</span>
+          <div>
+            <h3>Melbruend gård</h3>
+            <p>Innherredsvegen 101, 7500 Stjørdal. Fredag 22. oktober.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Innherredsvegen+101+7500+Stj%C3%B8rdal" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin">2</span>
+          <div>
+            <h3>Bakke kirke</h3>
+            <p>Trondheim. Lørdag 23. oktober kl. 13.00.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin">3</span>
+          <div>
+            <h3>Lerflaten gård</h3>
+            <p>Lillekvamsvegen 45, Trondheim. Lørdag 23. oktober kl. 17.00.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Lerflaten+g%C3%A5rd+Lillekvamsvegen+45+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+        <li class="place">
+          <span class="pin">4</span>
+          <div>
+            <h3>Scandic Nidelven</h3>
+            <p>Havnegata, Trondheim. Frokost søndag 24. oktober.</p>
+            <p class="place__link"><a href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="hotell" class="section section--narrow section--tint">
+      <p class="eyebrow">Hotell</p>
+      <h2>Vi anbefaler Scandic Nidelven</h2>
+      <p>
+        Hotellet ligger ved elva i Trondheim sentrum, noen minutters gange fra
+        Bakke kirke. Her spiser vi frokost sammen søndag morgen, så det er
+        enklest å bo her fra lørdag til søndag.
+      </p>
+      <p>Informasjon om bestilling og eventuell avtalepris kommer.</p>
+    </section>
+
     <section id="praktisk" class="section">
       <p class="eyebrow">Praktisk</p>
       <h2>Godt å vite</h2>
       <div class="cards">
         <article class="card">
-          <h3>Sted og reise</h3>
-          <p>Adresse, kart, parkering og transport kommer her.</p>
-        </article>
-        <article class="card">
-          <h3>Overnatting</h3>
-          <p>Forslag til hoteller og eventuelle avtalepriser kommer her.</p>
+          <h3>Transport</h3>
+          <p>Informasjon om transport mellom kirken, låven og hotellet kommer her.</p>
         </article>
         <article class="card">
           <h3>Antrekk</h3>
-          <p>Kleskode for dagen kommer her.</p>
+          <p>Kleskode kommer her. Det er oktober, så ta med noe varmt til kvelden.</p>
         </article>
         <article class="card">
           <h3>Gaveønsker</h3>
@@ -110,7 +269,7 @@
 
   <footer class="footer">
     <p class="footer__names">Kristin <span class="amp">&amp;</span> Jan</p>
-    <p class="footer__meta">Laget med kjærlighet</p>
+    <p class="footer__meta">23. oktober 2027</p>
   </footer>
 </body>
 </html>

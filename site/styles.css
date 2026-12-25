@@ -1,12 +1,15 @@
-/* Kristin og Jan: rolig, klassisk uttrykk. Ingen byggesteg, bare ren CSS. */
+/* Kristin og Jan: rolig, klassisk uttrykk i høstfarger. Ingen byggesteg, bare ren CSS. */
 
 :root {
-  --paper: #f7f4ee;
-  --paper-tint: #efeae0;
-  --ink: #2b2a27;
-  --ink-soft: #6b675f;
-  --accent: #7c8468;      /* dempet salviegrønn */
-  --line: #d9d2c4;
+  --paper: #f6f0e6;
+  --paper-tint: #ece2d2;
+  --ink: #2e2620;
+  --ink-soft: #6a5d50;
+  --accent: #a4532a;      /* rust */
+  --ochre: #b98a3c;
+  --moss: #5d6444;
+  --water: #c7d1cd;
+  --line: #dccfbc;
   --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --measure: 38rem;
@@ -86,12 +89,13 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  filter: sepia(0.35) saturate(1.1);
 }
 
 .hero__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(20, 20, 18, 0.25), rgba(20, 20, 18, 0.5));
+  background: linear-gradient(rgba(58, 30, 14, 0.3), rgba(46, 24, 12, 0.62));
 }
 
 .hero__text { position: relative; padding: 2rem 1.5rem; }
@@ -132,7 +136,7 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   justify-content: center;
   gap: clamp(1rem, 5vw, 3rem);
   padding: 1rem;
-  background: rgba(247, 244, 238, 0.92);
+  background: rgba(246, 240, 230, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
   font-size: 0.75rem;
@@ -141,7 +145,7 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   text-transform: uppercase;
 }
 .nav a { text-decoration: none; padding: 0.25rem 0; border-bottom: 1px solid transparent; }
-.nav a:hover { border-bottom-color: var(--ink); }
+.nav a:hover { border-bottom-color: var(--accent); }
 
 /* Seksjoner */
 
@@ -190,7 +194,7 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 /* Bildebånd */
 
 .band { height: clamp(16rem, 45vw, 30rem); background: #4a4a44; }
-.band img { width: 100%; height: 100%; object-fit: cover; }
+.band img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.35) saturate(1.1); }
 
 /* Kort */
 
@@ -229,4 +233,144 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+/* Høstuttrykk */
+
+.eyebrow { color: var(--accent); }
+.hero .eyebrow { color: rgba(255, 244, 228, 0.9); }
+.hero .amp { color: #f0c58a; opacity: 1; }
+.hero__place {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  margin: 0.9rem 0 0;
+  color: rgba(255, 244, 228, 0.9);
+}
+.nav { flex-wrap: wrap; row-gap: 0.4rem; }
+
+.leaf { color: var(--ochre); margin: 2.5rem auto 0; width: 120px; }
+.section .lead { max-width: var(--measure); margin-inline: auto; }
+
+/* Tallmerke som går igjen i program, kart og stedsliste */
+
+.pin {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: 0.2em;
+  margin-right: 0.35rem;
+}
+
+/* Program: ett kort per dag */
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.25rem;
+  text-align: left;
+  align-items: start;
+}
+.day {
+  background: #fbf7f0;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--ochre);
+  padding: 1.75rem 1.5rem 1rem;
+}
+.day--main { border-top-color: var(--accent); }
+.day__head { margin-bottom: 0.5rem; }
+.section .day__name {
+  font-family: var(--serif);
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0;
+}
+.section .day__date {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0.35rem 0 0;
+}
+.events { list-style: none; margin: 0; padding: 0; }
+.event {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+}
+.event__time {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.event__body h3 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+.section .event__body p { margin: 0; font-size: 0.95rem; }
+
+/* Kart */
+
+.map { margin: 2.5rem auto 0; max-width: 46rem; }
+.map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.map figcaption { font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.6rem; }
+.map__land { fill: #efe6d6; }
+.map__water { fill: var(--water); }
+.map__river { fill: none; stroke: var(--water); stroke-width: 7; stroke-linecap: round; }
+.map__route { fill: none; stroke: var(--moss); stroke-width: 2.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.map__area {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  fill: #8a7a66;
+}
+.map__note { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--moss); }
+.map__label { font-family: var(--serif); font-size: 24px; fill: var(--ink); }
+.map__pin circle { fill: var(--accent); stroke: #fbf7f0; stroke-width: 3; }
+.map__pin text { font-family: var(--sans); font-size: 17px; font-weight: 500; fill: #fff; }
+.map__compass path { fill: #8a7a66; }
+.map__compass text { font-family: var(--sans); font-size: 12px; font-weight: 500; fill: #8a7a66; }
+
+.places {
+  list-style: none;
+  margin: 2.5rem auto 0;
+  padding: 0;
+  max-width: 46rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 0 2rem;
+  text-align: left;
+}
+.place { display: flex; gap: 0.6rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.place h3 { font-size: 1.35rem; margin-bottom: 0.2rem; }
+.section .place p { margin: 0; font-size: 0.95rem; }
+.section .place__link { margin-top: 0.3rem; font-size: 0.85rem; }
+.place__link a { color: var(--accent); text-underline-offset: 3px; }
+
+.footer__meta { color: var(--accent); }
+
+@media (max-width: 30rem) {
+  .nav { gap: 1rem; font-size: 0.68rem; letter-spacing: 0.14em; }
+  .map__label { font-size: 27px; }
 }
