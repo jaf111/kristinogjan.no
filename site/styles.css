@@ -454,3 +454,5 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .map__icon circle { fill: var(--moss); stroke: #fbf7f0; stroke-width: 3; }
 .map__icon path { fill: #fff; }
 .pin--icon { background: var(--moss); }
+.map__icon--story circle { fill: var(--accent); }
+.pin--story { background: var(--accent); }
