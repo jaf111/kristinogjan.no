@@ -1021,6 +1021,28 @@ function buildFixed() {
     box(0.25, 0.85, 3.0, 3.55, 0.75, materials.dark),
     box(0.3, 0.8, 3.05, 3.5, 0.8, materials.dark, 0.75),
   );
+  // Liten lysrigg over scenen: en stang i taket med to sølvfargede lyskastere
+  // og en liten diskokule.
+  const chrome = standard(0xd8dadd, { roughness: 0.15, metalness: 0.9 });
+  const rigY = 3.05;
+  add(
+    box(-2.9, -1.4, 3.38, 3.42, 0.04, materials.metal, rigY),
+    box(-2.82, -2.8, 3.39, 3.41, 0.35, materials.metal, rigY),
+    box(-1.5, -1.48, 3.39, 3.41, 0.35, materials.metal, rigY),
+  );
+  for (const x of [-2.6, -2.3]) {
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.24, 20), chrome);
+    can.position.set(x, rigY - 0.16, 3.36);
+    can.rotation.x = -0.5;
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.08, 20), materials.bulb);
+    lens.position.set(0, -0.121, 0);
+    lens.rotation.x = Math.PI / 2;
+    can.add(lens);
+    add(can);
+  }
+  const discoBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 2), standard(0xe6e8ee, { roughness: 0.05, metalness: 1, flatShading: true }));
+  discoBall.position.set(-1.8, rigY - 0.22, 3.4);
+  add(discoBall, box(-1.803, -1.797, 3.397, 3.403, 0.12, materials.metal, rigY - 0.12));
   guide(label('Scene', -2.15, 3.9, 0.47));
 
   // Pianoet står inntil sørveggen like vest for scenen, slik bildene viser.
