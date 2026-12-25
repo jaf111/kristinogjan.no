@@ -36,4 +36,4 @@ powershell -ExecutionPolicy Bypass -File scripts\serve.ps1
 | AAAA | @ | 2606:50c0:8001::153 |
 | AAAA | @ | 2606:50c0:8002::153 |
 | AAAA | @ | 2606:50c0:8003::153 |
-| CNAME | www | `<github-brukernavn>.github.io` |
+| CNAME | www | `jaf111.github.io` |
