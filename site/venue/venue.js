@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const STORAGE_KEY = 'venue-layout-v2';
 const HASH_PREFIX = '#l2=';
@@ -422,18 +423,18 @@ const materials = {
   wall: standard(0xffffff, { ...woodTexture({ base: [156, 118, 80], boardPx: 30, vertical: true, seed: 23, contrast: 0.22, varied: true }), roughness: 0.95 }),
   ceiling: standard(0xffffff, { ...woodTexture({ base: [214, 186, 146], boardPx: 36, vertical: false, seed: 37, contrast: 0.1 }), roughness: 0.95 }),
   beam: standard(0x8f6a45, { roughness: 0.9 }),
-  piano: standard(0x4a2f1c, { roughness: 0.45 }),
+  piano: standard(0x161616, { roughness: 0.4 }),
   keys: standard(0xf4f0e6, { roughness: 0.4 }),
   frame: standard(0x3a2a1c),
   picture: standard(0xcfc8b4),
   cloth: standard(0xfbf9f4, { roughness: 0.95 }),
-  chair: standard(0x1e1e1e, { roughness: 0.6 }),
+  chair: standard(0x7d6c5a, { roughness: 0.6 }),
   vase: standard(0xdfe9e6, { roughness: 0.2, transparent: true, opacity: 0.7 }),
   leaves: standard(0x5e8a4a),
   flower: standard(0xe58a8f),
   stage: standard(0xffffff, { ...woodTexture({ base: [150, 112, 72], boardPx: 34, vertical: false, seed: 51 }) }),
-  bar: standard(0x3a2a22),
-  barTop: standard(0x6a231c, { roughness: 0.22 }),
+  bar: standard(0xffffff, { ...woodTexture({ base: [104, 50, 36], boardPx: 44, vertical: true, seed: 67, contrast: 0.12 }), roughness: 0.45 }),
+  barTop: standard(0x3a2018, { roughness: 0.25 }),
   barZone: standard(0x9fa58c, { transparent: true, opacity: 0.4 }),
   sofa: standard(0x6f6a60),
   lowTable: standard(0x6b4a2e),
@@ -497,16 +498,49 @@ function foldedSkirt(radius, height) {
   return geometry;
 }
 
+// Stolene på låven er brune krysstoler i bøyd tre: buet rygg med et kryss,
+// rundt sete og slanke bein. Ryggen står mot lokal +z.
+function crossBackChair() {
+  const tube = (points, radius, segments = 20) => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), segments, radius, 6,
+  );
+  const parts = [];
+  const seat = new THREE.CylinderGeometry(0.215, 0.2, 0.035, 24);
+  seat.translate(0, 0.455, 0);
+  parts.push(seat);
+  for (const side of [-1, 1]) {
+    // Bakbeina fortsetter rett opp som stolper i ryggen, svakt bakoverlent
+    parts.push(tube([
+      [side * 0.2, 0, 0.235], [side * 0.185, 0.25, 0.21], [side * 0.18, 0.46, 0.195],
+      [side * 0.185, 0.68, 0.23], [side * 0.19, 0.88, 0.27],
+    ], 0.016, 16));
+    // Forbein, litt skrå utover
+    parts.push(tube([[side * 0.165, 0.45, -0.16], [side * 0.175, 0.22, -0.175], [side * 0.19, 0, -0.195]], 0.016, 6));
+    // Krysset: to flate spiler fra hjørnene på topplista og ned til setet
+    parts.push(tube([[side * 0.175, 0.83, 0.275], [0, 0.65, 0.262], [-side * 0.17, 0.48, 0.2]], 0.012, 10));
+    // Buede avstivere under setet på hver side
+    parts.push(tube([[side * 0.178, 0.2, -0.17], [side * 0.165, 0.39, 0.02], [side * 0.186, 0.2, 0.205]], 0.009, 10));
+  }
+  // Buede avstivere foran og bak
+  parts.push(tube([[-0.176, 0.2, -0.176], [0, 0.39, -0.165], [0.176, 0.2, -0.176]], 0.009, 10));
+  parts.push(tube([[-0.186, 0.2, 0.212], [0, 0.39, 0.195], [0.186, 0.2, 0.212]], 0.009, 10));
+  // Bred, flat toppliste som buer bakover på midten
+  const rail = new THREE.BoxGeometry(0.42, 0.075, 0.02, 14, 1, 1);
+  const railPosition = rail.attributes.position;
+  for (let i = 0; i < railPosition.count; i++) {
+    const x = railPosition.getX(i);
+    railPosition.setZ(i, railPosition.getZ(i) + 0.045 * (1 - (x / 0.21) ** 2));
+  }
+  rail.computeVertexNormals();
+  rail.translate(0, 0.865, 0.27);
+  parts.push(rail);
+  return mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part)));
+}
+
 const geometries = {
   roundTop: new THREE.CylinderGeometry(TYPES.round.radius, TYPES.round.radius, 0.03, 48),
   roundSkirt: foldedSkirt(TYPES.round.radius, 0.73),
-  chair: mergeBoxes([
-    [0.42, 0.04, 0.42, 0, 0.46, 0], // sete
-    [0.42, 0.4, 0.03, 0, 0.74, 0.2], // rygg
-    [0.03, 0.3, 0.03, -0.19, 0.6, 0.2], [0.03, 0.3, 0.03, 0.19, 0.6, 0.2],
-    [0.03, 0.44, 0.03, -0.19, 0.22, -0.19], [0.03, 0.44, 0.03, 0.19, 0.22, -0.19],
-    [0.03, 0.44, 0.03, -0.19, 0.22, 0.19], [0.03, 0.44, 0.03, 0.19, 0.22, 0.19],
-  ]),
+  chair: crossBackChair(),
   vase: new THREE.CylinderGeometry(0.035, 0.05, 0.16, 12),
   leaves: new THREE.SphereGeometry(0.1, 12, 8),
   flower: new THREE.SphereGeometry(0.05, 10, 8),
@@ -517,6 +551,8 @@ glowing(materials.ceiling, 0.3);
 glowing(materials.wall, 0.1);
 glowing(materials.redWall, 0.18);
 glowing(materials.outerDoor, 0.35);
+materials.bar.map.repeat.set(3, 1);
+materials.bar.bumpMap.repeat.set(3, 1);
 materials.bulb.toneMapped = false;
 materials.windowPane.toneMapped = false;
 materials.trim.emissive = new THREE.Color(0xffffff);
@@ -967,12 +1003,26 @@ function buildFixed() {
   guide(grid);
 
   // Scene med trappetrinn, og bar med hylle bak, langs sørveggen.
-  add(box(-3.8, -0.5, 2.8, south, 0.3, materials.stage), box(-3.6, -2.2, 2.45, 2.8, 0.15, materials.stage));
-  guide(label('Scene', -2.15, 3.9, 0.32));
+  // Scenen har to brede trinn i lys furu langs hele forkanten, og et rødt teppe oppå.
+  const pine = standard(0xd2a468, { roughness: 0.6 });
+  add(
+    box(-3.8, -0.5, 2.8, south, 0.45, materials.stage),
+    box(-3.8, -0.5, 2.45, 2.8, 0.3, pine),
+    box(-3.8, -0.5, 2.1, 2.45, 0.15, pine),
+    box(-3.8, -0.5, 2.78, 2.8, 0.45, pine),
+    box(-3.3, -1.1, 3.2, 4.6, 0.012, standard(0x8c3a34, { roughness: 1 }), 0.45),
+    // Mikrofonstativ
+    box(-2.22, -2.18, 3.48, 3.52, 1.45, materials.metal, 0.45),
+    box(-2.36, -2.04, 3.36, 3.64, 0.02, materials.metal, 0.462),
+    // Høyttalere mellom scenen og baren
+    box(0.25, 0.85, 3.0, 3.55, 0.75, materials.dark),
+    box(0.3, 0.8, 3.05, 3.5, 0.8, materials.dark, 0.75),
+  );
+  guide(label('Scene', -2.15, 3.9, 0.47));
 
   // Pianoet står inntil sørveggen like vest for scenen, slik bildene viser.
   add(
-    box(-5.6, -4.15, 4.42, south - 0.03, 1.22, materials.piano),
+    box(-5.6, -4.15, 4.42, south - 0.03, 0.86, materials.piano),
     box(-5.55, -4.2, 4.12, 4.42, 0.1, materials.piano, 0.66),
     box(-5.5, -4.25, 4.14, 4.4, 0.02, materials.keys, 0.76),
     box(-5.58, -5.5, 4.14, 4.42, 0.66, materials.piano),
@@ -998,7 +1048,38 @@ function buildFixed() {
     box(3.2, 3.8, 3.36, 3.66, 0.012, steel, 0.9),
     box(3.47, 3.53, 3.36, 3.4, 0.22, steel, 0.9),
     box(3.47, 3.53, 3.4, 3.52, 0.03, steel, 1.1),
+    // Endestykke på baren mot inngangen, og lysere gulv i barområdet
+    box(5.8, 5.9, 3.3, 4.2, 1.08, materials.bar),
+    box(5.76, 5.95, 3.3, 4.24, 0.05, materials.barTop, 1.08),
+    box(1.4, 6.1, 2.4, south - 0.02, 0.008, standard(0xb48c5c, { roughness: 0.5 })),
+    // Stang over bardisken, med stolper i hver ende
+    box(1.55, 5.95, 2.76, 2.82, 0.05, materials.dark, 2.25),
+    box(1.57, 1.63, 2.76, 2.82, 1.17, materials.dark, 1.08),
+    box(5.87, 5.93, 2.76, 2.82, 1.17, materials.dark, 1.08),
   );
+  // Burgunderrøde fløyelsgardiner i endene av stanga og ved scenekanten
+  const velvet = standard(0x5a1420, { roughness: 0.55, side: THREE.DoubleSide });
+  for (const [x, bottom] of [[5.72, 0.1], [1.78, 1.13], [-0.42, 0.5]]) {
+    const geometry = new THREE.PlaneGeometry(0.9, 2.25 - bottom, 30, 1);
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      position.setZ(i, 0.05 * Math.sin((position.getX(i) * Math.PI * 2) / 0.2));
+    }
+    geometry.computeVertexNormals();
+    const drop = new THREE.Mesh(geometry, velvet);
+    drop.scale.x = 0.36;
+    drop.position.set(x, (2.25 + bottom) / 2, 2.74);
+    drop.castShadow = true;
+    add(drop);
+  }
+  add(box(-0.48, -0.36, 2.72, 2.78, 2.3, materials.beam)); // stolpen gardinen ved scenen henger på
+  // Lyslenke langs stanga
+  for (let x = 1.9; x < 5.8; x += 0.45) {
+    const bulb = new THREE.Mesh(geometries.bulb, materials.bulb);
+    bulb.position.set(x, 2.17, 2.79);
+    fixedGlow.push(bulb.position.toArray());
+    add(bulb);
+  }
   // Inntil veggen bak baren, fra øst mot vest: lyst skap med skyvedører, grønt
   // retrokjøleskap, lavt svart skap med stålplate og et kjøleskap i stål.
   const honey = standard(0xc49352, { roughness: 0.6 });
@@ -1315,12 +1396,29 @@ function buildFixed() {
 
   // Grå løper innenfor låvedøra, og en tønne med tau ved enden av baren.
   add(box(CURTAIN_X + 0.6, east - 0.4, -1.5, 1.5, 0.015, standard(0x77777a, { roughness: 1 })));
-  const barrel = models.barrel
-    ? modelInstance('barrel', { scale: [0.85, 1, 0.85] })
-    : new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.9, 20), standard(0x9b7a4c, { roughness: 1 }));
-  barrel.position.set(6.3, models.barrel ? 0 : 0.45, 2.75);
-  barrel.castShadow = true;
-  add(barrel);
+  // Et bredt, lavt trekar med lokk ved enden av baren: staver, lyse bånd og en list over lokket.
+  const tub = new THREE.Group();
+  const staves = standard(0xffffff, { ...woodTexture({ base: [150, 118, 82], boardPx: 26, vertical: true, seed: 73, contrast: 0.16 }), roughness: 0.9 });
+  staves.map.repeat.set(4, 1);
+  staves.bumpMap.repeat.set(4, 1);
+  const lidWood = standard(0xa98c64, { roughness: 0.9 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.39, 0.62, 32), staves);
+  body.position.y = 0.31;
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.04, 32), lidWood);
+  lid.position.y = 0.64;
+  const batten = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.035, 0.11), lidWood);
+  batten.position.y = 0.675;
+  tub.add(body, lid, batten);
+  for (const [y, radius] of [[0.05, 0.392], [0.13, 0.39], [0.36, 0.383]]) {
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.014, 6, 36), standard(0xb9a37e, { roughness: 0.9 }));
+    hoop.rotation.x = Math.PI / 2;
+    hoop.position.y = y;
+    tub.add(hoop);
+  }
+  tub.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  tub.add(blobShadow(1.3, 1.3));
+  tub.position.set(6.45, 0, 2.55);
+  add(tub);
 }
 
 function setCurtain(mode) {
@@ -1397,12 +1495,12 @@ async function loadAssets() {
   jobs.push(photo('rough_linen', ['nor', 'rough'], { repeat: 3 }).then((maps) => applyPhoto(materials.cloth, maps)));
 
   const gltfLoader = new GLTFLoader();
-  for (const key of ['chair', 'sofa', 'green', 'arm', 'table', 'cabinet', 'barrel']) {
+  for (const key of ['sofa', 'green', 'arm', 'table', 'cabinet']) {
     jobs.push(gltfLoader.loadAsync(`${ASSETS}m/${key}/model.gltf`).then((result) => {
       result.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.userData.model = true;
-        o.castShadow = key !== 'chair'; // det er mange stoler, så de kaster ikke egne skygger
+        o.castShadow = true;
         o.receiveShadow = true;
       });
       models[key] = result.scene;
@@ -1443,8 +1541,6 @@ async function loadAssets() {
 }
 
 function makeChair() {
-  // Modellen har ryggen motsatt vei av kassestolen, og farges nesten svart som stolene på låven.
-  if (models.chair) return modelInstance('chair', { spin: Math.PI, tint: 0x4a4a4a });
   return new THREE.Mesh(geometries.chair, materials.chair);
 }
 
