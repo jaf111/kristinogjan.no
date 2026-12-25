@@ -456,3 +456,20 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .pin--icon { background: var(--moss); }
 .map__icon--story circle { fill: var(--accent); }
 .pin--story { background: var(--accent); }
+
+/* Familievåpen (Jastrzębiec) og polsk-trønderske detaljer */
+
+.crest { margin: 2.5rem auto 0; text-align: center; color: var(--ochre); }
+.crest__mark { display: flex; align-items: center; justify-content: center; gap: 1.1rem; }
+.crest__mark::before, .crest__mark::after { content: ""; width: 2.6rem; height: 1px; background: currentColor; }
+.crest svg { display: block; }
+.crest figcaption {
+  margin-top: 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.footer__crest { display: block; margin: 0 auto 1.2rem; color: var(--ochre); }
+.footer__toast { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: var(--ink-soft); margin: 1rem 0 0; }
