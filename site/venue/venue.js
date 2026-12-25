@@ -29,6 +29,14 @@ const PRESETS = {
     ['round', -7.2, -1.5, 8], ['round', -3.8, -1.5, 8], ['round', -0.3, -1.5, 8], ['round', 3.2, -1.5, 8],
     ['round', -9.0, 0.9, 8], ['round', -5.3, 0.9, 8], ['round', 1.1, 0.9, 8], ['round', 4.3, 0.9, 8],
   ],
+  // Vårt eget utgangspunkt: gårdens oppsett for 100, med ett bord færre.
+  85: [
+    ['long3', -2.3, -3.7, 8],
+    ['round', -9.5, -1.5, 8], ['round', -6.8, -1.5, 8], ['round', -4.0, -1.5, 8],
+    ['round', -0.2, -1.5, 8], ['round', 2.6, -1.5, 8],
+    ['round', -10.0, 1.4, 7], ['round', -7.3, 1.4, 7], ['round', -4.6, 1.4, 7],
+    ['round', -0.9, 1.4, 8], ['round', 2.0, 1.4, 8],
+  ],
   100: [
     ['long4', -2.2, -3.8, 10],
     ['round', -9.5, -1.5, 8], ['round', -6.8, -1.5, 8], ['round', -4.0, -1.5, 8],
@@ -97,7 +105,7 @@ function loadState() {
     const fromStorage = stored ? decode(stored) : null;
     if (fromStorage) return fromStorage;
   } catch { /* lagring kan være slått av */ }
-  return presetState(70);
+  return presetState(85);
 }
 
 function save() {
@@ -512,7 +520,7 @@ function changeSeats(delta) {
 }
 
 function applyPreset(name) {
-  if (state.tables.length && !window.confirm(`Vil du bytte ut bordene med gårdens eksempeloppsett for ${name} gjester?`)) return;
+  if (state.tables.length && !window.confirm(`Vil du bytte ut bordene med oppsettet for ${name} gjester?`)) return;
   state = { ...presetState(name), height: state.height };
   selected = null;
   rebuildTables();
