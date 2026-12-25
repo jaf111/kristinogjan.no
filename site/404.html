@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Sikkerhet: siden laster bare egne filer, skrifter fra Bunny og bilder fra Unsplash -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' https://fonts.bunny.net; font-src https://fonts.bunny.net; img-src 'self' https://images.unsplash.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Fant ikke siden | Kristin og Jan</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -13,7 +16,7 @@
   <main class="notfound">
     <div>
       <p class="eyebrow">404</p>
-      <h1 style="font-size: clamp(2.5rem, 8vw, 4rem)">Fant ikke siden</h1>
+      <h1>Fant ikke siden</h1>
       <p><a href="/">Tilbake til forsiden</a></p>
     </div>
   </main>
