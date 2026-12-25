@@ -1,0 +1,3 @@
+# Privat bryllupsside: ingen indeksering
+User-agent: *
+Disallow: /

@@ -1,0 +1,66 @@
+name: Deploy
+
+# Publiserer mappen site/ til GitHub Pages ved hver push til main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Bare én deploy om gangen. En ny push venter på den som kjører,
+# slik at en halvferdig deploy aldri avbrytes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Kontroller siden
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sjekk at nødvendige filer finnes
+        run: |
+          for f in index.html 404.html styles.css favicon.svg robots.txt; do
+            test -s "site/$f" || { echo "::error::Mangler site/$f"; exit 1; }
+          done
+
+      - name: Sjekk at lokale lenker og filer finnes
+        run: python3 scripts/check_site.py site
+
+  deploy:
+    name: Publiser
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Røyktest av publisert side
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 20 "$PAGE_URL" | grep -q "Kristin"; then
+              echo "OK: $PAGE_URL svarer med riktig innhold"
+              exit 0
+            fi
+            echo "Forsøk $i mislyktes, venter"
+            sleep 10
+          done
+          echo "::error::$PAGE_URL svarte ikke med forventet innhold"
+          exit 1
