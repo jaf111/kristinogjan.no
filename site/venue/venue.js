@@ -215,7 +215,7 @@ function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14 }) {
 }
 
 // Låvedøra sett fra innsiden: to dørblad med kryssbånd.
-function doorTexture(plank = [150, 98, 56], trim = '#6a4424') {
+function doorTexture(plank = [150, 98, 56], trim = '#6a4424', topRail = false) {
   const textureCanvas = document.createElement('canvas');
   textureCanvas.width = 512;
   textureCanvas.height = 512;
@@ -228,13 +228,16 @@ function doorTexture(plank = [150, 98, 56], trim = '#6a4424') {
     context.fillStyle = 'rgba(35, 20, 10, 0.5)';
     context.fillRect(x, 0, 2, 512);
   }
+  // Ramme og kryss på hvert dørblad. Ytterdøra har et tverrbord øverst med krysset under.
   context.strokeStyle = trim;
   context.lineWidth = 22;
   for (const left of [8, 264]) {
+    const crossTop = topRail ? 130 : 14;
     context.strokeRect(left + 6, 14, 228, 484);
     context.beginPath();
-    context.moveTo(left + 6, 14); context.lineTo(left + 234, 498);
-    context.moveTo(left + 234, 14); context.lineTo(left + 6, 498);
+    if (topRail) { context.moveTo(left + 6, crossTop); context.lineTo(left + 234, crossTop); }
+    context.moveTo(left + 6, crossTop); context.lineTo(left + 234, 498);
+    context.moveTo(left + 234, crossTop); context.lineTo(left + 6, 498);
     context.stroke();
   }
   const texture = new THREE.CanvasTexture(textureCanvas);
@@ -315,7 +318,9 @@ const materials = {
   redWall: standard(0xffffff, { ...woodTexture({ base: [146, 42, 34], boardPx: 30, vertical: true, seed: 71, contrast: 0.1 }), roughness: 0.95 }),
   roofOut: standard(0x4b4b4e, { roughness: 0.8 }),
   trim: standard(0xf6f3ec),
-  outerDoor: standard(0xffffff, { map: doorTexture([158, 46, 36], '#f6f3ec') }),
+  outerDoor: standard(0xffffff, { map: doorTexture([150, 40, 32], '#f6f3ec', true) }),
+  windowCurtain: new THREE.MeshBasicMaterial({ color: 0xe9eef0 }),
+  dark: standard(0x1c1c1e),
   trunk: standard(0xe6e2d8),
   crown: standard(0x8fae5e, { roughness: 1 }),
   terracotta: standard(0xa5674a),
@@ -360,6 +365,10 @@ const geometries = {
 glowing(materials.ceiling, 0.5);
 glowing(materials.wall, 0.22);
 glowing(materials.floor, 0.1);
+glowing(materials.redWall, 0.18);
+glowing(materials.outerDoor, 0.35);
+materials.trim.emissive = new THREE.Color(0xffffff);
+materials.trim.emissiveIntensity = 0.35; // hvite detaljer skal være hvite også i skyggen
 
 const sharedGeometries = new Set(Object.values(geometries));
 
@@ -585,41 +594,63 @@ function buildExterior(ridge) {
     quad([xr, low, zr], [xr, high, 0], [-xr, high, 0], [-xr, low, zr], materials.roofOut, 1, 1),
   );
 
-  // Hvite hjørnebord og vindskier
+  // Hvite hjørnebord, brede hvite vindskier langs gavlene og hvitt bord langs takfoten
   for (const [x, z] of [[-xo, -zo], [-xo, zo], [xo, -zo], [xo, zo]]) {
     add(box(x - 0.08, x + 0.08, z - 0.08, z + 0.08, EAVE, materials.trim));
   }
   for (const x of [-xr, xr]) {
     for (const side of [-1, 1]) {
-      const board = beam([x, low, side * zr], [x, high, 0], 0.06, 0.22);
+      const board = beam([x, low - 0.12, side * (zr + 0.05)], [x, high - 0.1, 0], 0.1, 0.4);
       board.material = materials.trim;
       add(board);
     }
   }
+  for (const side of [-1, 1]) {
+    add(box(-xr, xr, side * zr - 0.04, side * zr + 0.04, 0.2, materials.trim, low - 0.16));
+  }
 
-  // Låvedøra med hvite kryss, vinduer på hver side og et lite vindu i gavlen
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.6), materials.outerDoor);
-  door.position.set(xo + 0.02, 1.3, 0.1);
+  // Gavlen mot tunet, etter bildet: rød dobbeltdør med hvite kryss, og et lavt,
+  // bredt vindu med hvite gardiner på hver side, i høyde med toppen av døra.
+  const doorHeight = 2.6;
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, doorHeight), materials.outerDoor);
+  door.position.set(xo + 0.02, doorHeight / 2, 0.1);
   door.rotation.y = Math.PI / 2;
   add(door);
   add(
-    box(xo, xo + 0.06, -1.62, -1.5, 2.7, materials.trim),
-    box(xo, xo + 0.06, 1.7, 1.82, 2.7, materials.trim),
-    box(xo, xo + 0.06, -1.62, 1.82, 0.12, materials.trim, 2.6),
+    box(xo, xo + 0.07, -1.66, -1.5, doorHeight + 0.1, materials.trim),
+    box(xo, xo + 0.07, 1.7, 1.86, doorHeight + 0.1, materials.trim),
+    box(xo, xo + 0.07, -1.66, 1.86, 0.16, materials.trim, doorHeight),
   );
-  for (const [z, y, size] of [[-3.5, 1.5, 0.9], [3.7, 1.5, 0.9], [0.1, EAVE + 1.0, 0.7]]) {
+  const windowWidth = 1.3;
+  const windowHeight = 0.8;
+  const windowBottom = doorHeight - windowHeight;
+  for (const z of [-3.35, 3.55]) {
     add(
-      box(xo, xo + 0.05, z - size / 2, z + size / 2, size, materials.trim, y),
-      box(xo + 0.05, xo + 0.07, z - size / 2 + 0.08, z + size / 2 - 0.08, size - 0.16, materials.windowPane, y + 0.08),
+      box(xo, xo + 0.06, z - windowWidth / 2, z + windowWidth / 2, windowHeight, materials.trim, windowBottom),
+      box(xo + 0.06, xo + 0.08, z - windowWidth / 2 + 0.09, z + windowWidth / 2 - 0.09, windowHeight - 0.18, materials.windowCurtain, windowBottom + 0.09),
     );
   }
+  add(box(xo, xo + 0.14, 4.5, 4.72, 0.14, materials.trim, 2.5)); // utelampe
 
-  // Tårnet på mønet
-  add(box(-0.45, 0.45, -0.45, 0.45, 0.9, materials.redWall, top - 0.1));
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.7, 4), materials.roofOut);
-  cap.position.set(0, top + 1.15, 0);
+  // Klokketårnet på mønet, like innenfor gavlen
+  const cx = xo - 1.8;
+  const towerBase = top - 0.35;
+  add(
+    box(cx - 0.45, cx + 0.45, -0.45, 0.45, 0.85, materials.redWall, towerBase),
+    box(cx - 0.52, cx + 0.52, -0.52, 0.52, 0.07, materials.trim, towerBase + 0.85),
+    box(cx - 0.28, cx + 0.28, -0.28, 0.28, 0.5, materials.dark, towerBase + 0.92),
+    box(cx - 0.55, cx + 0.55, -0.55, 0.55, 0.08, materials.trim, towerBase + 1.47),
+  );
+  for (const [dx, dz] of [[-0.4, -0.4], [-0.4, 0.4], [0.4, -0.4], [0.4, 0.4]]) {
+    add(box(cx + dx - 0.05, cx + dx + 0.05, dz - 0.05, dz + 0.05, 0.55, materials.trim, towerBase + 0.92));
+  }
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.8, 4), materials.roofOut);
+  cap.position.set(cx, towerBase + 1.95, 0);
   cap.rotation.y = Math.PI / 4;
-  add(cap);
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.6, 6), materials.dark);
+  spire.position.set(cx, towerBase + 2.6, 0);
+  add(cap, spire);
+
 
   // Tilbygget med kjøkken og WC på sørsiden
   add(
@@ -681,16 +712,23 @@ function buildGround() {
     sideMaterial.side = THREE.DoubleSide;
     add(new THREE.Mesh(side, sideMaterial));
   }
-  const railLength = 9;
+  // Rekkverket, etter bildet: stolper med fire liggende røde bord og en rekke på toppen,
+  // på en lav steinkant, fra låveveggen og et stykke nedover brua.
+  const railStart = start + 0.25;
+  const railLength = 7.2;
   const heightAt = (x) => groundHeight(x, (z0 + z1) / 2);
-  for (const z of [z0 + 0.1, z1 - 0.1]) {
-    for (const lift of [0.5, 0.98]) {
-      const rail = beam([start + 0.4, heightAt(start + 0.4) + lift, z], [start + 0.4 + railLength, heightAt(start + 0.4 + railLength) + lift, z], 0.07, 0.09);
-      rail.material = materials.redWall;
-      add(rail);
-    }
-    for (let x = start + 0.4; x <= start + 0.41 + railLength; x += 1.8) {
-      add(box(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 1.05, materials.redWall, heightAt(x)));
+  const along = (lift, z, thickness, depth, material) => {
+    const rail = beam([railStart, heightAt(railStart) + lift, z], [railStart + railLength, heightAt(railStart + railLength) + lift, z], thickness, depth);
+    rail.material = material;
+    rail.castShadow = true;
+    return rail;
+  };
+  for (const [z, inward] of [[z0 + 0.15, 1], [z1 - 0.15, -1]]) {
+    add(along(0.1, z, 0.3, 0.24, materials.stone));
+    for (const lift of [0.38, 0.6, 0.82, 1.04]) add(along(lift, z + inward * 0.07, 0.03, 0.15, materials.redWall));
+    add(along(1.2, z, 0.16, 0.05, materials.redWall));
+    for (let x = railStart; x <= railStart + railLength + 0.01; x += railLength / 3) {
+      add(box(x - 0.06, x + 0.06, z - 0.06, z + 0.06, 1.2, materials.redWall, heightAt(x)));
     }
   }
 
@@ -707,7 +745,7 @@ function buildGround() {
   // Bjørker
   const trunkGeometry = new THREE.CylinderGeometry(0.1, 0.16, 5, 10);
   const crownGeometry = new THREE.SphereGeometry(2, 14, 10);
-  for (const [x, z, scale] of [[24, -8, 1], [33, 14, 1.2], [19.5, 9, 0.9], [43, -9, 1.1], [-22, -12, 1.2], [-20, 14, 1]]) {
+  for (const [x, z, scale] of [[22.5, -4.8, 1.25], [33, 14, 1.2], [19.5, 9, 0.9], [43, -9, 1.1], [-22, -12, 1.2], [-20, 14, 1]]) {
     const trunk = new THREE.Mesh(trunkGeometry, materials.trunk);
     trunk.position.set(x, 2.5 * scale, z);
     trunk.scale.setScalar(scale);
