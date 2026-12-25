@@ -150,7 +150,7 @@ function randomSource(seed) {
 // Bordkledning tegnet på et lerret. 512 px tilsvarer TILE meter.
 // Bordene har ulik bredde, svak fargeforskjell, årer og kvister, slik at flaten
 // ligner værbitt treverk og ikke striper. Gir også et relieffkart for sprekkene.
-function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14 }) {
+function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14, varied = false }) {
   const size = 512;
   const random = randomSource(seed);
   const colorCanvas = document.createElement('canvas');
@@ -169,8 +169,15 @@ function woodTexture({ base, boardPx, vertical, seed, contrast = 0.14 }) {
   while (offset < size) {
     const width = Math.min(size - offset, Math.round(boardPx * (0.7 + random() * 0.6)));
     const shade = 1 - contrast / 2 + random() * contrast;
+    // Gamle vegger har bord i ulike toner: noen grå, noen rødlige, noen lyse
+    let tone = base;
+    if (varied) {
+      const pick = random();
+      const other = pick < 0.28 ? [138, 130, 118] : pick < 0.42 ? [150, 92, 64] : pick < 0.6 ? [192, 148, 94] : null;
+      if (other) tone = base.map((c, i) => c * 0.45 + other[i] * 0.55);
+    }
     const warm = (random() - 0.5) * 10;
-    const [r, g, b] = [base[0] * shade + warm, base[1] * shade, base[2] * shade - warm].map((c) => clamp(Math.round(c), 0, 255));
+    const [r, g, b] = [tone[0] * shade + warm, tone[1] * shade, tone[2] * shade - warm].map((c) => clamp(Math.round(c), 0, 255));
     color.fillStyle = `rgb(${r}, ${g}, ${b})`;
     rect(color, offset, 0, width, size);
     // Årer: mange tynne, svake streker langs bordet
@@ -285,7 +292,7 @@ function glowing(material, strength) {
 
 const materials = {
   floor: standard(0xffffff, { ...woodTexture({ base: [128, 92, 60], boardPx: 34, vertical: false, seed: 11 }), roughness: 0.7 }),
-  wall: standard(0xffffff, { ...woodTexture({ base: [156, 118, 80], boardPx: 30, vertical: true, seed: 23 }), roughness: 0.95 }),
+  wall: standard(0xffffff, { ...woodTexture({ base: [156, 118, 80], boardPx: 30, vertical: true, seed: 23, contrast: 0.22, varied: true }), roughness: 0.95 }),
   ceiling: standard(0xffffff, { ...woodTexture({ base: [214, 186, 146], boardPx: 36, vertical: false, seed: 37, contrast: 0.1 }), roughness: 0.95 }),
   beam: standard(0x8f6a45, { roughness: 0.9 }),
   piano: standard(0x4a2f1c, { roughness: 0.45 }),
@@ -298,8 +305,8 @@ const materials = {
   leaves: standard(0x5e8a4a),
   flower: standard(0xe58a8f),
   stage: standard(0xffffff, { ...woodTexture({ base: [150, 112, 72], boardPx: 34, vertical: false, seed: 51 }) }),
-  bar: standard(0x5a3d25),
-  barTop: standard(0x8a6540, { roughness: 0.5 }),
+  bar: standard(0x3a2a22),
+  barTop: standard(0x6a231c, { roughness: 0.22 }),
   barZone: standard(0x9fa58c, { transparent: true, opacity: 0.4 }),
   sofa: standard(0x6f6a60),
   lowTable: standard(0x6b4a2e),
@@ -309,7 +316,7 @@ const materials = {
   windowFrame: standard(0xf6f3ec),
   windowPane: new THREE.MeshBasicMaterial({ color: 0xcfe2f0 }),
   drape: new THREE.MeshBasicMaterial({ color: 0xf4efe6, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }),
-  curtain: standard(0xffffff, { transparent: true, opacity: 0.6, side: THREE.DoubleSide }),
+  curtain: standard(0xffffff, { transparent: true, opacity: 0.9, side: THREE.DoubleSide, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.3 }),
   curtainLine: new THREE.LineDashedMaterial({ color: 0x3a2a1a, dashSize: 0.3, gapSize: 0.2, transparent: true, opacity: 0.7 }),
   bulb: new THREE.MeshBasicMaterial({ color: 0xffe2a0 }),
   // Utsiden
@@ -834,18 +841,116 @@ function buildFixed() {
       box(x - width / 2 + 0.05, x + width / 2 - 0.05, -south + 0.06, -south + 0.07, width * 0.75 - 0.1, materials.picture, 1.6),
     );
   }
+  // Baren: mørk front med rødbrun, blank disk, og en lavere grå arbeidsbenk med vask innenfor.
+  const steel = standard(0xc6c9cd, { roughness: 0.35, metalness: 0.15 });
+  const black = standard(0x1b1b1d, { roughness: 0.6 });
   add(
-    box(1.6, 5.9, 2.8, 3.35, 1.08, materials.bar),
-    box(1.55, 5.95, 2.72, 3.4, 0.05, materials.barTop, 1.08),
-    box(1.6, 5.9, 4.6, south - 0.02, 2.0, materials.bar),
+    box(1.6, 5.9, 2.8, 3.3, 1.08, materials.bar),
+    box(1.55, 5.95, 2.72, 3.36, 0.05, materials.barTop, 1.08),
+    box(1.6, 5.9, 3.3, 3.7, 0.9, standard(0x8d8f92, { roughness: 0.6 })),
+    box(3.2, 3.8, 3.36, 3.66, 0.012, steel, 0.9),
+    box(3.47, 3.53, 3.36, 3.4, 0.22, steel, 0.9),
+    box(3.47, 3.53, 3.4, 3.52, 0.03, steel, 1.1),
   );
-  guide(box(1.6, 5.9, 3.4, 4.6, 0.02, materials.barZone), label('Bar', 3.75, 4.0, 0.04));
+  // Inntil veggen bak baren, fra øst mot vest: lyst skap med skyvedører, grønt
+  // retrokjøleskap, lavt svart skap med stålplate og et kjøleskap i stål.
+  const honey = standard(0xc49352, { roughness: 0.6 });
+  const fridgeGreen = standard(0x5f9a78, { roughness: 0.35 });
+  add(
+    box(4.0, 5.85, 4.42, south - 0.02, 1.3, honey),
+    box(3.97, 5.88, 4.39, south - 0.02, 0.04, standard(0xa87a40, { roughness: 0.5 }), 1.3),
+    box(4.915, 4.935, 4.405, 4.42, 1.1, materials.frame, 0.12),
+    box(4.05, 5.8, 4.405, 4.42, 0.03, materials.frame, 0.08),
+    box(3.3, 3.9, 4.38, south - 0.02, 1.5, fridgeGreen),
+    box(3.34, 3.37, 4.34, 4.38, 0.45, steel, 0.75),
+    box(3.3, 3.9, 4.37, 4.38, 0.012, black, 1.08),
+    box(2.3, 3.2, 4.42, south - 0.02, 0.88, black),
+    box(2.28, 3.22, 4.4, south - 0.02, 0.03, steel, 0.88),
+    box(1.65, 2.25, 4.38, south - 0.02, 1.7, steel),
+    box(2.19, 2.22, 4.34, 4.38, 0.6, black, 0.8),
+    box(2.45, 2.85, 3.85, 4.15, 0.24, materials.lowTable), // trappekrakk
+  );
+  guide(box(1.6, 5.9, 3.7, 4.38, 0.02, materials.barZone), label('Bar', 3.75, 4.05, 0.04, 0.4));
 
-  // Gavebord og garderobe.
+  // Gavebord.
   add(box(6.6, 9.9, 4.5, 4.9, 0.74, materials.cloth), box(6.0, 6.5, 3.4, 4.9, 0.74, materials.cloth));
   guide(label('Gavebord', 8.25, 4.1, 0.02, 0.35));
-  add(box(11.3, 14.9, 3.8, 4.5, 1.6, materials.wardrobe));
-  guide(label('Garderobe', 13.1, 3.3, 0.02, 0.4));
+
+  // Garderoben: kjetting med kleshengere på veggen, gamle kister under, rød benk
+  // og grått teppe foran, og et klesstativ ved siden av.
+  const random = randomSource(41);
+  const wallZ = south - 0.12;
+  const sagging = (x0, x1, y, sag, z) => new THREE.CatmullRomCurve3(
+    Array.from({ length: 9 }, (_, i) => {
+      const t = i / 8;
+      return new THREE.Vector3(x0 + (x1 - x0) * t, y - sag * 4 * t * (1 - t), z);
+    }),
+  );
+  const chain = sagging(11.5, 14.7, 1.78, 0.16, wallZ);
+  add(new THREE.Mesh(new THREE.TubeGeometry(chain, 40, 0.012, 6), materials.metal));
+  const hangerWood = standard(0xb98a55, { roughness: 0.7 });
+  for (let i = 0; i < 26; i++) {
+    const at = chain.getPoint((i + 0.5) / 26);
+    const hanger = new THREE.Group();
+    const hook = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.1, 0.012), materials.metal);
+    hook.position.y = -0.05;
+    const left = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.02, 0.014), hangerWood);
+    left.position.set(-0.1, -0.14, 0);
+    left.rotation.z = 0.35;
+    const right = left.clone();
+    right.position.x = 0.1;
+    right.rotation.z = -0.35;
+    hanger.add(hook, left, right);
+    hanger.position.copy(at);
+    hanger.rotation.y = Math.PI / 2 + (random() - 0.5) * 0.9;
+    add(hanger);
+  }
+  const lights = sagging(11.4, 14.8, 2.45, 0.3, south - 0.06);
+  for (let i = 0; i <= 18; i++) {
+    const bulb = new THREE.Mesh(geometries.bulb, materials.bulb);
+    bulb.position.copy(lights.getPoint(i / 18));
+    add(bulb);
+  }
+  const brace = beam([11.55, 0.1, south - 0.1], [13.5, 2.75, south - 0.1], 0.16, 0.16);
+  const hide = standard(0xd9d3c8, { roughness: 1 });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), materials.lowTable);
+  head.position.set(14.6, 0.98, 4.55);
+  add(
+    brace,
+    box(11.5, 12.3, 4.25, 4.8, 0.45, black),
+    box(11.58, 12.2, 4.32, 4.74, 0.2, standard(0x2a2a2d, { roughness: 0.5 }), 0.45),
+    box(12.5, 13.4, 4.2, 4.8, 0.5, materials.lowTable),
+    box(12.45, 13.45, 4.12, 4.82, 0.05, hide, 0.5),
+    box(12.6, 13.3, 4.1, 4.13, 0.3, hide, 0.22),
+    box(13.6, 14.3, 4.25, 4.8, 0.4, standard(0x3f6088, { roughness: 0.7 })),
+    box(13.65, 14.25, 4.3, 4.76, 0.34, standard(0x93302a, { roughness: 0.7 }), 0.4),
+    // Trefiguren av en sittende mann
+    box(14.42, 14.78, 4.4, 4.75, 0.42, materials.lowTable),
+    box(14.46, 14.74, 4.48, 4.7, 0.46, materials.lowTable, 0.42),
+    head,
+    // Rød benk og grått teppe foran
+    box(11.6, 14.4, 2.9, 4.1, 0.012, standard(0x86868a, { roughness: 1 })),
+    box(12.0, 13.7, 3.5, 3.85, 0.05, standard(0x9a2e26, { roughness: 0.7 }), 0.4),
+    box(12.05, 12.13, 3.52, 3.83, 0.4, standard(0x9a2e26, { roughness: 0.7 })),
+    box(13.57, 13.65, 3.52, 3.83, 0.4, standard(0x9a2e26, { roughness: 0.7 })),
+    // Klesstativ i metall
+    box(10.15, 10.19, 4.5, 4.54, 1.65, materials.metal),
+    box(11.11, 11.15, 4.5, 4.54, 1.65, materials.metal),
+    box(10.15, 11.15, 4.5, 4.54, 0.04, materials.metal, 1.61),
+    box(10.15, 10.19, 4.25, 4.8, 0.04, materials.metal),
+    box(11.11, 11.15, 4.25, 4.8, 0.04, materials.metal),
+  );
+  // Stablede stoler og brannslukker ved inngangen
+  for (let i = 0; i < 4; i++) {
+    const chair = makeChair();
+    chair.position.set(14.45, i * 0.13, 3.0);
+    chair.rotation.y = Math.PI / 2;
+    add(chair);
+  }
+  const extinguisher = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 12), standard(0xc62a22, { roughness: 0.4 }));
+  extinguisher.position.set(east - 0.15, 0.25, 4.3);
+  add(extinguisher);
+  guide(label('Garderobe', 13.1, 3.2, 0.02, 0.4));
 
   // Salongen i vest: sofagrupper, småbord og puffer.
   const sofas = [
@@ -890,16 +995,51 @@ function buildFixed() {
   add(barnDoor, box(-8.9, -7.1, south - 0.06, south - 0.01, 2.1, materials.sideDoor));
   guide(label('Inngang', east - 1.8, 0.1, 0.02, 0.45), label('WC og kjøkken', -8.0, 4.4, 0.02, 0.35));
 
-  // Gardinen som kan trekkes for ved inngangen.
+  // Gardinen ved inngangen: hvit og foldet, på en mørk skinne i høyde med bjelkene.
   const linePoints = [new THREE.Vector3(CURTAIN_X, 0.01, -south), new THREE.Vector3(CURTAIN_X, 0.01, south)];
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePoints), materials.curtainLine);
   line.computeLineDistances();
   guide(line);
-  curtain = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.width, EAVE), materials.curtain);
-  curtain.rotation.y = Math.PI / 2;
-  curtain.position.set(CURTAIN_X, EAVE / 2, 0);
-  curtain.visible = false;
-  add(curtain);
+  const railHeight = 2.72;
+  add(box(CURTAIN_X - 0.06, CURTAIN_X + 0.06, -south, south, 0.12, materials.beam, railHeight));
+  const panel = (z0, z1, squeeze = 1) => {
+    const width = (z1 - z0) / squeeze;
+    const segments = Math.max(8, Math.round(width / 0.05));
+    const geometry = new THREE.PlaneGeometry(width, railHeight - 0.02, segments, 1);
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) {
+      position.setZ(i, 0.06 * Math.sin((position.getX(i) * Math.PI * 2) / 0.32));
+    }
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, materials.curtain);
+    mesh.rotation.y = Math.PI / 2;
+    mesh.scale.x = squeeze;
+    mesh.position.set(CURTAIN_X, (railHeight + 0.02) / 2, (z0 + z1) / 2);
+    add(mesh);
+    return mesh;
+  };
+  curtain = {
+    north: panel(-south + 0.05, 0),
+    south: panel(0, south - 0.05),
+    bundleNorth: panel(-south + 0.05, -south + 0.6, 0.3),
+    bundleSouth: panel(south - 0.6, south - 0.05, 0.3),
+  };
+  setCurtain(ui.curtain.value);
+
+  // Grå løper innenfor låvedøra, og en tønne med tau ved enden av baren.
+  add(box(CURTAIN_X + 0.6, east - 0.4, -1.5, 1.5, 0.015, standard(0x77777a, { roughness: 1 })));
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.9, 20), standard(0x9b7a4c, { roughness: 1 }));
+  barrel.position.set(6.3, 0.45, 2.75);
+  barrel.castShadow = true;
+  add(barrel);
+}
+
+function setCurtain(mode) {
+  if (!curtain) return;
+  curtain.north.visible = mode !== 'open';
+  curtain.south.visible = mode === 'closed';
+  curtain.bundleNorth.visible = mode === 'open';
+  curtain.bundleSouth.visible = mode !== 'closed';
 }
 
 function makeChair() {
@@ -1059,7 +1199,7 @@ const ui = {
   status: document.getElementById('status'),
   help: document.getElementById('help'),
   height: document.getElementById('room-height'),
-  curtain: document.getElementById('show-curtain'),
+  curtain: document.getElementById('curtain-state'),
   roof: document.getElementById('show-roof'),
 };
 
@@ -1188,7 +1328,7 @@ ui.height.addEventListener('change', () => {
   save();
 });
 
-ui.curtain.addEventListener('change', () => { curtain.visible = ui.curtain.checked; });
+ui.curtain.addEventListener('change', () => setCurtain(ui.curtain.value));
 ui.roof.addEventListener('change', updateVisibility);
 
 ui.share.addEventListener('click', async () => {

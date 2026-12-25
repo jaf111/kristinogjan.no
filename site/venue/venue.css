@@ -103,5 +103,13 @@
   }
 }
 
+.fields select {
+  font: inherit;
+  width: 100%;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
 .fields--seats { margin-top: 0.7rem; }
 .fields input:disabled { opacity: 0.45; }
