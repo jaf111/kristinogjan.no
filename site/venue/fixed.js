@@ -250,12 +250,6 @@ export function buildFixed() {
       box(east - 0.12, east - 0.09, z - 0.72, z + 0.72, 0.95, materials.cloth, 1.68),
     );
   }
-  // Et rundt bord som står på høykant inntil gavebordet
-  const spareTable = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.03, 40), standard(0x6f7175, { roughness: 0.5 }));
-  spareTable.rotation.z = Math.PI / 2 - 0.14;
-  spareTable.position.set(6.68, 0.8, 4.05);
-  spareTable.castShadow = true;
-  add(spareTable);
   const extinguisher = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 12), standard(0xc62a22, { roughness: 0.4 }));
   extinguisher.position.set(east - 0.15, 0.25, 4.3);
   add(extinguisher);

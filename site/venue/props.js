@@ -64,10 +64,10 @@ export function moveProp(group, x, z) {
   placeProp(group);
 }
 
-export function rotateProp(group) {
+export function rotateProp(group, step = 15) {
   const { id, home } = group.userData.prop;
   const now = state.props[id] || [round2(home[0]), round2(home[1]), 0];
-  state.props[id] = [now[0], now[1], (now[2] + 15) % 360];
+  state.props[id] = [now[0], now[1], (((now[2] + step) % 360) + 360) % 360];
   placeProp(group);
 }
 

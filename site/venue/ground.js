@@ -1,7 +1,7 @@
 // Bakken rundt låven: tunet, låvebrua, nabobygg og trær.
 import * as THREE from 'three';
 import { ROOM, GROUND, SHELL, YARD_LEVEL, RAMP } from './config.js';
-import { materials, groundGroup, quad, beam, box } from './stage.js';
+import { standard, materials, groundGroup, quad, beam, box } from './stage.js';
 
 // Høyden på bakken. Låvegulvet ligger på 0, tunet ligger lavere, og låvebrua skrår imellom.
 export function groundHeight(x, z) {
@@ -28,7 +28,7 @@ export function buildGround() {
   const centerX = (GROUND.minX + GROUND.maxX) / 2;
   low.add(flat(GROUND.maxX - GROUND.minX + 60, GROUND.maxZ - GROUND.minZ + 60, centerX, 0, -0.04, materials.grass));
   low.add(flat(GROUND.maxX + 4 - RAMP.end, RAMP.z1 - RAMP.z0, (RAMP.end + GROUND.maxX + 4) / 2, (RAMP.z0 + RAMP.z1) / 2, -0.02, materials.gravel));
-  const yard = new THREE.Mesh(new THREE.CircleGeometry(8, 40), materials.gravel);
+  const yard = new THREE.Mesh(new THREE.CircleGeometry(11, 48), materials.gravel);
   yard.rotation.x = -Math.PI / 2;
   yard.position.set(40, -0.025, 0.1);
   yard.receiveShadow = true;
@@ -76,20 +76,99 @@ export function buildGround() {
     }
   }
 
-  // Nabobygget til venstre for veien, som på bildet av gårdsplassen
-  low.add(box(27, 39, -17, -10, 3.2, materials.redWall));
-  for (const side of [-1, 1]) {
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.15, 4.5), materials.roofOut);
-    slab.position.set(33, 4.3, -13.5 + side * 1.75);
-    slab.rotation.x = side * 0.62;
-    slab.castShadow = true;
-    low.add(slab);
+  // Husene rundt tunet, etter bildene fra gårdsplassen. Plasseringen er omtrentlig.
+  // Et hus med saltak. Mønet går langs x, og gavlene vender mot øst og vest.
+  const house = (x0, x1, z0, z1, wallHeight, roofHeight, wall, roof) => {
+    const halfDepth = (z1 - z0) / 2;
+    const middle = (z0 + z1) / 2;
+    low.add(box(x0, x1, z0, z1, wallHeight, wall));
+    const gableWall = wall.clone();
+    gableWall.side = THREE.DoubleSide;
+    for (const x of [x0, x1]) {
+      const gable = new THREE.BufferGeometry();
+      gable.setAttribute('position', new THREE.Float32BufferAttribute(
+        [x, wallHeight, z0, x, wallHeight, z1, x, wallHeight + roofHeight, middle], 3,
+      ));
+      gable.computeVertexNormals();
+      low.add(new THREE.Mesh(gable, gableWall));
+    }
+    const slope = Math.hypot(halfDepth, roofHeight);
+    for (const side of [-1, 1]) {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 0.7, 0.14, slope + 0.45), roof);
+      slab.position.set((x0 + x1) / 2, wallHeight + roofHeight / 2 + 0.05, middle + side * (halfDepth / 2 + 0.1));
+      slab.rotation.x = side * Math.atan2(roofHeight, halfDepth);
+      slab.castShadow = true;
+      low.add(slab);
+    }
+  };
+  // Vindu med hvit karm på en gavl mot øst (x) eller en langvegg mot sør (z)
+  const pane = standard(0x2f3a40, { roughness: 0.2 });
+  const windowEast = (x, z, y, width, height) => low.add(
+    box(x, x + 0.06, z - width / 2 - 0.08, z + width / 2 + 0.08, height + 0.16, materials.trim, y - 0.08),
+    box(x + 0.06, x + 0.08, z - width / 2, z + width / 2, height, pane, y),
+  );
+  const windowSouth = (x, z, y, width, height) => low.add(
+    box(x - width / 2 - 0.08, x + width / 2 + 0.08, z, z + 0.06, height + 0.16, materials.trim, y - 0.08),
+    box(x - width / 2, x + width / 2, z + 0.06, z + 0.08, height, pane, y),
+  );
+
+  // Tunet, etter bildet tatt fra innkjørselen: veien kommer fra sørøst og deler seg. Til venstre går den
+  // mot parkeringen og de lave røde husene, til høyre opp til tunet foran låvebrua. På plenen mellom
+  // veiene står flaggstanga. Det gule huset står langs låven, og det røde huset skjermer veien opp
+  // til låvebrua. Det hvite bolighuset ligger lengst til høyre. Avstandene er anslag.
+  const road = (x0, z0, x1, z1, width) => {
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    const strip = flat(length + width * 0.6, width, (x0 + x1) / 2, (z0 + z1) / 2, -0.015, materials.gravel);
+    strip.rotation.z = Math.atan2(-(z1 - z0), x1 - x0);
+    low.add(strip);
+  };
+  road(52, 44, 36, 27, 4.5); // innkjørselen
+  road(36, 27, 8, 25, 4); // til venstre, mot parkeringen
+  road(36, 27, 42, 9, 5); // til høyre, opp til tunet
+  low.add(flat(20, 11, 0, 27, -0.018, materials.gravel)); // parkeringsplassen
+
+  // Det røde huset sør for låvebrua: to etasjer, hvite vinduer og pipe
+  const tiles = standard(0x8a8a88, { roughness: 0.9 });
+  house(30, 37.5, 7, 13, 4.3, 2.6, materials.redWall, tiles);
+  windowEast(37.5, 10, 1.2, 1.0, 1.1);
+  windowEast(37.5, 10, 4.0, 1.0, 1.0);
+  windowSouth(32.2, 13, 1.3, 0.6, 1.1);
+  windowSouth(35.2, 13, 1.3, 0.6, 1.1);
+  low.add(box(32.4, 32.9, 9.6, 10.1, 1.1, standard(0x9a5a48, { roughness: 1 }), 6.3)); // pipe
+
+  // Det gule huset, som står langs sørsiden av låven
+  house(6, 14, 12, 18, 3.6, 2.4, standard(0xdd9a3c, { roughness: 0.9 }), tiles);
+  windowEast(14, 15, 1.2, 0.9, 1.1);
+
+  // Det hvite bolighuset med svart tak, lengst til høyre
+  const blackRoof = standard(0x1d2126, { roughness: 0.7 });
+  house(46, 58, -16, -8, 5.2, 1.8, standard(0xf0eee8, { roughness: 0.9 }), blackRoof);
+  for (const x of [48, 51, 54, 57]) {
+    windowSouth(x, -8, 1.0, 1.0, 1.2);
+    windowSouth(x, -8, 3.4, 1.0, 1.1);
   }
+
+  // De lave røde husene til venstre, bortenfor parkeringen
+  house(-26, -12, 20, 26, 3.0, 2.0, materials.redWall, blackRoof);
+
+  // Flaggstanga på plenen mellom veiene
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 11, 10), materials.trim);
+  pole.position.set(24, 5.5, 20);
+  pole.castShadow = true;
+  const blue = standard(0x1f3f7a, { roughness: 0.9 });
+  low.add(
+    pole,
+    box(24.08, 25.9, 19.98, 20.02, 1.3, standard(0xba2532, { roughness: 0.9 }), 9.5),
+    box(24.55, 24.9, 19.97, 20.03, 1.3, materials.trim, 9.5),
+    box(24.08, 25.9, 19.97, 20.03, 0.34, materials.trim, 9.98),
+    box(24.64, 24.81, 19.96, 20.04, 1.3, blue, 9.5),
+    box(24.08, 25.9, 19.96, 20.04, 0.16, blue, 10.07),
+  );
 
   // Bjørker
   const trunkGeometry = new THREE.CylinderGeometry(0.1, 0.16, 5, 10);
   const crownGeometry = new THREE.SphereGeometry(2, 14, 10);
-  for (const [x, z, scale] of [[22.5, -4.8, 1.25], [33, 14, 1.2], [19.5, 9, 0.9], [43, -9, 1.1], [-22, -12, 1.2], [-20, 14, 1]]) {
+  for (const [x, z, scale] of [[22.5, -4.8, 1.25], [20, 14, 1.2], [44, 20, 0.9], [38, -15, 1.1], [-22, -12, 1.2], [-20, 14, 1]]) {
     const trunk = new THREE.Mesh(trunkGeometry, materials.trunk);
     trunk.position.set(x, 2.5 * scale, z);
     trunk.scale.setScalar(scale);

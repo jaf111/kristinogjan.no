@@ -1,6 +1,6 @@
 // Faste mål og valg: rommet, bordtypene, gårdens eksempeloppsett og områdene i panelet.
-export const STORAGE_KEY = 'venue-layout-v2';
-export const HASH_PREFIX = '#l2=';
+export const STORAGE_KEY = 'venue-layout-v3'; // v3: bordene ble lagt om, så eldre lagrede oppsett brukes ikke
+export const HASH_PREFIX = '#l3=';
 export const EYE_HEIGHT = 1.65;
 export const SNAP = 0.1;
 
@@ -17,6 +17,8 @@ export const TYPES = {
   round: { code: 0, label: 'Rundt bord', seats: 8, maxSeats: 10, radius: 0.8 },
   long3: { code: 1, label: 'Langbord 5,4 m', seats: 8, maxSeats: 18, width: 5.4, depth: 0.6 },
   long4: { code: 2, label: 'Langbord 7,2 m', seats: 10, maxSeats: 24, width: 7.2, depth: 0.6 },
+  // Én plate på 180 cm, for eksempel til kakebord eller et ekstra lite bord.
+  long1: { code: 10, label: 'Langbord 1,8 m', seats: 3, maxSeats: 6, width: 1.8, depth: 0.6 },
   // Ting til utsiden. De har ingen sitteplasser i tellingen, og kan også stå inne.
   standing: { code: 3, label: 'Ståbord', seats: 0, maxSeats: 0, outdoor: true, ring: [0.7, 0.7] },
   bench: { code: 4, label: 'Benk', seats: 0, maxSeats: 0, outdoor: true, ring: [1.15, 0.55] },
@@ -26,7 +28,7 @@ export const TYPES = {
   sign: { code: 8, label: 'Velkomstskilt', seats: 0, maxSeats: 0, outdoor: true, ring: [0.65, 0.65] },
   firepit: { code: 9, label: 'Bålpanne', seats: 0, maxSeats: 0, outdoor: true, ring: [0.75, 0.75] },
 };
-export const TYPE_BY_CODE = ['round', 'long3', 'long4', 'standing', 'bench', 'arch', 'lantern', 'planter', 'sign', 'firepit'];
+export const TYPE_BY_CODE = ['round', 'long3', 'long4', 'standing', 'bench', 'arch', 'lantern', 'planter', 'sign', 'firepit', 'long1'];
 
 // Området man kan gå og plassere ting på. Låven ligger midt i, med tunet mot øst.
 export const GROUND = { minX: -28, maxX: 46, minZ: -22, maxZ: 22 };
@@ -37,7 +39,7 @@ export const RAMP = { end: 28, z0: -2.6, z1: 2.8 }; // Låvebrua fra døra og ne
 // Plassene bordene kan stå på uten å komme borti scenen, baren, avsatsen, stolene langs veggen,
 // loungen eller gardinen. Et rundt bord med stoler trenger 1,35 m fra midten.
 const WEST = [[-10.4, -2.7], [-7.6, -2.7], [-10.4, 0.05], [-7.6, 0.05], [-10.4, 2.8], [-7.6, 2.8]];
-const MIDDLE = [[-3.7, -0.4], [-0.9, -0.4]]; // foran scenen er det bare plass til én rekke
+const MIDDLE = [[-3.7, 0.25], [-0.9, 0.25]]; // foran scenen er det bare plass til én rekke
 const EAST = [[2.8, -2.75], [5.5, -2.75], [2.8, 0], [5.5, 0]];
 const ENTRY = [[8.25, 0.9], [11.0, 0.9], [11.0, -1.9]]; // innenfor låvedøra, bare når det trengs
 const rounds = (spots, seats) => spots.map(([x, z], i) => ['round', x, z, Array.isArray(seats) ? seats[i] : seats]);
@@ -46,20 +48,20 @@ export const PRESETS = {
   // Bygger på gårdens eksempeloppsett: langbordet ved nordveggen, runde bord i rekker.
   // Bordene er flyttet så de går klar av det som står fast i lokalet.
   70: [
-    ['long3', -2.3, -3.2, 8],
+    ['long3', -2.3, -2.55, 8],
     ...rounds([WEST[1], WEST[3], ...MIDDLE, ...EAST], 8),
   ],
   // Vårt eget utgangspunkt: 85 gjester.
   85: [
-    ['long3', -2.3, -3.2, 8],
+    ['long3', -2.3, -2.55, 8],
     ...rounds([...WEST.slice(0, 4), ...MIDDLE, ...EAST], [7, 8, 7, 8, 8, 8, 8, 8, 8, 7]),
   ],
   100: [
-    ['long4', -2.3, -3.2, 10],
+    ['long4', -2.3, -2.55, 10],
     ...rounds([...WEST.slice(0, 5), ...MIDDLE, ...EAST], 8),
   ],
   150: [
-    ['long4', -2.3, -3.2, 10],
+    ['long4', -2.3, -2.55, 10],
     ...rounds([...WEST, ...MIDDLE, ...EAST, ...ENTRY], [9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 9, 9, 9, 9]),
   ],
 };
@@ -89,13 +91,12 @@ export const EXTRAS = [
   { id: 'hours', name: 'Ekstra timer', price: 500, unit: 'timer', max: 24 },
 ];
 export const CARPET_LENGTH = 10; // Den røde løperen leies i 10 meter.
-// Avsatsen langs nordveggen, lest av fra gårdens video og bilder: en smal kant i to deler, ikke et gulv til bord.
-// Mellom delene står to høye stoler. Den østre delen har et lavt trinn foran, og slutter litt før
-// skråstiveren ved x = 3,75. Lengde, dybde og høyde er anslag fra bildene.
+// Benken langs nordveggen, lest av fra gårdens video og bilder: en lav, smal kasse i to deler.
+// Mellom delene står to høye stoler. Den østre delen går nesten bort til skråstiveren ved gardinen.
+// Lengde, dybde og høyde er anslag fra bildene.
 export const LEDGES = [
-  { x0: -5.6, x1: -3.4, depth: 0.8, height: 0.45 },
-  { x0: -0.5, x1: 3.4, depth: 0.5, height: 0.42 },
-  { x0: -0.5, x1: 3.4, depth: 0.75, height: 0.2 },
+  { x0: -5.6, x1: -3.4, depth: 0.65, height: 0.45 },
+  { x0: -0.5, x1: 6.9, depth: 0.55, height: 0.42 },
 ];
 
 

@@ -166,12 +166,12 @@ export function updateSelection() {
     ui.seats.max = TYPES[table.type].maxSeats;
     ui.seats.value = hasSeats ? table.seats : '';
     ui.hint.textContent = hasSeats
-      ? `${TYPES[table.type].label}. Plass til opptil ${TYPES[table.type].maxSeats}. Dra for å flytte, trykk R for å rotere.`
-      : `${TYPES[table.type].label}. Dra for å flytte, trykk R for å rotere.`;
+      ? `${TYPES[table.type].label}. Plass til opptil ${TYPES[table.type].maxSeats}. Dra for å flytte, roter med R eller venstre og høyre piltast.`
+      : `${TYPES[table.type].label}. Dra for å flytte, roter med R eller venstre og høyre piltast.`;
   } else if (prop) {
     placePropRing(prop);
     ui.seats.value = '';
-    ui.hint.textContent = `${prop.userData.prop.name}. Dra for å flytte, trykk R for å rotere. «Sett tilbake» flytter det dit det sto.`;
+    ui.hint.textContent = `${prop.userData.prop.name}. Dra for å flytte, roter med R eller venstre og høyre piltast. «Sett tilbake» flytter det dit det sto.`;
   } else {
     ui.seats.value = '';
     ui.hint.textContent = 'Klikk på et bord for å velge det. Dobbeltklikk på et møbel for å flytte det.';

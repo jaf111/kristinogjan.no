@@ -100,7 +100,7 @@ export function buildRoom() {
       }
     }
   }
-  // Avsatsen langs nordveggen
+  // Benken langs nordveggen
   for (const ledge of LEDGES) {
     roomGroup.add(box(ledge.x0, ledge.x1, -halfW, -halfW + ledge.depth, ledge.height, materials.stage));
   }

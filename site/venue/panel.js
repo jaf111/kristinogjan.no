@@ -49,14 +49,15 @@ export function addTable(type) {
   save();
 }
 
-export function rotateSelected() {
+export function rotateSelected(step = 15) {
+  if (typeof step !== 'number') step = 15; // knappen sender klikket hit
   if (selected === null) {
     const prop = selectedProp();
-    if (prop) { rotateProp(prop); updateSelection(); save(); }
+    if (prop) { rotateProp(prop, step); updateSelection(); save(); }
     return;
   }
   const table = state.tables[selected];
-  table.rot = (table.rot + 15) % 360;
+  table.rot = (((table.rot + step) % 360) + 360) % 360;
   placeTable(selected);
   save();
 }

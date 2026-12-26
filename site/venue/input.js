@@ -6,7 +6,7 @@ import { groundHeight } from './ground.js';
 import { rotateSelected, deleteSelected } from './panel.js';
 import { propGroups, selectedProp, selectProp, moveProp } from './props.js';
 import { canvas, camera, tableMeshes } from './stage.js';
-import { save, state, select } from './store.js';
+import { save, state, select, selected } from './store.js';
 import { placeTable, clampToRoom, updateSelection } from './tables.js';
 
 export const raycaster = new THREE.Raycaster();
@@ -186,26 +186,25 @@ canvas.addEventListener('wheel', (event) => {
 }, { passive: false });
 
 canvas.addEventListener('dblclick', (event) => {
-  // Dobbeltklikk på et møbel velger det. Ellers går man dit man dobbeltklikker.
+  // Dobbeltklikk på et møbel velger det.
   const prop = pickProp(event);
   if (prop) {
     select(null);
     selectProp(prop.userData.prop.id);
     updateSelection();
-    return;
   }
-  if (view !== 'walk') return;
-  const point = floorPoint(event);
-  if (!point) return;
-  walk.x = point.x;
-  walk.z = point.z;
-  clampWalk();
 });
 
 window.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement) return;
   const key = event.key.toLowerCase();
+  const chosen = selected !== null || selectedProp() !== null;
   if (key === 'r') rotateSelected();
+  // Når noe er valgt, roterer piltastene det i stedet for å snu kameraet.
+  else if (chosen && (key === 'arrowleft' || key === 'arrowright')) {
+    rotateSelected(key === 'arrowleft' ? 15 : -15);
+    event.preventDefault();
+  }
   else if (key === 'delete' || key === 'backspace') deleteSelected();
   else if (key === 'escape') { select(null); selectProp(null); updateSelection(); }
   else if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {

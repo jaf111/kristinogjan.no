@@ -48,7 +48,7 @@ Modules, one job each:
 Things to know:
 
 - **Coordinates:** x runs west (−15, lounge) to east (+15, barn door); z runs north (−5) to south (+5, stage and bar). The room is 30 × 10 m.
-- **Saved state:** key `venue-layout-v2` and hash `#l2=<base64url JSON>`. Old links must keep loading, so add new fields with safe defaults in `decode`.
+- **Saved state:** key `venue-layout-v3` and hash `#l3=<base64url JSON>`. Links and saved layouts from v2 were dropped on purpose in December 2026, when the default layouts were redone. From v3 on, old links must keep loading, so add new fields with safe defaults in `decode`.
 - **CSP:** the page has a CSP meta tag with a hash for the import map. Recompute the hash if the import map text changes. No inline style attributes, and no `eval`.
 - **Three.js API:** check that a method exists before using it (`setXZ` does not).
 - **Styles:** the default is "Bart lokale", the venue as it stands. New styles are named looks made from inspiration images, each with a list of what it adds and where to buy it, cheapest first. A colour-picker editor was tried and rejected.
