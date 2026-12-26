@@ -565,3 +565,26 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 
 .map__link { cursor: pointer; }
 .map__link:hover circle, .map__link:focus-visible circle { stroke: var(--ink); }
+
+/* Godt å vite: samme lesemønster som programmet, med overskrift til venstre og tekst til høyre */
+
+.facts {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.fact {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0 1.5rem;
+  align-items: baseline;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.fact h3 { font-size: 1.35rem; margin: 0; }
+.section .fact p { margin: 0; font-size: 0.95rem; }
+
+@media (max-width: 36rem) {
+  .fact { grid-template-columns: 1fr; gap: 0.3rem; }
+}
