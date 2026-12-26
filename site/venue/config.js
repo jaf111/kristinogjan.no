@@ -17,8 +17,8 @@ export const TYPES = {
   round: { code: 0, label: 'Rundt bord', seats: 8, maxSeats: 10, radius: 0.8 },
   long3: { code: 1, label: 'Langbord 5,4 m', seats: 8, maxSeats: 18, width: 5.4, depth: 0.6 },
   long4: { code: 2, label: 'Langbord 7,2 m', seats: 10, maxSeats: 24, width: 7.2, depth: 0.6 },
-  // Én plate på 180 cm, for eksempel til kakebord eller et ekstra lite bord.
-  long1: { code: 10, label: 'Langbord 1,8 m', seats: 3, maxSeats: 6, width: 1.8, depth: 0.6 },
+  // Én plate på 180 cm, bare bordet: ingen stoler, dekketøy eller pynt. For eksempel til kake eller gaver.
+  long1: { code: 10, label: 'Langbord 1,8 m', seats: 0, maxSeats: 0, width: 1.8, depth: 0.6, plain: true },
   // Ting til utsiden. De har ingen sitteplasser i tellingen, og kan også stå inne.
   standing: { code: 3, label: 'Ståbord', seats: 0, maxSeats: 0, outdoor: true, ring: [0.7, 0.7] },
   bench: { code: 4, label: 'Benk', seats: 0, maxSeats: 0, outdoor: true, ring: [1.15, 0.55] },

@@ -137,7 +137,7 @@ export function placeRing(table) {
   let halfX = spec.radius + 0.75;
   let halfZ = halfX;
   if (spec.ring) [halfX, halfZ] = spec.ring;
-  else if (table.type !== 'round') { halfX = spec.width / 2 + 0.4; halfZ = spec.depth / 2 + 0.95; }
+  else if (table.type !== 'round') { halfX = spec.width / 2 + 0.4; halfZ = spec.depth / 2 + (spec.plain ? 0.3 : 0.95); }
   selectionRing.scale.set(halfX, halfZ, 1);
   selectionRing.rotation.set(-Math.PI / 2, 0, THREE.MathUtils.degToRad(table.rot));
   selectionRing.position.set(table.x, groundHeight(table.x, table.z) + 0.012, table.z);

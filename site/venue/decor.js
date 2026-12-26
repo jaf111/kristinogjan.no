@@ -147,6 +147,7 @@ export const ROOM_PIECES = {
 
 // Dekketøyet fra gården står alltid på bordene. Resten kommer fra den valgte stilen.
 export function addTableStyling(group, table, spec) {
+  if (spec.plain) return; // bare bordet, uten dekketøy og pynt
   const top = 0.762;
   const round = table.type === 'round';
   const style = look().table;

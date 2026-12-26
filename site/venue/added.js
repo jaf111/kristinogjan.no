@@ -23,12 +23,9 @@ export function quantityOf(item) {
   const kinds = ['round', 'long3', 'long4'];
   let total = 0;
   for (const table of state.tables) {
-    // Et langbord på 1,8 m er én av de tre platene i et langbord på 5,4 m.
-    const single = table.type === 'long1';
-    const k = single ? 1 : kinds.indexOf(table.type);
+    const k = kinds.indexOf(table.type); // langbordet på 1,8 m står udekket og telles ikke
     if (k < 0) continue;
-    if (item.perSeat) total += table.seats;
-    else total += single ? Math.ceil(item.perTable[k] / 3) : item.perTable[k];
+    total += item.perSeat ? table.seats : item.perTable[k];
   }
   return total;
 }
