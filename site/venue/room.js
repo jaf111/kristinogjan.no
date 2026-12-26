@@ -1,11 +1,13 @@
 // Selve låven: gulv, vegger, tak med bjelker og lyslenker, og låven sett utenfra.
 import * as THREE from 'three';
-import { ROOM, EAVE, TILE, SHELL } from './config.js';
+import { ROOM, EAVE, TILE, SHELL, LEDGES } from './config.js';
 import { sun, glowPoints, materials, geometries, roomGroup, roofGroup, exteriorGroup, emptyGroup, quad, beam, drape, box } from './stage.js';
 import { state } from './store.js';
 import { tileUV } from './textures.js';
 
 export let drapeGroup = null; // draperingene vises bare når man går rundt, så de ikke dekker bordene
+const tulle = materials.drape.clone(); // tynnere enn draperingene i taket
+tulle.opacity = 0.6;
 
 export function buildRoom() {
   emptyGroup(roomGroup);
@@ -82,6 +84,25 @@ export function buildRoom() {
       drape([x, ridge - 0.45, 0], [x + 1.6, EAVE + 0.15, -halfW + 0.3], 0.9),
       drape([x, ridge - 0.45, 0], [x + 1.6, EAVE + 0.15, halfW - 0.3], 0.9),
     );
+    // Hvit tyll surret rundt skråstiverne langs nordveggen, som i gårdens video. To av dem har lyslenke.
+    if (k >= 2 && k <= 5) {
+      const foot = new THREE.Vector3(x, 0, -halfW + 0.15);
+      const head = new THREE.Vector3(x, mid, -halfW / 2);
+      const along = (t) => foot.clone().lerp(head, t);
+      const wrap = beam(along(0.1).toArray(), along(0.78).toArray(), 0.25, 0.27);
+      wrap.material = tulle;
+      roofGroup.add(wrap);
+      if (k === 2 || k === 5) {
+        for (let i = 0; i < 14; i++) {
+          const p = along(0.1 + (0.66 * i) / 13);
+          bulbs.push([p.x + (i % 2 ? 0.15 : -0.15), p.y, p.z + 0.1]);
+        }
+      }
+    }
+  }
+  // Avsatsen langs nordveggen
+  for (const ledge of LEDGES) {
+    roomGroup.add(box(ledge.x0, ledge.x1, -halfW, -halfW + ledge.depth, ledge.height, materials.stage));
   }
   roofGroup.add(
     beam([-halfL, ridge - 0.12, 0], [halfL, ridge - 0.12, 0], 0.16, 0.2),

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { EYE_HEIGHT, ROOM, GROUND, clamp } from './config.js';
 import { groundHeight } from './ground.js';
 import { drapeGroup } from './room.js';
-import { renderer, scene, camera, skyLight, sun, roofGroup, guideGroup, exteriorGroup } from './stage.js';
+import { renderer, scene, camera, skyLight, sun, windowLight, roofGroup, guideGroup, exteriorGroup } from './stage.js';
 import { ui, HELP } from './ui.js';
 
 export let view = 'orbit';
@@ -33,9 +33,11 @@ export function updateVisibility() {
   scene.background.set(outside ? 0xcfe3f2 : 0xe9e4d8);
   // Inne i rommet skal lyset komme fra lamper og vinduer, ikke fra en sol rett ovenfra.
   const inside = view === 'walk';
-  skyLight.intensity = inside ? 0.45 : 1.0;
-  sun.intensity = inside ? 0.25 : 0.9;
-  renderer.toneMappingExposure = inside ? 1.15 : 1.0;
+  // Dempet og varmt som i gårdens video, der lyslenkene gir det meste av lyset.
+  skyLight.intensity = inside ? 0.2 : 1.0;
+  sun.intensity = inside ? 0.06 : 0.9;
+  windowLight.intensity = inside ? 12 : 60;
+  renderer.toneMappingExposure = inside ? 0.9 : 1.0;
 }
 
 export function setView(next) {

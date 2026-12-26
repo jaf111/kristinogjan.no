@@ -1,12 +1,13 @@
 // Panelet: telling, valgt bord, knapper, stil, leie og områder.
 import { element, updateAdded } from './added.js';
 import { walk, updateVisibility, setView } from './camera.js';
-import { ROOM, TYPES, RENTALS, clamp, snap } from './config.js';
+import { ROOM, TYPES, RENTALS, EXTRAS, clamp, snap } from './config.js';
 import { look, rented, rebuildLook } from './decor.js';
 import { setCurtain } from './fixed.js';
 import { buildRoom } from './room.js';
+import { selectedProp, rotateProp, resetProp } from './props.js';
 import { presetState, seatsFor, save, afterSave, state, selected, setState, select } from './store.js';
-import { rebuildTables, placeTable, clampToRoom } from './tables.js';
+import { rebuildTables, placeTable, clampToRoom, updateSelection } from './tables.js';
 import { ui } from './ui.js';
 import { LOOKS } from './looks/index.js';
 
@@ -49,7 +50,11 @@ export function addTable(type) {
 }
 
 export function rotateSelected() {
-  if (selected === null) return;
+  if (selected === null) {
+    const prop = selectedProp();
+    if (prop) { rotateProp(prop); updateSelection(); save(); }
+    return;
+  }
   const table = state.tables[selected];
   table.rot = (table.rot + 15) % 360;
   placeTable(selected);
@@ -99,6 +104,13 @@ for (const button of ui.presetButtons) button.addEventListener('click', () => ap
 ui.rotate.addEventListener('click', rotateSelected);
 ui.duplicate.addEventListener('click', duplicateSelected);
 ui.remove.addEventListener('click', deleteSelected);
+ui.reset?.addEventListener('click', () => {
+  const prop = selectedProp();
+  if (!prop) return;
+  resetProp(prop);
+  updateSelection();
+  save();
+});
 ui.seats.addEventListener('change', () => setSeats(Number(ui.seats.value)));
 
 ui.height.addEventListener('change', () => {
@@ -146,17 +158,29 @@ for (const rental of RENTALS) {
   });
 }
 
+EXTRAS.forEach((extra, i) => {
+  const input = document.getElementById(`extra-${extra.id}`);
+  if (!input) return;
+  input.max = String(extra.max);
+  input.value = String(state.extra[i]);
+  input.addEventListener('change', () => {
+    state.extra[i] = clamp(Math.round(Number(input.value) || 0), 0, extra.max);
+    input.value = String(state.extra[i]);
+    save();
+  });
+});
+
 // Områdene man kan hoppe til. Kameraet settes i øyehøyde, vendt mot området.
 // yaw: 0 ser mot nord, pi/2 mot vest (loungen), pi mot sør (baren), -pi/2 mot øst (låvedøra).
 export const FOCUS = {
-  tables: () => ({ x: 6.2, z: 0.4, yaw: Math.PI / 2 }),
+  tables: () => ({ x: 4.15, z: -1.35, yaw: Math.PI / 2 }),
   head: () => {
     const table = state.tables.find((t) => t.type === 'long3' || t.type === 'long4');
     return table ? { x: table.x, z: table.z + 4.4, yaw: 0 } : { x: -2, z: 1, yaw: 0 };
   },
   entrance: () => ({ x: 7.6, z: 0.3, yaw: -Math.PI / 2 }),
-  bar: () => ({ x: 3.7, z: -0.6, yaw: Math.PI }),
-  lounge: () => ({ x: -8.6, z: 0.2, yaw: Math.PI / 2 }),
+  bar: () => ({ x: 4.15, z: -1.35, yaw: Math.PI }),
+  lounge: () => ({ x: -9.0, z: 1.4, yaw: Math.PI / 2 }),
 };
 
 export function focusArea(id) {

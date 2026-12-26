@@ -7,6 +7,7 @@ export const ui = {
   rotate: document.querySelector('[data-action="rotate"]'),
   duplicate: document.querySelector('[data-action="duplicate"]'),
   remove: document.querySelector('[data-action="delete"]'),
+  reset: document.querySelector('[data-action="reset"]'),
   seats: document.getElementById('seat-count'),
   share: document.querySelector('[data-action="share"]'),
   hint: document.getElementById('selection-hint'),

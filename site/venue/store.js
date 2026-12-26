@@ -1,5 +1,5 @@
 // Oppsettet (bord, stil, leie og takhøyde) og lagringen av det i nettleseren og i lenken.
-import { STORAGE_KEY, HASH_PREFIX, DEFAULT_HEIGHT, TYPES, TYPE_BY_CODE, PRESETS, clamp, round2 } from './config.js';
+import { STORAGE_KEY, HASH_PREFIX, DEFAULT_HEIGHT, TYPES, TYPE_BY_CODE, PRESETS, RENT_MASK, EXTRAS, clamp, round2 } from './config.js';
 import { LOOKS } from './looks/index.js';
 
 export function presetState(name) {
@@ -8,6 +8,8 @@ export function presetState(name) {
     tables: PRESETS[name].map(([type, x, z, seats]) => ({ type, x, z, rot: 0, seats })),
     look: 'bare',
     rent: 0,
+    extra: EXTRAS.map(() => 0),
+    props: {},
   };
 }
 
@@ -16,6 +18,8 @@ export function encode(state) {
     h: state.height,
     k: state.look,
     r: state.rent,
+    e: state.extra,
+    p: state.props,
     t: state.tables.map((t) => [TYPES[t.type].code, round2(t.x), round2(t.z), Math.round(t.rot), t.seats]),
   };
   return btoa(JSON.stringify(compact)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -40,11 +44,26 @@ export function decode(text) {
       height: clamp(height, 4, 12),
       tables,
       look: Object.hasOwn(LOOKS, c.k) ? c.k : 'bare',
-      rent: Number.isInteger(c.r) ? c.r & 3 : 0,
+      rent: Number.isInteger(c.r) ? c.r & RENT_MASK : 0,
+      extra: EXTRAS.map((extra, i) => clamp(Math.round(Number(Array.isArray(c.e) ? c.e[i] : 0) || 0), 0, extra.max)),
+      props: propsFrom(c.p),
     };
   } catch {
     return null;
   }
+}
+
+// Møbler som er flyttet: navn og [x, z, rotasjon]. Alt annet i lenken forkastes.
+function propsFrom(saved) {
+  const props = {};
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return props;
+  for (const [id, value] of Object.entries(saved).slice(0, 80)) {
+    if (!/^[a-z0-9-]{1,24}$/.test(id) || !Array.isArray(value)) continue;
+    const [x, z, rot] = value.map(Number);
+    if (![x, z, rot].every(Number.isFinite)) continue;
+    props[id] = [clamp(x, -60, 60), clamp(z, -60, 60), ((Math.round(rot) % 360) + 360) % 360];
+  }
+  return props;
 }
 
 export function seatsFor(type, wanted) {

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { ROOM, EAVE, CURTAIN_X } from './config.js';
 import { models, modelInstance } from './models.js';
+import { movable, clearProps } from './props.js';
 import { glowPoints, blobShadow, standard, materials, geometries, fixedGroup, guideGroup, beam, box, label } from './stage.js';
 import { state } from './store.js';
 import { randomSource, woodTexture } from './textures.js';
@@ -10,6 +11,7 @@ import { ui } from './ui.js';
 export let curtain = null;
 
 export function buildFixed() {
+  clearProps();
   const fixedGlow = [];
   const add = (...objects) => fixedGroup.add(...objects);
   const guide = (...objects) => guideGroup.add(...objects);
@@ -68,14 +70,14 @@ export function buildFixed() {
   guide(label('Scene', -2.15, 3.9, 0.47));
 
   // Pianoet står inntil sørveggen like vest for scenen, slik bildene viser.
-  add(
+  movable('piano', 'Piano',
     box(-5.6, -4.15, 4.42, south - 0.03, 0.86, materials.piano),
     box(-5.55, -4.2, 4.12, 4.42, 0.1, materials.piano, 0.66),
     box(-5.5, -4.25, 4.14, 4.4, 0.02, materials.keys, 0.76),
     box(-5.58, -5.5, 4.14, 4.42, 0.66, materials.piano),
     box(-4.25, -4.17, 4.14, 4.42, 0.66, materials.piano),
-    box(-5.15, -4.6, 3.55, 3.9, 0.48, materials.piano), // pianokrakk
   );
+  movable('piano-stool', 'Pianokrakk',     box(-5.15, -4.6, 3.55, 3.9, 0.48, materials.piano));
   guide(label('Piano', -4.88, 3.2, 0.02, 0.35));
 
   // Innrammede bilder på nordveggen
@@ -158,7 +160,8 @@ export function buildFixed() {
   guide(box(1.6, 5.9, 3.7, 4.38, 0.02, materials.barZone), label('Bar', 3.75, 4.05, 0.04, 0.4));
 
   // Gavebord.
-  add(box(6.6, 9.9, 4.5, 4.9, 0.74, materials.cloth), box(6.0, 6.5, 3.4, 4.9, 0.74, materials.cloth));
+  movable('gift-1', 'Gavebord', box(6.6, 9.9, 4.5, 4.9, 0.74, materials.cloth));
+  movable('gift-2', 'Gavebord', box(6.0, 6.5, 3.4, 4.9, 0.74, materials.cloth));
   guide(label('Gavebord', 8.25, 4.1, 0.02, 0.35));
 
   // Garderoben: kjetting med kleshengere på veggen, gamle kister under, rød benk
@@ -201,16 +204,22 @@ export function buildFixed() {
   const hide = standard(0xd9d3c8, { roughness: 1 });
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), materials.lowTable);
   head.position.set(14.6, 0.98, 4.55);
-  add(
-    brace,
+  add(brace);
+  movable('chest-1', 'Svart kiste',
     box(11.5, 12.3, 4.25, 4.8, 0.45, black),
     box(11.58, 12.2, 4.32, 4.74, 0.2, standard(0x2a2a2d, { roughness: 0.5 }), 0.45),
+  );
+  movable('chest-2', 'Trekiste med skinn',
     box(12.5, 13.4, 4.2, 4.8, 0.5, materials.lowTable),
     box(12.45, 13.45, 4.12, 4.82, 0.05, hide, 0.5),
     box(12.6, 13.3, 4.1, 4.13, 0.3, hide, 0.22),
+  );
+  movable('chest-3', 'Blå og rød kiste',
     box(13.6, 14.3, 4.25, 4.8, 0.4, standard(0x3f6088, { roughness: 0.7 })),
     box(13.65, 14.25, 4.3, 4.76, 0.34, standard(0x93302a, { roughness: 0.7 }), 0.4),
-    // Trefiguren av en sittende mann
+  );
+  // Trefiguren av en sittende mann
+  movable('figure', 'Trefigur',
     box(14.42, 14.78, 4.4, 4.75, 0.42, materials.lowTable),
     box(14.46, 14.74, 4.48, 4.7, 0.46, materials.lowTable, 0.42),
     head,
@@ -219,10 +228,14 @@ export function buildFixed() {
   const benchRed = standard(0x9a2e26, { roughness: 0.7 });
   add(
     box(CURTAIN_X + 0.6, east - 0.05, 1.9, south - 0.02, 0.006, standard(0xc79b5c, { roughness: 0.5 })),
+  );
+  movable('bench', 'Rød benk',
     box(east - 0.5, east - 0.12, 2.3, 3.9, 0.05, benchRed, 0.4),
     box(east - 0.48, east - 0.14, 2.34, 2.42, 0.4, benchRed),
     box(east - 0.48, east - 0.14, 3.78, 3.86, 0.4, benchRed),
-    // Svart klesstativ ved siden av gavebordene
+  );
+  // Svart klesstativ ved siden av gavebordene
+  movable('rack', 'Klesstativ',
     box(10.15, 10.19, 4.5, 4.54, 1.65, materials.metal),
     box(11.11, 11.15, 4.5, 4.54, 1.65, materials.metal),
     box(10.15, 11.15, 4.5, 4.54, 0.04, materials.metal, 1.61),
@@ -262,8 +275,11 @@ export function buildFixed() {
     group.add(blobShadow(parts[0][0] + 0.7, parts[0][2] + 0.8));
     group.position.set(x, 0, z);
     group.rotation.y = turn;
-    add(group);
+    const kind = model.key;
+    counts[kind] = (counts[kind] || 0) + 1;
+    movable(`${kind}-${counts[kind]}`, { sofa: 'Sofa', table: 'Salongbord' }[kind] || 'Lenestol', group);
   };
+  const counts = {};
   const teak = standard(0x8a5a33, { roughness: 0.5 });
   const legs = (halfX, halfZ, height) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
     [0.05, height, 0.05, sx * halfX, height / 2, sz * halfZ, teak]
@@ -319,18 +335,20 @@ export function buildFixed() {
   if (models.cabinet) {
     const cabinet = modelInstance('cabinet', { scale: [0.62, 0.89, 0.58], spin: Math.PI });
     cabinet.position.set(west + 0.62, 0, south - 0.42);
-    add(cabinet);
+    movable('cabinet', 'Hjørneskap', cabinet);
   } else {
-    add(
+    movable('cabinet', 'Hjørneskap',
     box(west + 0.1, west + 1.15, south - 0.7, south - 0.05, 2.1, darkWood),
     box(west + 0.06, west + 1.19, south - 0.74, south - 0.05, 0.08, darkWood, 2.1),
     box(west + 0.12, west + 1.13, south - 0.72, south - 0.7, 0.04, materials.frame, 1.0),
     box(west + 0.62, west + 0.64, south - 0.72, south - 0.7, 1.9, materials.frame, 0.1),
     );
   }
-  add(
+  movable('sideboard', 'Skjenk',
     box(-11.3, -10.2, -south + 0.05, -south + 0.5, 1.1, mahogany),
     box(-11.0, -10.5, -south + 0.1, -south + 0.4, 0.35, darkWood, 1.1),
+  );
+  add(
     box(west + 0.08, west + 0.6, -south + 0.08, -south + 0.45, 0.04, materials.metal, 0.45),
     box(west + 0.08, west + 0.6, -south + 0.08, -south + 0.45, 0.04, materials.metal, 0.9),
     box(west + 0.08, west + 0.12, -south + 0.08, -south + 0.45, 0.9, materials.metal),
@@ -444,15 +462,47 @@ export function buildFixed() {
     cup.position.set(0.25 + (i % 5) * 0.225, i < 5 ? 1.74 : 1.99, -south + 0.11);
     add(cup);
   }
-  for (const x of [-4.4, 4.5]) {
+  for (const x of [-3.3, -0.7, 4.5]) {
     const trough = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 10), standard(0x9a7448, { roughness: 0.9 }));
     trough.scale.set(1, 1.5, 0.3);
     trough.position.set(x, 2.0, -south + 0.08);
     add(trough);
   }
   framed(onNorth, -8.6, 1.6, 0.45, 0.6, 0xb9b3a2);
-  framed(onNorth, -0.9, 1.65, 0.4, 0.5, 0x8ea29a);
+  framed(onNorth, 2.3, 1.65, 0.4, 0.5, 0x8ea29a);
   framed(onNorth, 4.0, 1.7, 0.35, 0.45, 0xc7b48f);
+
+  // Fra gårdens video: tre utskårne stoler med grå seter vest for avsatsen
+  const seatGrey = standard(0x6f7480, { roughness: 1 });
+  [-7.25, -6.65, -6.05].forEach((x, i) => {
+    const parts = [
+      box(x - 0.23, x + 0.23, -south + 0.12, -south + 0.56, 0.05, seatGrey, 0.45),
+      box(x - 0.24, x + 0.24, -south + 0.1, -south + 0.58, 0.04, oldWood, 0.41),
+      box(x - 0.22, x + 0.22, -south + 0.08, -south + 0.13, 0.75, oldWood, 0.5),
+    ];
+    for (const [dx, dz] of [[-0.21, 0.13], [0.21, 0.13], [-0.21, 0.55], [0.21, 0.55]]) parts.push(box(x + dx - 0.02, x + dx + 0.02, -south + dz - 0.02, -south + dz + 0.02, 0.41, oldWood));
+    movable(`carved-${i + 1}`, 'Utskåret stol', ...parts);
+  });
+  // To høye stoler med røde puter mellom de to delene av avsatsen, med et lite bord imellom
+  const seatRed = standard(0x8c2f3a, { roughness: 1 });
+  [-2.95, -1.05].forEach((x, i) => {
+    movable(`throne-${i + 1}`, 'Høy stol',
+      box(x - 0.4, x + 0.4, -south + 0.1, -south + 0.85, 0.4, oldWood),
+      box(x - 0.3, x + 0.3, -south + 0.24, -south + 0.82, 0.1, seatRed, 0.4),
+      box(x - 0.4, x + 0.4, -south + 0.06, -south + 0.2, 1.5, oldWood),
+      box(x - 0.28, x + 0.28, -south + 0.2, -south + 0.25, 0.8, seatRed, 0.5),
+      box(x - 0.44, x - 0.37, -south + 0.1, -south + 0.85, 0.75, oldWood),
+      box(x + 0.37, x + 0.44, -south + 0.1, -south + 0.85, 0.75, oldWood),
+    );
+  });
+  movable('side-table', 'Lite bord',
+    box(-2.35, -1.65, -south + 0.2, -south + 0.8, 0.04, wood, 0.62),
+    box(-2.3, -1.7, -south + 0.25, -south + 0.75, 0.03, wood, 0.25),
+    ...[[-2.31, 0.24], [-1.69, 0.24], [-2.31, 0.76], [-1.69, 0.76]].map(([x, z]) => box(x - 0.025, x + 0.025, -south + z - 0.025, -south + z + 0.025, 0.62, wood)),
+  );
+  // Vevd teppe i rødt og grått på veggen over stolene
+  add(onNorth(-2.85, -1.15, 1.3, 1.35, standard(0xa9525c, { roughness: 1 }), 0.03));
+  for (let i = 0; i < 6; i++) add(onNorth(-2.85, -1.15, 1.42 + i * 0.21, 0.07, standard(0x8d8a84, { roughness: 1 }), 0.035));
 
   // Sørveggen i loungen: en vegg med små bilder og et speil, mellom hjørneskapet og døra
   [[-13.2, 1.9, 0.3, 0.38], [-12.8, 1.45, 0.26, 0.2], [-12.45, 1.85, 0.22, 0.3], [-12.1, 1.5, 0.34, 0.26],
@@ -467,28 +517,25 @@ export function buildFixed() {
 
   // Inngangen, nordveggen: skrivebordet, en rekke utskårne stoler og tre malerier over
   const deskZ0 = -south + 0.05;
-  add(
+  movable('desk', 'Skrivebord',
     box(8.0, 9.6, deskZ0, deskZ0 + 0.72, 0.04, wood, 0.74),
     box(8.05, 9.55, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.58),
     box(8.05, 8.5, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
     box(9.1, 9.55, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
     box(8.05, 9.55, deskZ0, deskZ0 + 0.05, 0.3, wood, 0.78), // ryggstykke
     box(8.1, 9.5, deskZ0, deskZ0 + 0.2, 0.03, wood, 1.08), // hylle øverst
+    ...[[8.08, deskZ0 + 0.06], [9.52, deskZ0 + 0.06], [8.08, deskZ0 + 0.66], [9.52, deskZ0 + 0.66]].map(([x, z]) => box(x - 0.035, x + 0.035, z - 0.035, z + 0.035, 0.42, wood)),
   );
-  for (const [x, z] of [[8.08, deskZ0 + 0.06], [9.52, deskZ0 + 0.06], [8.08, deskZ0 + 0.66], [9.52, deskZ0 + 0.66]]) {
-    add(box(x - 0.035, x + 0.035, z - 0.035, z + 0.035, 0.42, wood));
-  }
-  for (const x of [11.2, 11.85, 12.5]) {
-    add(
+  [11.2, 11.85, 12.5].forEach((x, i) => {
+    const parts = [
       box(x - 0.23, x + 0.23, -south + 0.12, -south + 0.56, 0.05, seatVelvet, 0.45),
       box(x - 0.24, x + 0.24, -south + 0.1, -south + 0.58, 0.04, oldWood, 0.41),
       box(x - 0.22, x + 0.22, -south + 0.08, -south + 0.13, 0.6, oldWood, 0.5),
       box(x - 0.1, x + 0.1, -south + 0.13, -south + 0.14, 0.34, seatVelvet, 0.62),
-    );
-    for (const [dx, dz] of [[-0.21, 0.13], [0.21, 0.13], [-0.21, 0.55], [0.21, 0.55]]) {
-      add(box(x + dx - 0.02, x + dx + 0.02, -south + dz - 0.02, -south + dz + 0.02, 0.41, oldWood));
-    }
-  }
+    ];
+    for (const [dx, dz] of [[-0.21, 0.13], [0.21, 0.13], [-0.21, 0.55], [0.21, 0.55]]) parts.push(box(x + dx - 0.02, x + dx + 0.02, -south + dz - 0.02, -south + dz + 0.02, 0.41, oldWood));
+    movable(`entry-chair-${i + 1}`, 'Utskåret stol', ...parts);
+  });
   framed(onNorth, 11.1, 1.45, 0.7, 0.5, 0x8fa7a0);
   framed(onNorth, 12.15, 1.5, 0.65, 0.5, 0xa9a05e);
   framed(onNorth, 13.4, 1.65, 0.95, 0.6, 0xd0a23c);
@@ -514,7 +561,7 @@ export function buildFixed() {
   standPart(0.06, 1.85, 0.06, -0.5, 0.9, 0, frameWood).rotation.z = -0.28; // støttebein bak
   stand.position.set(8.6, 0, -2.6);
   stand.rotation.z = -0.08; // lener seg litt bakover
-  add(stand);
+  movable('stand', 'Stativ med snorer', stand);
   guide(label('Stativ', 8.6, -1.6, 0.02, 0.3));
 
   // Melkespann på hver side av låvedøra
@@ -524,7 +571,7 @@ export function buildFixed() {
     const churn = new THREE.Mesh(new THREE.LatheGeometry(lathe, 20), zinc);
     churn.position.set(east - 0.7, 0, z);
     churn.castShadow = true;
-    add(churn);
+    movable(z < 0 ? 'churn-1' : 'churn-2', 'Melkespann', churn);
   }
 
   // Dører: låvedøra i øst, og døra til WC og kjøkken i sør.
@@ -591,7 +638,7 @@ export function buildFixed() {
   tub.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   tub.add(blobShadow(1.3, 1.3));
   tub.position.set(6.45, 0, 2.55);
-  add(tub);
+  movable('tub', 'Trekar', tub);
 }
 
 export function setCurtain(mode) {

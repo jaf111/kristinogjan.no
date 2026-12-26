@@ -70,7 +70,7 @@ scene.add(sun, sun.target);
 // Varmt lys fra lyslenkene, som svinner med avstanden, og kjølig dagslys fra vestvinduene.
 export const lampLight = new THREE.Group();
 for (const x of [-12, -7, -2, 3, 8, 12.5]) {
-  const lamp = new THREE.PointLight(0xffc27a, 16, 0, 2);
+  const lamp = new THREE.PointLight(0xffb468, 14, 0, 2);
   lamp.position.set(x, 3.0, 0);
   lampLight.add(lamp);
 }

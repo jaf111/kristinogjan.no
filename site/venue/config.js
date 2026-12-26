@@ -34,34 +34,33 @@ export const SHELL = 0.12; // Tykkelsen på ytterveggen
 export const YARD_LEVEL = -1.6; // Tunet ligger lavere enn låvegulvet. Anslag fra bildene.
 export const RAMP = { end: 28, z0: -2.6, z1: 2.8 }; // Låvebrua fra døra og ned til tunet
 
+// Plassene bordene kan stå på uten å komme borti scenen, baren, avsatsen, stolene langs veggen,
+// loungen eller gardinen. Et rundt bord med stoler trenger 1,35 m fra midten.
+const WEST = [[-10.4, -2.7], [-7.6, -2.7], [-10.4, 0.05], [-7.6, 0.05], [-10.4, 2.8], [-7.6, 2.8]];
+const MIDDLE = [[-3.7, -0.4], [-0.9, -0.4]]; // foran scenen er det bare plass til én rekke
+const EAST = [[2.8, -2.75], [5.5, -2.75], [2.8, 0], [5.5, 0]];
+const ENTRY = [[8.25, 0.9], [11.0, 0.9], [11.0, -1.9]]; // innenfor låvedøra, bare når det trengs
+const rounds = (spots, seats) => spots.map(([x, z], i) => ['round', x, z, Array.isArray(seats) ? seats[i] : seats]);
+
 export const PRESETS = {
-  // Gårdens eksempeloppsett, lest av fra tegningene deres.
+  // Bygger på gårdens eksempeloppsett: langbordet ved nordveggen, runde bord i rekker.
+  // Bordene er flyttet så de går klar av det som står fast i lokalet.
   70: [
-    ['long3', -2.3, -3.7, 8],
-    ['round', -7.2, -1.5, 8], ['round', -3.8, -1.5, 8], ['round', -0.3, -1.5, 8], ['round', 3.2, -1.5, 8],
-    ['round', -9.0, 0.9, 8], ['round', -5.3, 0.9, 8], ['round', 1.1, 0.9, 8], ['round', 4.3, 0.9, 8],
+    ['long3', -2.3, -3.2, 8],
+    ...rounds([WEST[1], WEST[3], ...MIDDLE, ...EAST], 8),
   ],
-  // Vårt eget utgangspunkt: gårdens oppsett for 100, med ett bord færre.
+  // Vårt eget utgangspunkt: 85 gjester.
   85: [
-    ['long3', -2.3, -3.7, 8],
-    ['round', -9.5, -1.5, 8], ['round', -6.8, -1.5, 8], ['round', -4.0, -1.5, 8],
-    ['round', -0.2, -1.5, 8], ['round', 2.6, -1.5, 8],
-    ['round', -10.0, 1.4, 7], ['round', -7.3, 1.4, 7], ['round', -4.6, 1.4, 7],
-    ['round', -0.9, 1.4, 8], ['round', 2.0, 1.4, 8],
+    ['long3', -2.3, -3.2, 8],
+    ...rounds([...WEST.slice(0, 4), ...MIDDLE, ...EAST], [7, 8, 7, 8, 8, 8, 8, 8, 8, 7]),
   ],
   100: [
-    ['long4', -2.2, -3.8, 10],
-    ['round', -9.5, -1.5, 8], ['round', -6.8, -1.5, 8], ['round', -4.0, -1.5, 8],
-    ['round', -0.2, -1.5, 8], ['round', 2.6, -1.5, 8], ['round', 5.4, -1.5, 8],
-    ['round', -10.0, 1.4, 8], ['round', -7.3, 1.4, 8], ['round', -4.6, 1.4, 8],
-    ['round', -0.9, 1.4, 8], ['round', 2.0, 1.4, 8],
+    ['long4', -2.3, -3.2, 10],
+    ...rounds([...WEST.slice(0, 5), ...MIDDLE, ...EAST], 8),
   ],
   150: [
-    ['long4', -2.1, -3.6, 10],
-    ['round', -9.5, -2.2, 9], ['round', -7.1, -1.5, 9], ['round', -4.3, -1.5, 10], ['round', -0.5, -1.5, 10],
-    ['round', 2.4, -1.5, 9], ['round', 5.0, -1.5, 9], ['round', 7.6, -2.7, 9], ['round', 8.2, -0.1, 9],
-    ['round', -9.9, 0.2, 9], ['round', -7.4, 1.4, 10], ['round', -4.7, 1.3, 10], ['round', -0.3, 1.3, 10],
-    ['round', 2.8, 1.3, 9], ['round', 5.7, 1.3, 9], ['round', -10.1, 2.75, 9],
+    ['long4', -2.3, -3.2, 10],
+    ...rounds([...WEST, ...MIDDLE, ...EAST, ...ENTRY], [9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 9, 9, 9, 9]),
   ],
 };
 
@@ -73,12 +72,32 @@ export const AREAS = [
   { id: 'bar', name: 'Baren' },
   { id: 'lounge', name: 'Loungen' },
   { id: 'outside', name: 'Utsiden' },
+  { id: 'venue', name: 'Annet fra gården' },
 ];
-// Det gården leier ut. Prisene må dere få fra gården.
+// Det gården leier ut, med prisene fra gårdens prisliste for ekstrautstyr (desember 2026).
 export const RENTALS = [
-  { id: 'covers', bit: 1, area: 'tables', name: 'Hvite stoltrekk', perSeat: true },
-  { id: 'carpet', bit: 2, area: 'entrance', name: 'Rød løper', qty: 1 },
+  { id: 'covers', bit: 1, area: 'tables', name: 'Hvite stoltrekk', perSeat: true, price: 25, unit: 'stk.' },
+  { id: 'setting', bit: 4, area: 'tables', name: 'Dekking av bord', perSeat: true, price: 100, unit: 'kuverter' },
+  { id: 'carpet', bit: 2, area: 'entrance', name: 'Rød løper, 10 m', qty: 1, price: 1000, unit: 'stk.' },
+  { id: 'candy', bit: 8, area: 'venue', name: 'Rosa sukkerspinnmaskin', qty: 1, price: 500, unit: 'dag' },
 ];
+export const RENT_MASK = RENTALS.reduce((mask, rental) => mask | rental.bit, 0);
+// Ekstra fra gården som bestilles i antall. Rekkefølgen lagres i lenken, så nye legges til sist.
+export const EXTRAS = [
+  { id: 'cloths', name: 'Ekstra duker', price: 200, unit: 'stk.', max: 40 },
+  { id: 'days', name: 'Ekstra dag for pynting', price: 5000, unit: 'dager', max: 5 },
+  { id: 'hours', name: 'Ekstra timer', price: 500, unit: 'timer', max: 24 },
+];
+export const CARPET_LENGTH = 10; // Den røde løperen leies i 10 meter.
+// Avsatsen langs nordveggen, lest av fra gårdens video og bilder: en smal kant i to deler, ikke et gulv til bord.
+// Mellom delene står to høye stoler. Den østre delen har et lavt trinn foran, og slutter litt før
+// skråstiveren ved x = 3,75. Lengde, dybde og høyde er anslag fra bildene.
+export const LEDGES = [
+  { x0: -5.6, x1: -3.4, depth: 0.8, height: 0.45 },
+  { x0: -0.5, x1: 3.4, depth: 0.5, height: 0.42 },
+  { x0: -0.5, x1: 3.4, depth: 0.75, height: 0.2 },
+];
+
 
 export function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
 export function round2(v) { return Math.round(v * 100) / 100; }

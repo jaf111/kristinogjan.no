@@ -51,9 +51,15 @@
       <p class="panel__hint" id="look-about" aria-live="polite"></p>
       <h3 class="panel__sub">Leie fra gården</h3>
       <div class="fields">
-        <label class="check"><input type="checkbox" id="rent-covers"> Hvite stoltrekk</label>
-        <label class="check"><input type="checkbox" id="rent-carpet"> Rød løper ved inngangen</label>
+        <label class="check"><input type="checkbox" id="rent-covers"> Hvite stoltrekk, 25 kr per stk.</label>
+        <label class="check"><input type="checkbox" id="rent-setting"> Dekking av bord, 100 kr per kuvert</label>
+        <label class="check"><input type="checkbox" id="rent-carpet"> Rød løper ved inngangen, 10 m, 1 000 kr</label>
+        <label class="check"><input type="checkbox" id="rent-candy"> Rosa sukkerspinnmaskin, 500 kr per dag</label>
+        <label>Ekstra duker, 200 kr per stk. <input type="number" id="extra-cloths" min="0" step="1" value="0"></label>
+        <label>Ekstra dager for pynting, 5 000 kr per dag <input type="number" id="extra-days" min="0" step="1" value="0"></label>
+        <label>Ekstra timer, 500 kr per time <input type="number" id="extra-hours" min="0" step="1" value="0"></label>
       </div>
+      <p class="panel__hint">Prisene er fra gårdens prisliste for ekstrautstyr.</p>
     </section>
 
     <section class="panel__group">
@@ -97,11 +103,12 @@
 
     <section class="panel__group">
       <h2>Valgt bord eller ting</h2>
-      <p class="panel__hint" id="selection-hint">Klikk på et bord eller en ting for å velge.</p>
+      <p class="panel__hint" id="selection-hint">Klikk på et bord for å velge det. Dobbeltklikk på et møbel for å flytte det.</p>
       <div class="buttons">
         <button type="button" data-action="rotate" disabled>Roter</button>
         <button type="button" data-action="duplicate" disabled>Dupliser</button>
         <button type="button" data-action="delete" disabled>Slett</button>
+        <button type="button" data-action="reset" disabled>Sett tilbake</button>
       </div>
       <div class="fields fields--seats">
         <label>Antall plasser ved bordet <input type="number" id="seat-count" min="1" max="10" step="1" disabled></label>

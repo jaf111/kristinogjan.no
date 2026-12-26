@@ -6,6 +6,7 @@ import { groundHeight } from './ground.js';
 import { blobShadow, materials, geometries, tableGroup, selectionRing, tableMeshes, emptyGroup } from './stage.js';
 import { state, selected, select } from './store.js';
 import { ui } from './ui.js';
+import { selectedProp, selectProp, placePropRing } from './props.js';
 
 export function makeChair() {
   // Med stoltrekk fra gården vises stolen som et hvitt trekk
@@ -152,8 +153,12 @@ export function clampToRoom(table) {
 export function updateSelection() {
   const table = selected !== null ? state.tables[selected] : null;
   if (!table) select(null);
-  selectionRing.visible = Boolean(table);
+  else selectProp(null);
+  const prop = table ? null : selectedProp();
+  selectionRing.visible = Boolean(table || prop);
   for (const control of [ui.rotate, ui.duplicate, ui.remove]) control.disabled = !table;
+  if (prop) ui.rotate.disabled = false;
+  if (ui.reset) ui.reset.disabled = !prop || !state.props[prop.userData.prop.id];
   const hasSeats = Boolean(table) && TYPES[table.type].maxSeats > 0;
   ui.seats.disabled = !hasSeats;
   if (table) {
@@ -163,8 +168,12 @@ export function updateSelection() {
     ui.hint.textContent = hasSeats
       ? `${TYPES[table.type].label}. Plass til opptil ${TYPES[table.type].maxSeats}. Dra for å flytte, trykk R for å rotere.`
       : `${TYPES[table.type].label}. Dra for å flytte, trykk R for å rotere.`;
+  } else if (prop) {
+    placePropRing(prop);
+    ui.seats.value = '';
+    ui.hint.textContent = `${prop.userData.prop.name}. Dra for å flytte, trykk R for å rotere. «Sett tilbake» flytter det dit det sto.`;
   } else {
     ui.seats.value = '';
-    ui.hint.textContent = 'Klikk på et bord eller en ting for å velge.';
+    ui.hint.textContent = 'Klikk på et bord for å velge det. Dobbeltklikk på et møbel for å flytte det.';
   }
 }

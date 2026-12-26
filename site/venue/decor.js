@@ -3,7 +3,7 @@
 // hvilke biter som skal stå på bordene, og hvilken bit som skal stå på hvilken plass (se places.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ROOM, CURTAIN_X, SHELL, YARD_LEVEL, RAMP, RENTALS } from './config.js';
+import { ROOM, CURTAIN_X, SHELL, YARD_LEVEL, RAMP, RENTALS, CARPET_LENGTH } from './config.js';
 import { PLACES } from './places.js';
 import { scene, standard, materials, sharedGeometries, emptyGroup, box } from './stage.js';
 import { state } from './store.js';
@@ -38,10 +38,14 @@ export const styleGeometries = {
   glass: new THREE.CylinderGeometry(0.035, 0.022, 0.13, 12),
   smallVase: new THREE.CylinderGeometry(0.028, 0.038, 0.12, 12),
   bloom: new THREE.SphereGeometry(0.045, 10, 8),
-  // Kniv og gaffel på hver side av tallerkenen, som én form
+  // Bestikket slik gården dekker: to gafler til venstre, to kniver og en skje til høyre, dessertskje øverst
   cutlery: mergeGeometries([
-    new THREE.BoxGeometry(0.016, 0.004, 0.2).translate(-0.165, 0, 0),
-    new THREE.BoxGeometry(0.018, 0.004, 0.21).translate(0.165, 0, 0),
+    new THREE.BoxGeometry(0.016, 0.004, 0.2).translate(-0.17, 0, 0),
+    new THREE.BoxGeometry(0.016, 0.004, 0.19).translate(-0.135, 0, 0),
+    new THREE.BoxGeometry(0.016, 0.004, 0.21).translate(0.13, 0, 0),
+    new THREE.BoxGeometry(0.016, 0.004, 0.2).translate(0.16, 0, 0),
+    new THREE.BoxGeometry(0.02, 0.004, 0.18).translate(0.195, 0, 0),
+    new THREE.BoxGeometry(0.13, 0.004, 0.016).translate(0, 0, -0.14),
   ]),
   // Hvitt stoltrekk: setet ned til gulvet og ryggen. Ryggen er mot +z, som på stolen.
   cover: mergeGeometries([
@@ -156,7 +160,7 @@ export function addTableStyling(group, table, spec) {
     return mesh;
   };
 
-  // Tallerken, bestikk og glass ved hver plass
+  // Bestikk og tre glass ved hver plass, slik gården dekker bordene. Tallerkenene kommer med maten.
   const napkin = style.napkin ? tinted(styleMaterials.napkin, style.napkin) : null;
   for (const child of [...group.children]) {
     if (!child.userData.seat) continue;
@@ -165,12 +169,14 @@ export function addTableStyling(group, table, spec) {
     const x = child.position.x * (round ? inward : 1);
     const z = round ? child.position.z * inward : child.position.z - Math.sign(child.position.z) * 0.47;
     const turn = child.rotation.y;
-    put(styleGeometries.plate, styleMaterials.plate, x, top + 0.008, z);
     put(styleGeometries.cutlery, styleMaterials.steel, x, top + 0.004, z).rotation.y = turn;
-    // Glasset står innenfor tallerkenen, litt til høyre
-    const glass = put(styleGeometries.glass, materials.vase, x, top + 0.065, z);
-    glass.position.x += -Math.sin(turn) * 0.19 + Math.cos(turn) * 0.1;
-    glass.position.z += -Math.cos(turn) * 0.19 - Math.sin(turn) * 0.1;
+    // To vinglass og et champagneglass innenfor bestikket, litt til høyre
+    for (const [inward, right, tall] of [[0.2, 0.06, 1], [0.25, 0.14, 1], [0.17, 0.17, 1.25]]) {
+      const glass = put(styleGeometries.glass, materials.vase, x, top + 0.065 * tall, z);
+      glass.scale.set(tall > 1 ? 0.7 : 1, tall, tall > 1 ? 0.7 : 1);
+      glass.position.x += -Math.sin(turn) * inward + Math.cos(turn) * right;
+      glass.position.z += -Math.cos(turn) * inward - Math.sin(turn) * right;
+    }
     if (napkin) put(styleGeometries.napkin, napkin, x, top + 0.022, z).rotation.y = turn;
   }
 
@@ -192,12 +198,14 @@ export function rebuildLook() {
   const east = ROOM.length / 2;
 
   if (rented('carpet')) {
-    // Løperen går opp låvebrua og inn til gardinen
+    // Løperen er 10 m: fra gardinen og ut døra, og resten et stykke ned låvebrua
     const edge = east + SHELL + 0.03;
-    const run = RAMP.end - edge;
-    const ramp = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(run, YARD_LEVEL), 0.012, 1.4), styleMaterials.carpet);
-    ramp.position.set(edge + run / 2, YARD_LEVEL / 2 + 0.02, 0);
-    ramp.rotation.z = Math.atan2(YARD_LEVEL, run);
+    const slope = YARD_LEVEL / (RAMP.end - edge);
+    const outside = Math.max(0.2, CARPET_LENGTH - (edge - CURTAIN_X - 0.4));
+    const run = outside / Math.hypot(1, slope);
+    const ramp = new THREE.Mesh(new THREE.BoxGeometry(outside, 0.012, 1.4), styleMaterials.carpet);
+    ramp.position.set(edge + run / 2, (slope * run) / 2 + 0.02, 0);
+    ramp.rotation.z = Math.atan(slope);
     add(ramp, box(CURTAIN_X + 0.4, edge, -0.7, 0.7, 0.012, styleMaterials.carpet, 0.016));
   }
 

@@ -1,5 +1,5 @@
 // Lista «Dette er lagt til»: hva stilen og leien legger til, hvor mye, pris og lenker.
-import { AREAS, RENTALS } from './config.js';
+import { AREAS, RENTALS, EXTRAS } from './config.js';
 import { look, rented } from './decor.js';
 import { state } from './store.js';
 import { ui } from './ui.js';
@@ -40,14 +40,17 @@ export function updateAdded() {
   for (const area of AREAS) {
     const bought = look().added.filter((item) => item.area === area.id);
     const hired = rentals.filter((rental) => rental.area === area.id);
-    if (!bought.length && !hired.length) continue;
+    // Det som bestilles i antall fra gården, står under «Annet fra gården»
+    const extras = area.id === 'venue' ? EXTRAS.map((extra, i) => ({ ...extra, qty: state.extra[i] })).filter((extra) => extra.qty > 0) : [];
+    if (!bought.length && !hired.length && !extras.length) continue;
     const list = element('ul', { className: 'shopping' });
-    for (const rental of hired) {
+    for (const rental of [...hired, ...extras]) {
+      const need = quantityOf(rental);
+      total += need * rental.price;
       list.append(element('li', {}, [
-        element('strong', { textContent: `${rental.name}: ${quantityOf(rental)} stk.` }),
-        element('span', { textContent: 'Leies av gården. Spør dem om prisen.' }),
+        element('strong', { textContent: `${rental.name}: ${need} ${rental.unit}` }),
+        element('span', { textContent: `Leies av gården. ${need} × ${kroner(rental.price)} = ${kroner(need * rental.price)}` }),
       ]));
-      unknown++;
     }
     for (const item of bought) {
       const need = quantityOf(item);

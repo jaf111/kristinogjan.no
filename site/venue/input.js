@@ -4,6 +4,7 @@ import { view, orbit, walk, keys, clampWalk, pan, zoom } from './camera.js';
 import { clamp, snap } from './config.js';
 import { groundHeight } from './ground.js';
 import { rotateSelected, deleteSelected } from './panel.js';
+import { propGroups, selectedProp, selectProp, moveProp } from './props.js';
 import { canvas, camera, tableMeshes } from './stage.js';
 import { save, state, select } from './store.js';
 import { placeTable, clampToRoom, updateSelection } from './tables.js';
@@ -31,6 +32,16 @@ export function pickTable(event) {
   let object = hit.object;
   while (object && object.userData.index === undefined) object = object.parent;
   return object ? object.userData.index : null;
+}
+
+// Møbelet under pekeren, av dem som kan flyttes.
+export function pickProp(event) {
+  setRay(event);
+  const hit = raycaster.intersectObjects(propGroups, true)[0];
+  if (!hit) return null;
+  let object = hit.object;
+  while (object && !object.userData.prop) object = object.parent;
+  return object || null;
 }
 
 // Punktet på bakken under pekeren. Bakken har ulik høyde inne, på låvebrua og på tunet,
@@ -63,8 +74,19 @@ canvas.addEventListener('pointerdown', (event) => {
     return;
   }
 
+  // Et møbel som er valgt med dobbeltklikk kan dras. Ellers gjelder klikket bord eller utsnittet.
+  const prop = event.button === 0 && !event.shiftKey ? selectedProp() : null;
   const index = event.button === 0 && !event.shiftKey ? pickTable(event) : null;
-  if (index !== null) {
+  if (prop && pickProp(event) === prop) {
+    const point = floorPoint(event);
+    gesture = {
+      mode: 'prop',
+      prop,
+      offsetX: point ? prop.position.x - point.x : 0,
+      offsetZ: point ? prop.position.z - point.z : 0,
+      moved: false,
+    };
+  } else if (index !== null) {
     select(index);
     updateSelection();
     const point = floorPoint(event);
@@ -113,6 +135,10 @@ canvas.addEventListener('pointermove', (event) => {
     table.z = snap(point.z + gesture.offsetZ);
     clampToRoom(table);
     placeTable(gesture.index);
+  } else if (gesture.mode === 'prop') {
+    const point = floorPoint(event);
+    if (!point) return;
+    moveProp(gesture.prop, snap(point.x + gesture.offsetX), snap(point.z + gesture.offsetZ));
   } else if (gesture.mode === 'pan') {
     pan(dx, dy);
   } else if (view === 'walk') {
@@ -130,8 +156,11 @@ export function endPointer(event) {
   if (!gesture) return;
   if (gesture.mode === 'table') {
     if (gesture.moved) save();
+  } else if (gesture.mode === 'prop') {
+    if (gesture.moved) { save(); updateSelection(); }
   } else if (gesture.mode !== 'pinch' && !gesture.moved && event.type === 'pointerup') {
     select(null);
+    selectProp(null);
     updateSelection();
   }
   if (pointers.size === 0) {
@@ -157,6 +186,14 @@ canvas.addEventListener('wheel', (event) => {
 }, { passive: false });
 
 canvas.addEventListener('dblclick', (event) => {
+  // Dobbeltklikk på et møbel velger det. Ellers går man dit man dobbeltklikker.
+  const prop = pickProp(event);
+  if (prop) {
+    select(null);
+    selectProp(prop.userData.prop.id);
+    updateSelection();
+    return;
+  }
   if (view !== 'walk') return;
   const point = floorPoint(event);
   if (!point) return;
@@ -170,7 +207,7 @@ window.addEventListener('keydown', (event) => {
   const key = event.key.toLowerCase();
   if (key === 'r') rotateSelected();
   else if (key === 'delete' || key === 'backspace') deleteSelected();
-  else if (key === 'escape') { select(null); updateSelection(); }
+  else if (key === 'escape') { select(null); selectProp(null); updateSelection(); }
   else if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
     keys.add(key);
     if (key.startsWith('arrow')) event.preventDefault();
