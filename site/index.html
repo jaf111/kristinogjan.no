@@ -14,8 +14,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:400,400i,500|inter:400,500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="i18n.js?v=3" defer></script>
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script src="i18n.js?v=5" defer></script>
+  <script src="maps.js?v=1" defer></script>
 </head>
 <body>
   <a data-i18n="skip" class="skip" href="#innhold">Hopp til innhold</a>
@@ -77,15 +78,15 @@
           <header class="day__head">
             <p data-i18n="day.friday" class="day__name">Fredag</p>
             <p data-i18n="date.friday" class="day__date">22. oktober</p>
-            <p class="day__dress" data-i18n="dress.friday">Antrekk: pent, for eksempel pen bukse og skjorte. Ikke dress.</p>
+            <p class="day__dress"><span data-i18n="common.dress" class="tag">Antrekk</span> <span data-i18n="dress.friday">Pent og avslappet. For eksempel pen bukse med skjorte eller bluse, skjørt eller en enkel kjole. Dress er ikke nødvendig.</span></p>
           </header>
           <ol class="events">
             <li class="event">
-              <span data-i18n="program.timeTbd" class="event__time">Tid kommer</span>
+              <span data-i18n="program.timeTbd" class="event__time event__time--tbd">Tid kommer</span>
               <div class="event__body">
                 <h3><span class="pin">1</span> Medbroen gård</h3>
                 <p data-i18n="program.friday.body">Vi samles kvelden før bryllupet. Detaljer kommer.</p>
-                <p class="event__where">Innherredsvegen 101, Stjørdal · <a href="https://www.google.com/maps/search/?api=1&amp;query=Medbroen+g%C3%A5rd+Innherredsvegen+101+7500+Stj%C3%B8rdal" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
+                <p class="event__where"><span data-i18n="common.where" class="tag">Sted</span> Innherredsvegen 101, Stjørdal · <a href="https://www.google.com/maps/search/?api=1&amp;query=Medbroen+g%C3%A5rd+Innherredsvegen+101+7500+Stj%C3%B8rdal" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
           </ol>
@@ -95,7 +96,8 @@
           <header class="day__head">
             <p data-i18n="day.saturday" class="day__name">Lørdag</p>
             <p data-i18n="date.saturday" class="day__date">23. oktober</p>
-            <p class="day__dress" data-i18n="dress.saturday">Antrekk: mørk dress eller kjole.</p>
+            <p data-i18n="day.wedding" class="day__badge">Bryllupsdagen</p>
+            <p class="day__dress"><span data-i18n="common.dress" class="tag">Antrekk</span> <span data-i18n="dress.saturday">Formelt. Mørk dress, pen kjole eller bunad.</span></p>
           </header>
           <ol class="events">
             <li class="event">
@@ -103,7 +105,7 @@
               <div class="event__body">
                 <h3><span class="pin">2</span> <span data-i18n="program.ceremony.title">Vielse i Bakke kirke</span></h3>
                 <p data-i18n="program.ceremony.body">Kom gjerne litt før, så alle har funnet plassen sin.</p>
-                <p class="event__where">Bakke kirke, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
+                <p class="event__where"><span data-i18n="common.where" class="tag">Sted</span> Bakke kirke, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
             <li class="event">
@@ -111,7 +113,7 @@
               <div class="event__body">
                 <h3><span class="pin">3</span> <span data-i18n="program.party.title">Fest på Lerflaten gård</span></h3>
                 <p data-i18n="program.party.body">Middag og fest på låven.</p>
-                <p class="event__where">Lillekvamsvegen 45, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Lerflaten+g%C3%A5rd+Lillekvamsvegen+45+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
+                <p class="event__where"><span data-i18n="common.where" class="tag">Sted</span> Lillekvamsvegen 45, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Lerflaten+g%C3%A5rd+Lillekvamsvegen+45+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
           </ol>
@@ -121,7 +123,7 @@
           <header class="day__head">
             <p data-i18n="day.sunday" class="day__name">Søndag</p>
             <p data-i18n="date.sunday" class="day__date">24. oktober</p>
-            <p class="day__dress" data-i18n="dress.sunday">Antrekk: uformelt.</p>
+            <p class="day__dress"><span data-i18n="common.dress" class="tag">Antrekk</span> <span data-i18n="dress.sunday">Uformelt. Kom som du er.</span></p>
           </header>
           <ol class="events">
             <li class="event">
@@ -129,7 +131,7 @@
               <div class="event__body">
                 <h3><span class="pin">4</span> <span data-i18n="program.breakfast.title">Frokost på Scandic Nidelven</span></h3>
                 <p data-i18n="program.breakfast.body">Vi runder av helgen med frokost sammen på hotellet.</p>
-                <p class="event__where">Havnegata, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
+                <p class="event__where"><span data-i18n="common.where" class="tag">Sted</span> Havnegata, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
           </ol>
@@ -187,28 +189,28 @@
             <text x="0" y="24" text-anchor="middle">N</text>
           </g>
 
-          <g class="map__airport" transform="translate(566 126)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Trondheim+lufthavn+V%C3%A6rnes" target="_blank" rel="noopener noreferrer"><g class="map__airport" transform="translate(566 126)">
             <circle r="14"/>
             <path d="M0 -10L2.5 -3L10 2V4L2.5 2.5L2 7.5L4.5 9.5V10.5L0 9.5L-4.5 10.5V9.5L-2 7.5L-2.5 2.5L-10 4V2L-2.5 -3Z"/>
-          </g>
+          </g></a>
           <text class="map__label map__label--small" x="590" y="164" text-anchor="middle">Værnes</text>
           <text data-i18n="map.overview.airport" class="map__sub" x="634" y="181" text-anchor="end">(Trondheim flyplass)</text>
 
-          <g class="map__pin" transform="translate(572 62)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Medbroen+g%C3%A5rd+Innherredsvegen+101+7500+Stj%C3%B8rdal" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(572 62)">
             <circle r="15"/><text y="6" text-anchor="middle">1</text>
-          </g>
+          </g></a>
           <text class="map__label" x="548" y="40" text-anchor="end">Medbroen gård</text>
 
-          <g class="map__pin" transform="translate(152 152)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(152 152)">
             <circle r="13"/><text y="6" text-anchor="middle">4</text>
-          </g>
-          <g class="map__pin" transform="translate(174 164)">
+          </g></a>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(174 164)">
             <circle r="13"/><text y="6" text-anchor="middle">2</text>
-          </g>
+          </g></a>
 
-          <g class="map__pin" transform="translate(164 262)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Lerflaten+g%C3%A5rd+Lillekvamsvegen+45+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(164 262)">
             <circle r="15"/><text y="6" text-anchor="middle">3</text>
-          </g>
+          </g></a>
           <text class="map__label" x="188" y="270">Lerflaten gård</text>
         </svg>
       </figure>
@@ -253,14 +255,14 @@
           <circle class="map__dot" cx="44" cy="70" r="7"/>
           <text data-i18n="map.centre.station" class="map__label map__label--small" x="30" y="102">Togstasjonen</text>
 
-          <g class="map__pin" transform="translate(270 100)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(270 100)">
             <circle r="17"/><text y="7" text-anchor="middle">4</text>
-          </g>
+          </g></a>
           <text class="map__label" x="292" y="72" text-anchor="end">Scandic Nidelven</text>
 
-          <g class="map__pin" transform="translate(395 341)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(395 341)">
             <circle r="17"/><text y="7" text-anchor="middle">2</text>
-          </g>
+          </g></a>
           <text class="map__label" x="420" y="378">Bakke kirke</text>
         </svg>
         <figcaption data-i18n="map.centre.caption">Skissekart tegnet etter virkelig geografi, men ikke i nøyaktig målestokk.</figcaption>
@@ -341,28 +343,28 @@
             <text x="0" y="24" text-anchor="middle">N</text>
           </g>
 
-          <g class="map__icon" transform="translate(340 206)"><circle r="15"/><path d="M0 -10L3 -4V1H9V9H-9V1H-3V-4Z"/></g>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Nidarosdomen" target="_blank" rel="noopener noreferrer"><g class="map__icon" transform="translate(340 206)"><circle r="15"/><path d="M0 -10L3 -4V1H9V9H-9V1H-3V-4Z"/></g></a>
           <text class="map__label" x="318" y="213" text-anchor="end">Nidarosdomen</text>
 
-          <g class="map__icon" transform="translate(452 172)"><circle r="15"/><path d="M-9 9V-3L-6 -8H6L9 -3V9H6V-2H-6V9Z"/></g>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Gamle+Bybro+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__icon" transform="translate(452 172)"><circle r="15"/><path d="M-9 9V-3L-6 -8H6L9 -3V9H6V-2H-6V9Z"/></g></a>
           <text class="map__label map__label--small" x="420" y="164" text-anchor="end">Gamle Bybro</text>
 
-          <g class="map__icon" transform="translate(400 366)"><circle r="15"/><path d="M0 -7L10 -2L0 3L-10 -2ZM-6 1.5V5.5C-3 8.5 3 8.5 6 5.5V1.5L0 4.8Z"/></g>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=NTNU+Gl%C3%B8shaugen" target="_blank" rel="noopener noreferrer"><g class="map__icon" transform="translate(400 366)"><circle r="15"/><path d="M0 -7L10 -2L0 3L-10 -2ZM-6 1.5V5.5C-3 8.5 3 8.5 6 5.5V1.5L0 4.8Z"/></g></a>
           <text class="map__label" x="422" y="374">NTNU Gløshaugen</text>
 
-          <g class="map__pin" transform="translate(490 34)">
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__pin" transform="translate(490 34)">
             <circle r="13"/><text y="6" text-anchor="middle">2</text>
-          </g>
+          </g></a>
           <text class="map__label map__label--small" x="510" y="41">Bakke kirke</text>
 
-          <g class="map__icon map__icon--story" transform="translate(284 300)"><circle r="15"/><path d="M-9 9V0C-9 -5 -5 -7 0 -7C5 -7 9 -5 9 0V9H3V4H-3V9ZM-0.8 -11H0.8V-7H-0.8ZM0.8 -11L5 -9.5L0.8 -8Z"/></g>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Studentersamfundet+i+Trondhjem" target="_blank" rel="noopener noreferrer"><g class="map__icon map__icon--story" transform="translate(284 300)"><circle r="15"/><path d="M-9 9V0C-9 -5 -5 -7 0 -7C5 -7 9 -5 9 0V9H3V4H-3V9ZM-0.8 -11H0.8V-7H-0.8ZM0.8 -11L5 -9.5L0.8 -8Z"/></g></a>
           <text data-i18n="story.first.title" class="map__label map__label--small" x="310" y="300">Første møte</text>
           <text class="map__note" x="310" y="322">Samfundet</text>
 
-          <g class="map__icon map__icon--story" transform="translate(498 112)"><circle r="15"/><path d="M0 -9L9 -1H6V8H2V3H-2V8H-6V-1H-9Z"/></g>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%98vre+Bakklandet+11+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__icon map__icon--story" transform="translate(498 112)"><circle r="15"/><path d="M0 -9L9 -1H6V8H2V3H-2V8H-6V-1H-9Z"/></g></a>
           <text data-i18n="story.second.label" class="map__label map__label--small" x="524" y="119">Andre møte</text>
 
-          <g class="map__icon map__icon--story" transform="translate(498 226)"><circle r="15"/><path d="M-8 -2H6V3C6 7 3 9 -1 9C-5 9 -8 7 -8 3ZM6 -1H8C10.5 -1 10.5 5 8 5H6V3.2H7.6C8.4 3.2 8.4 0.8 7.6 0.8H6ZM-4 -9C-2.5 -7.5 -5.5 -6 -4 -4H-2.6C-4.1 -6 -1.1 -7.5 -2.6 -9ZM1 -9C2.5 -7.5 -0.5 -6 1 -4H2.4C0.9 -6 3.9 -7.5 2.4 -9Z"/></g>
+          <a class="map__link" tabindex="-1" href="https://www.google.com/maps/search/?api=1&amp;query=Baklandet+Skydsstation+%C3%98vre+Bakklandet+33+Trondheim" target="_blank" rel="noopener noreferrer"><g class="map__icon map__icon--story" transform="translate(498 226)"><circle r="15"/><path d="M-8 -2H6V3C6 7 3 9 -1 9C-5 9 -8 7 -8 3ZM6 -1H8C10.5 -1 10.5 5 8 5H6V3.2H7.6C8.4 3.2 8.4 0.8 7.6 0.8H6ZM-4 -9C-2.5 -7.5 -5.5 -6 -4 -4H-2.6C-4.1 -6 -1.1 -7.5 -2.6 -9ZM1 -9C2.5 -7.5 -0.5 -6 1 -4H2.4C0.9 -6 3.9 -7.5 2.4 -9Z"/></g></a>
           <text data-i18n="story.date.label" class="map__label map__label--small" x="524" y="233">Første date</text>
         </svg>
         <figcaption data-i18n="story.map.caption">Skissekart, ikke i nøyaktig målestokk. De to røde ikonene på Bakklandet er plassert omtrentlig.</figcaption>
@@ -373,24 +375,24 @@
           <span class="pin pin--icon pin--story" aria-hidden="true"><svg viewBox="-12 -12 24 24" width="16" height="16"><path fill="currentColor" d="M-9 9V0C-9 -5 -5 -7 0 -7C5 -7 9 -5 9 0V9H3V4H-3V9ZM-0.8 -11H0.8V-7H-0.8ZM0.8 -11L5 -9.5L0.8 -8Z"/></svg></span>
           <div>
             <h3 data-i18n="story.first.title">Første møte</h3>
-            <p data-i18n="story.first.body">Studentersamfundet, Elgeseter gate 1.</p>
-            <p class="place__link"><a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=Studentersamfundet+i+Trondhjem" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+            <p data-i18n="story.first.body">Her møttes Kristin og Jan for aller første gang.</p>
+            <p class="place__link">Studentersamfundet, Elgeseter gate 1 · <a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=Studentersamfundet+i+Trondhjem" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
           </div>
         </li>
         <li class="place">
           <span class="pin pin--icon pin--story" aria-hidden="true"><svg viewBox="-12 -12 24 24" width="16" height="16"><path fill="currentColor" d="M0 -9L9 -1H6V8H2V3H-2V8H-6V-1H-9Z"/></svg></span>
           <div>
             <h3 data-i18n="story.second.title">Andre møte</h3>
-            <p data-i18n="story.second.body">På fest i Øvre Bakklandet 11.</p>
-            <p class="place__link"><a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%98vre+Bakklandet+11+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+            <p data-i18n="story.second.body">Her, på en fest, hadde Kristin og Jan sin første ordentlige samtale.</p>
+            <p class="place__link">Øvre Bakklandet 11 · <a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%98vre+Bakklandet+11+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
           </div>
         </li>
         <li class="place">
           <span class="pin pin--icon pin--story" aria-hidden="true"><svg viewBox="-12 -12 24 24" width="16" height="16"><path fill="currentColor" d="M-8 -2H6V3C6 7 3 9 -1 9C-5 9 -8 7 -8 3ZM6 -1H8C10.5 -1 10.5 5 8 5H6V3.2H7.6C8.4 3.2 8.4 0.8 7.6 0.8H6ZM-4 -9C-2.5 -7.5 -5.5 -6 -4 -4H-2.6C-4.1 -6 -1.1 -7.5 -2.6 -9ZM1 -9C2.5 -7.5 -0.5 -6 1 -4H2.4C0.9 -6 3.9 -7.5 2.4 -9Z"/></svg></span>
           <div>
             <h3 data-i18n="story.date.title">Første date</h3>
-            <p data-i18n="story.date.body">En kaffe på Baklandet Skydsstation, Øvre Bakklandet 33.</p>
-            <p class="place__link"><a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=Baklandet+Skydsstation+%C3%98vre+Bakklandet+33+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
+            <p data-i18n="story.date.body">Her hadde Jan og Kristin sin første date, over en kopp kaffe.</p>
+            <p class="place__link">Baklandet Skydsstation, Øvre Bakklandet 33 · <a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=Baklandet+Skydsstation+%C3%98vre+Bakklandet+33+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
           </div>
         </li>
         <li class="place">
@@ -450,7 +452,7 @@
         </article>
         <article class="card">
           <h3 data-i18n="practical.dress.title">Antrekk</h3>
-          <p data-i18n="practical.dress.body">Fredag: pent antrekk, for eksempel pen bukse og skjorte. Lørdag: mørk dress eller kjole. Søndag: uformelt. Det er oktober, så ta med noe varmt til kvelden.</p>
+          <p data-i18n="practical.dress.body">Fredag: pent og avslappet, for eksempel pen bukse med skjorte eller bluse, skjørt eller en enkel kjole. Lørdag: formelt, med mørk dress, pen kjole eller bunad. Søndag: uformelt. Det er oktober, så ta med noe varmt til kvelden.</p>
         </article>
         <article class="card">
           <h3 data-i18n="practical.gifts.title">Gaveønsker</h3>

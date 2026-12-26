@@ -272,23 +272,30 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   margin-right: 0.35rem;
 }
 
-/* Program: ett kort per dag */
+/* Program: én kolonne med dagene under hverandre og klokkeslettet til venstre,
+   slik at gjestene kan lese helgen ovenfra og ned. */
 
 .days {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
   gap: 1.25rem;
+  max-width: 44rem;
+  margin: 0 auto;
   text-align: left;
-  align-items: start;
 }
 .day {
   background: #fbf7f0;
   border: 1px solid var(--line);
   border-top: 3px solid var(--ochre);
-  padding: 1.75rem 1.5rem 1rem;
+  padding: 1.5rem 1.5rem 0.4rem;
 }
 .day--main { border-top-color: var(--accent); }
-.day__head { margin-bottom: 0.5rem; }
+.day__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.9rem;
+  margin-bottom: 1rem;
+}
 .section .day__name {
   font-family: var(--serif);
   font-size: 2rem;
@@ -302,25 +309,58 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--accent);
-  margin: 0.35rem 0 0;
+  margin: 0;
 }
+.section .day__dress { flex-basis: 100%; margin: 0.5rem 0 0; font-size: 0.95rem; color: var(--ink); }
+
+/* Liten merkelapp foran antrekk og sted, så de er lette å finne igjen */
+.tag {
+  display: inline-block;
+  margin-right: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
 .events { list-style: none; margin: 0; padding: 0; }
 .event {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.35rem;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0 1rem;
   padding: 1.1rem 0;
   border-top: 1px solid var(--line);
 }
 .event__time {
   font-family: var(--serif);
-  font-size: 1.5rem;
-  font-style: italic;
-  line-height: 1.2;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
-.event__body h3 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+.event__time--tbd {
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-top: 0.5rem;
+}
+.event__body h3 { font-size: 1.35rem; margin-bottom: 0.25rem; }
 .section .event__body p { margin: 0; font-size: 0.95rem; }
+.section .event__body .event__where { margin-top: 0.5rem; color: var(--ink); }
+.event__where a { color: var(--accent); text-underline-offset: 3px; }
+
+@media (max-width: 30rem) {
+  .day { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .event { grid-template-columns: 4rem 1fr; gap: 0 0.75rem; }
+  .event__time { font-size: 1.4rem; }
+  .event__time--tbd { font-size: 0.62rem; }
+}
 
 /* Kart */
 
@@ -505,8 +545,23 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .lang button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
 .lang button:focus-visible { outline-color: #fff; }
 
-/* Program: antrekk for dagen, og adresse med kartlenke under hvert punkt */
+/* Program: merke på bryllupsdagen, og kartlenker som ikke deles over to linjer */
 
-.section .day__dress { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
-.section .event__body .event__where { margin-top: 0.4rem; font-size: 0.85rem; color: var(--ink-soft); }
-.event__where a { color: var(--accent); text-underline-offset: 3px; }
+.section .day__badge {
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  align-self: center;
+}
+.event__where a, .place__link a { white-space: nowrap; }
+
+/* Kart: merkene er lenker til kartappen */
+
+.map__link { cursor: pointer; }
+.map__link:hover circle, .map__link:focus-visible circle { stroke: var(--ink); }
