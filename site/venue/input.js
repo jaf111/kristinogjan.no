@@ -86,7 +86,8 @@ canvas.addEventListener('pointerdown', (event) => {
       offsetZ: point ? prop.position.z - point.z : 0,
       moved: false,
     };
-  } else if (index !== null) {
+  } else if (index !== null && (view !== 'walk' || index === selected)) {
+    // I «Gå rundt» må bordet være valgt med dobbeltklikk før det kan dras, så et vanlig drag bare ser rundt.
     select(index);
     updateSelection();
     const point = floorPoint(event);
@@ -186,11 +187,16 @@ canvas.addEventListener('wheel', (event) => {
 }, { passive: false });
 
 canvas.addEventListener('dblclick', (event) => {
-  // Dobbeltklikk på et møbel velger det.
+  // Dobbeltklikk på et møbel velger det. I «Gå rundt» velges også bord slik.
   const prop = pickProp(event);
+  const index = view === 'walk' ? pickTable(event) : null;
   if (prop) {
     select(null);
     selectProp(prop.userData.prop.id);
+    updateSelection();
+  } else if (index !== null) {
+    selectProp(null);
+    select(index);
     updateSelection();
   }
 });

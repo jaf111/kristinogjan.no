@@ -91,13 +91,15 @@ export const EXTRAS = [
   { id: 'hours', name: 'Ekstra timer', price: 500, unit: 'timer', max: 24 },
 ];
 export const CARPET_LENGTH = 10; // Den røde løperen leies i 10 meter.
-// Benken langs nordveggen, lest av fra gårdens video og bilder: en lav, smal kasse i to deler.
-// Mellom delene står to høye stoler. Den østre delen går nesten bort til skråstiveren ved gardinen.
-// Lengde, dybde og høyde er anslag fra bildene.
+// Benken langs nordveggen, lest av fra gårdens video og bilder: én lang, lav sittebenk i to deler,
+// med to høye stoler imellom. Der skråstiverne står, går benken litt ut i rommet rundt foten og
+// fortsetter så langs veggen. Den østre delen slutter rundt den siste skråstiveren, innenfor låvedøra.
+// Lengde, dybde, høyde og hvor langt den går ut ved skråstiverne er anslag fra bildene.
 export const LEDGES = [
   { x0: -5.6, x1: -3.4, depth: 0.65, height: 0.45 },
-  { x0: -0.5, x1: 6.9, depth: 0.55, height: 0.42 },
+  { x0: -0.5, x1: 11.7, depth: 0.55, height: 0.42 },
 ];
+export const LEDGE_BUMP = { half: 0.5, extra: 0.3 }; // utbygget rundt hver skråstiver: 1 m bredt, 30 cm lenger ut
 
 
 export function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }

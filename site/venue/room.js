@@ -1,6 +1,6 @@
 // Selve låven: gulv, vegger, tak med bjelker og lyslenker, og låven sett utenfra.
 import * as THREE from 'three';
-import { ROOM, EAVE, TILE, SHELL, LEDGES } from './config.js';
+import { ROOM, EAVE, TILE, SHELL, LEDGES, LEDGE_BUMP } from './config.js';
 import { sun, glowPoints, materials, geometries, roomGroup, roofGroup, exteriorGroup, emptyGroup, quad, beam, drape, box } from './stage.js';
 import { state } from './store.js';
 import { tileUV } from './textures.js';
@@ -100,9 +100,16 @@ export function buildRoom() {
       }
     }
   }
-  // Benken langs nordveggen
+  // Benken langs nordveggen. Ved hver skråstiver går den litt ut i rommet rundt foten.
   for (const ledge of LEDGES) {
     roomGroup.add(box(ledge.x0, ledge.x1, -halfW, -halfW + ledge.depth, ledge.height, materials.stage));
+    for (let k = 1; k <= trussCount; k++) {
+      const x = -halfL + (ROOM.length / (trussCount + 1)) * k;
+      const x0 = Math.max(ledge.x0, x - LEDGE_BUMP.half);
+      const x1 = Math.min(ledge.x1, x + LEDGE_BUMP.half);
+      if (x1 - x0 < 0.2) continue;
+      roomGroup.add(box(x0, x1, -halfW + ledge.depth, -halfW + ledge.depth + LEDGE_BUMP.extra, ledge.height, materials.stage));
+    }
   }
   roofGroup.add(
     beam([-halfL, ridge - 0.12, 0], [halfL, ridge - 0.12, 0], 0.16, 0.2),

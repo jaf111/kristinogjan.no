@@ -160,7 +160,7 @@ export function buildFixed() {
   guide(box(1.6, 5.9, 3.7, 4.38, 0.02, materials.barZone), label('Bar', 3.75, 4.05, 0.04, 0.4));
 
   // Gavebord.
-  movable('gift-1', 'Gavebord', box(6.6, 9.9, 4.5, 4.9, 0.74, materials.cloth));
+  movable('gift-1', 'Gavebord', box(6.6, 9.9, 3.85, 4.25, 0.74, materials.cloth)); // trukket ut fra veggen, klar av skråstiveren
   movable('gift-2', 'Gavebord', box(6.0, 6.5, 3.4, 4.9, 0.74, materials.cloth));
   guide(label('Gavebord', 8.25, 4.1, 0.02, 0.35));
 
@@ -305,23 +305,23 @@ export function buildFixed() {
   const floral = standard(0xbcae90, { roughness: 0.95 });
   const faceEast = Math.PI / 2;
   const faceWest = -Math.PI / 2;
-  for (const z of [3.15, 0, -2.4]) {
+  for (const z of [2.95, 0, -2.4]) { // den sørligste står klar av hjørneskapet
     furniture(sofa(2.3, green), west + 0.5, z, faceEast, { key: 'sofa', scale: [1.42, 1.05, 1.15], tint: 0x4c6553 });
     furniture(lowTable(1.9), west + 1.55, z, 0, { key: 'table', scale: [1.2, 0.9, 0.62], spin: Math.PI / 2 });
   }
   furniture(sofa(2.1, olive), -12.9, -south + 0.5, 0, { key: 'sofa', scale: [1.3, 1.05, 1.15], tint: 0xa6b184 }); // sofaen langs nordveggen
-  furniture(lowTable(1.2), -12.9, -south + 1.5, Math.PI / 2, { key: 'table', scale: [0.78, 0.9, 0.62], spin: Math.PI / 2 });
+  furniture(lowTable(1.2), -12.45, -south + 1.4, Math.PI / 2, { key: 'table', scale: [0.78, 0.9, 0.62], spin: Math.PI / 2 });
   const chairs = [
     [4.3, green, 0.5], [2.75, teal, 0], [0.75, olive, 0.15], [-0.45, olive, -0.1],
-    [-1.75, striped, 0], [-2.9, green, 0], [-3.9, olive, -0.5],
+    [-1.75, striped, 0], [-2.9, green, 0], // en sjuende stol sto oppi sofaen ved nordveggen og er tatt ut
   ];
   const chairTint = new Map([[green, null], [olive, 0xe0dca8], [teal, 0x9cc8d0], [striped, 0xd6b090]]);
   for (const [z, material, turn] of chairs) {
     furniture(armchair(material), west + 2.65, z, faceWest + turn, { key: 'green', scale: [0.95, 0.82, 0.95], tint: chairTint.get(material) });
   }
   furniture(armchair(green), west + 0.6, -4.05, faceEast - 0.5, { key: 'green', scale: [0.95, 0.82, 0.95] });
-  furniture(armchair(floral), -9.6, -south + 0.55, 0.15, { key: 'arm', scale: [0.9, 0.85, 0.9] });
-  furniture(armchair(floral), -8.7, -south + 0.55, -0.15, { key: 'arm', scale: [0.9, 0.85, 0.9] });
+  furniture(armchair(floral), -9.4, -south + 0.55, 0.15, { key: 'arm', scale: [0.9, 0.85, 0.9] });
+  furniture(armchair(floral), -8.5, -south + 0.55, -0.15, { key: 'arm', scale: [0.9, 0.85, 0.9] });
 
   // Mørkt hjørneskap i sørvest, skjenk ved nordveggen og hylle med kurver i nordvest.
   const darkWood = standard(0x2e2018, { roughness: 0.7 });
@@ -339,8 +339,8 @@ export function buildFixed() {
     );
   }
   movable('sideboard', 'Skjenk',
-    box(-11.3, -10.2, -south + 0.05, -south + 0.5, 1.1, mahogany),
-    box(-11.0, -10.5, -south + 0.1, -south + 0.4, 0.35, darkWood, 1.1),
+    box(-11.1, -10.0, -south + 0.05, -south + 0.5, 1.1, mahogany), // øst for skråstiveren
+    box(-10.8, -10.3, -south + 0.1, -south + 0.4, 0.35, darkWood, 1.1),
   );
   add(
     box(west + 0.08, west + 0.6, -south + 0.08, -south + 0.45, 0.04, materials.metal, 0.45),
@@ -468,7 +468,7 @@ export function buildFixed() {
 
   // Fra gårdens video: tre utskårne stoler med grå seter vest for avsatsen
   const seatGrey = standard(0x6f7480, { roughness: 1 });
-  [-7.25, -6.65, -6.05].forEach((x, i) => {
+  [-7.05, -6.5, -5.95].forEach((x, i) => { // mellom skråstiveren og benken
     const parts = [
       box(x - 0.23, x + 0.23, -south + 0.12, -south + 0.56, 0.05, seatGrey, 0.45),
       box(x - 0.24, x + 0.24, -south + 0.1, -south + 0.58, 0.04, oldWood, 0.41),
@@ -510,17 +510,19 @@ export function buildFixed() {
   );
 
   // Inngangen, nordveggen: skrivebordet, en rekke utskårne stoler og tre malerier over
-  const deskZ0 = -south + 0.05;
+  // Skrivebordet står foran benken, som går langs veggen her. Plasseringen er et anslag.
+  const deskZ0 = -south + 0.62;
   movable('desk', 'Skrivebord',
-    box(8.0, 9.6, deskZ0, deskZ0 + 0.72, 0.04, wood, 0.74),
-    box(8.05, 9.55, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.58),
-    box(8.05, 8.5, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
-    box(9.1, 9.55, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
-    box(8.05, 9.55, deskZ0, deskZ0 + 0.05, 0.3, wood, 0.78), // ryggstykke
-    box(8.1, 9.5, deskZ0, deskZ0 + 0.2, 0.03, wood, 1.08), // hylle øverst
-    ...[[8.08, deskZ0 + 0.06], [9.52, deskZ0 + 0.06], [8.08, deskZ0 + 0.66], [9.52, deskZ0 + 0.66]].map(([x, z]) => box(x - 0.035, x + 0.035, z - 0.035, z + 0.035, 0.42, wood)),
+    box(8.3, 9.9, deskZ0, deskZ0 + 0.72, 0.04, wood, 0.74),
+    box(8.35, 9.85, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.58),
+    box(8.35, 8.8, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
+    box(9.4, 9.85, deskZ0 + 0.04, deskZ0 + 0.68, 0.16, oldWood, 0.42),
+    box(8.35, 9.85, deskZ0, deskZ0 + 0.05, 0.3, wood, 0.78), // ryggstykke
+    box(8.4, 9.8, deskZ0, deskZ0 + 0.2, 0.03, wood, 1.08), // hylle øverst
+    ...[[8.38, deskZ0 + 0.06], [9.82, deskZ0 + 0.06], [8.38, deskZ0 + 0.66], [9.82, deskZ0 + 0.66]].map(([x, z]) => box(x - 0.035, x + 0.035, z - 0.035, z + 0.035, 0.42, wood)),
   );
-  [11.2, 11.85, 12.5].forEach((x, i) => {
+  // Stolene står øst for benken og den siste skråstiveren, så de går klar av begge. Anslag.
+  [12.3, 12.95, 13.6].forEach((x, i) => {
     const parts = [
       box(x - 0.23, x + 0.23, -south + 0.12, -south + 0.56, 0.05, seatVelvet, 0.45),
       box(x - 0.24, x + 0.24, -south + 0.1, -south + 0.58, 0.04, oldWood, 0.41),
@@ -534,7 +536,7 @@ export function buildFixed() {
   framed(onNorth, 12.15, 1.5, 0.65, 0.5, 0xa9a05e);
   framed(onNorth, 13.4, 1.65, 0.95, 0.6, 0xd0a23c);
   add(onNorth(11.6, 12.7, 2.25, 0.04, wood, 0.22));
-  guide(label('Skrivebord', 8.8, -4.1, 0.02, 0.3));
+  guide(label('Skrivebord', 9.1, -3.4, 0.02, 0.3));
 
   // Stativet med snorer og klyper, der man kan henge opp bordkart
   const frameWood = standard(0x2e2018, { roughness: 0.7 });
