@@ -4,25 +4,26 @@
 // data-i18n-aria-label="nøkkel" bytter aria-label.
 const FILES = { no: 'no-NB', pl: 'pl-PL', en: 'en-GB' };
 const HTML_LANG = { no: 'nb', pl: 'pl', en: 'en' };
-const STORAGE_KEY = 'site-lang';
-const VERSION = '1'; // Økes når språkfilene endres, så nettleseren henter dem på nytt.
+const VERSION = '2'; // Økes når språkfilene endres, så nettleseren henter dem på nytt.
 
 const known = (lang) => Object.hasOwn(FILES, lang);
 
-// Rekkefølge: ?lang= i adressen, tidligere valg, så språket i nettleseren. Ellers norsk.
+// Norsk er standard. Polsk og engelsk velges med ?lang=pl eller ?lang=en i adressen,
+// slik at en lenke alltid viser det samme språket for alle som åpner den.
+// Hele ord (polish, polski, english) godtas også, i tilfelle noen skriver lenken for hånd.
+const ALIASES = { polish: 'pl', polski: 'pl', english: 'en', norsk: 'no', nb: 'no' };
 function preferred() {
-  const fromUrl = new URLSearchParams(location.search).get('lang');
-  if (known(fromUrl)) return fromUrl;
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (known(saved)) return saved;
-  } catch { /* lagring kan være slått av */ }
-  for (const tag of navigator.languages || [navigator.language || '']) {
-    const short = tag.slice(0, 2).toLowerCase();
-    if (['nb', 'nn', 'no'].includes(short)) return 'no';
-    if (known(short)) return short;
-  }
-  return 'no';
+  const asked = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+  const lang = ALIASES[asked] || asked;
+  return known(lang) ? lang : 'no';
+}
+
+// Skriver valget inn i adressen: ?lang=pl eller ?lang=en, og ingenting for norsk.
+function writeAddress(lang) {
+  const url = new URL(location.href);
+  if (lang === 'no') url.searchParams.delete('lang');
+  else url.searchParams.set('lang', lang);
+  history.replaceState(null, '', url);
 }
 
 const picker = document.querySelector('.lang');
@@ -61,9 +62,7 @@ async function apply(lang) {
 for (const button of buttons) {
   button.addEventListener('click', () => {
     const lang = button.dataset.lang;
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* ignorer */ }
-    // Et valg med knappen skal gjelde også når adressen har ?lang= fra en delt lenke.
-    if (location.search.includes('lang=')) history.replaceState(null, '', location.pathname + location.hash);
+    writeAddress(lang);
     if (lang !== current) apply(lang);
   });
 }

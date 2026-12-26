@@ -14,8 +14,8 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:400,400i,500|inter:400,500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="i18n.js?v=1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="i18n.js?v=2" defer></script>
 </head>
 <body>
   <a data-i18n="skip" class="skip" href="#innhold">Hopp til innhold</a>
@@ -77,13 +77,15 @@
           <header class="day__head">
             <p data-i18n="day.friday" class="day__name">Fredag</p>
             <p data-i18n="date.friday" class="day__date">22. oktober</p>
+            <p class="day__dress" data-i18n="dress.friday">Antrekk: pent, for eksempel pen bukse og skjorte. Ikke dress.</p>
           </header>
           <ol class="events">
             <li class="event">
               <span data-i18n="program.timeTbd" class="event__time">Tid kommer</span>
               <div class="event__body">
                 <h3><span class="pin">1</span> Medbroen gård</h3>
-                <p data-i18n="program.friday.body">Innherredsvegen 101, Stjørdal. Vi samles kvelden før bryllupet. Detaljer kommer.</p>
+                <p data-i18n="program.friday.body">Vi samles kvelden før bryllupet. Detaljer kommer.</p>
+                <p class="event__where">Innherredsvegen 101, Stjørdal · <a href="https://www.google.com/maps/search/?api=1&amp;query=Medbroen+g%C3%A5rd+Innherredsvegen+101+7500+Stj%C3%B8rdal" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
           </ol>
@@ -93,20 +95,23 @@
           <header class="day__head">
             <p data-i18n="day.saturday" class="day__name">Lørdag</p>
             <p data-i18n="date.saturday" class="day__date">23. oktober</p>
+            <p class="day__dress" data-i18n="dress.saturday">Antrekk: mørk dress eller kjole.</p>
           </header>
           <ol class="events">
             <li class="event">
               <span class="event__time">13.00</span>
               <div class="event__body">
                 <h3><span class="pin">2</span> <span data-i18n="program.ceremony.title">Vielse i Bakke kirke</span></h3>
-                <p data-i18n="program.ceremony.body">Trondheim. Kom gjerne litt før, så alle har funnet plassen sin.</p>
+                <p data-i18n="program.ceremony.body">Kom gjerne litt før, så alle har funnet plassen sin.</p>
+                <p class="event__where">Bakke kirke, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Bakke+kirke+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
             <li class="event">
               <span class="event__time">17.00</span>
               <div class="event__body">
                 <h3><span class="pin">3</span> <span data-i18n="program.party.title">Fest på Lerflaten gård</span></h3>
-                <p data-i18n="program.party.body">Lillekvamsvegen 45, Trondheim. Middag og fest på låven.</p>
+                <p data-i18n="program.party.body">Middag og fest på låven.</p>
+                <p class="event__where">Lillekvamsvegen 45, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Lerflaten+g%C3%A5rd+Lillekvamsvegen+45+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
           </ol>
@@ -116,13 +121,15 @@
           <header class="day__head">
             <p data-i18n="day.sunday" class="day__name">Søndag</p>
             <p data-i18n="date.sunday" class="day__date">24. oktober</p>
+            <p class="day__dress" data-i18n="dress.sunday">Antrekk: uformelt.</p>
           </header>
           <ol class="events">
             <li class="event">
-              <span data-i18n="program.timeTbd" class="event__time">Tid kommer</span>
+              <span class="event__time">10.00</span>
               <div class="event__body">
                 <h3><span class="pin">4</span> <span data-i18n="program.breakfast.title">Frokost på Scandic Nidelven</span></h3>
-                <p data-i18n="program.breakfast.body">Trondheim. Vi runder av helgen med frokost sammen på hotellet.</p>
+                <p data-i18n="program.breakfast.body">Vi runder av helgen med frokost sammen på hotellet.</p>
+                <p class="event__where">Havnegata, Trondheim · <a href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer" data-i18n="common.openMap">Åpne i kart</a></p>
               </div>
             </li>
           </ol>
@@ -288,7 +295,7 @@
           <span class="pin">4</span>
           <div>
             <h3>Scandic Nidelven</h3>
-            <p data-i18n="place.hotel">Havnegata, Trondheim. Frokost søndag 24. oktober.</p>
+            <p data-i18n="place.hotel">Havnegata, Trondheim. Frokost søndag 24. oktober kl. 10.00.</p>
             <p class="place__link"><a data-i18n="common.openMap" href="https://www.google.com/maps/search/?api=1&amp;query=Scandic+Nidelven+Trondheim" target="_blank" rel="noopener noreferrer">Åpne i kart</a></p>
           </div>
         </li>
@@ -441,7 +448,7 @@
         </article>
         <article class="card">
           <h3 data-i18n="practical.dress.title">Antrekk</h3>
-          <p data-i18n="practical.dress.body">Kleskode kommer her. Det er oktober, så ta med noe varmt til kvelden.</p>
+          <p data-i18n="practical.dress.body">Fredag: pent antrekk, for eksempel pen bukse og skjorte. Lørdag: mørk dress eller kjole. Søndag: uformelt. Det er oktober, så ta med noe varmt til kvelden.</p>
         </article>
         <article class="card">
           <h3 data-i18n="practical.gifts.title">Gaveønsker</h3>

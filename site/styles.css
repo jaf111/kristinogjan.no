@@ -504,3 +504,9 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 .lang button:hover { background: rgba(30, 24, 18, 0.55); }
 .lang button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
 .lang button:focus-visible { outline-color: #fff; }
+
+/* Program: antrekk for dagen, og adresse med kartlenke under hvert punkt */
+
+.section .day__dress { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--ink-soft); }
+.section .event__body .event__where { margin-top: 0.4rem; font-size: 0.85rem; color: var(--ink-soft); }
+.event__where a { color: var(--accent); text-underline-offset: 3px; }
