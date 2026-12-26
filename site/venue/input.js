@@ -1,6 +1,6 @@
 // Mus, berøring og tastatur: velge og dra bord, snu og flytte utsnittet, gå rundt.
 import * as THREE from 'three';
-import { view, orbit, walk, keys, clampWalk, pan, zoom } from './camera.js';
+import { view, orbit, walk, keys, clampWalk, pan, zoom, focusTable } from './camera.js';
 import { clamp, snap } from './config.js';
 import { groundHeight } from './ground.js';
 import { rotateSelected, deleteSelected } from './panel.js';
@@ -86,7 +86,7 @@ canvas.addEventListener('pointerdown', (event) => {
       offsetZ: point ? prop.position.z - point.z : 0,
       moved: false,
     };
-  } else if (index !== null && (view !== 'walk' || index === selected)) {
+  } else if (index !== null && view !== 'table' && (view !== 'walk' || index === selected)) {
     // I «Gå rundt» må bordet være valgt med dobbeltklikk før det kan dras, så et vanlig drag bare ser rundt.
     select(index);
     updateSelection();
@@ -160,8 +160,11 @@ export function endPointer(event) {
   } else if (gesture.mode === 'prop') {
     if (gesture.moved) { save(); updateSelection(); }
   } else if (gesture.mode !== 'pinch' && !gesture.moved && event.type === 'pointerup') {
-    select(null);
+    // I «Bord»-visningen flytter et klikk på et annet bord blikket dit. Ellers fjerner et klikk valget.
+    const hit = view === 'table' ? pickTable(event) : null;
     selectProp(null);
+    select(hit);
+    if (hit !== null) focusTable(hit);
     updateSelection();
   }
   if (pointers.size === 0) {

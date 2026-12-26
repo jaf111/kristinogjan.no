@@ -29,4 +29,5 @@ export const HELP = {
   top: 'Dra for å flytte utsnittet. Rull for å zoome. Dra et bord for å flytte det.',
   walk: 'Gå med piltastene eller W, A, S og D. Dra for å se deg rundt. Dobbeltklikk på et bord eller møbel for å velge det. Dra det for å flytte det, og roter det med venstre og høyre piltast. Du kan gå rett ut gjennom låvedøra.',
   outside: 'Dra for å snu modellen. Rull for å zoome. Høyreklikk og dra, eller hold Shift, for å flytte utsnittet. Dra en ting for å flytte den.',
+  table: 'Ett bord på nært hold. Dra for å se bordet fra andre sider, og rull for å gå nærmere. Klikk på et annet bord for å se på det.',
 };

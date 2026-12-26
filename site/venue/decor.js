@@ -21,13 +21,76 @@ export const styleMaterials = {
   leaf: standard(0x7c9a86, { roughness: 0.9 }),
   plate: standard(0xf4f1ea, { roughness: 0.3 }),
   napkin: standard(0xfbfaf6, { roughness: 1 }),
-  steel: standard(0xc9ccd0, { roughness: 0.3, metalness: 0.6 }),
+  steel: standard(0xe4e6e8, { roughness: 0.22, metalness: 0.8 }), // blankt stål som speiler rommet
+  glass: standard(0xffffff, { roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6 }),
   cover: standard(0xf6f4ef, { roughness: 0.95 }),
   carpet: standard(0xa3202a, { roughness: 1 }),
   hydrangea: standard(0xeef0e4, { roughness: 1 }),
   hydrangeaGreen: standard(0xb9cf9a, { roughness: 1 }),
   paper: standard(0xfbf8f0, { roughness: 0.9 }),
 };
+// Dekketøyet: formene er laget for å se riktige ut på nært hold i visningen «Bord».
+// Fasongene er vanlige vinglass, champagneglass og bestikk; gårdens video viser hvor de ligger, ikke nøyaktig modell.
+
+// Et glass dreid rundt sin egen akse. Punktene er [radius, høyde] fra foten og opp.
+function turnedGlass(points) {
+  return new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 20);
+}
+
+// Et flatt stykke bestikk, klippet ut etter omrisset og lagt ned på bordet med tuppen mot bordets midte (−z).
+function flatware(shape) {
+  return new THREE.ExtrudeGeometry(shape, { depth: 0.003, bevelEnabled: false, curveSegments: 10 }).rotateX(-Math.PI / 2);
+}
+
+function forkShape(length) {
+  const end = length / 2;
+  const base = length * 0.3;
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.006, -end);
+  shape.lineTo(0.006, -end);
+  shape.lineTo(0.0045, length * 0.1);
+  shape.lineTo(0.012, length * 0.22);
+  shape.lineTo(0.012, end);
+  // Fire tinder med tre spalter imellom
+  for (const x of [0.008, 0.00133, -0.00533]) {
+    shape.lineTo(x, end);
+    shape.lineTo(x, base);
+    shape.lineTo(x - 0.00267, base);
+    shape.lineTo(x - 0.00267, end);
+  }
+  shape.lineTo(-0.012, end);
+  shape.lineTo(-0.012, length * 0.22);
+  shape.lineTo(-0.0045, length * 0.1);
+  shape.closePath();
+  return shape;
+}
+
+function knifeShape(length) {
+  const end = length / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.007, -end);
+  shape.lineTo(0.007, -end);
+  shape.lineTo(0.007, 0);
+  shape.lineTo(0.01, 0.012);
+  shape.lineTo(0.01, end - 0.035);
+  shape.quadraticCurveTo(0.009, end, -0.004, end);
+  shape.lineTo(-0.007, end - 0.012);
+  shape.closePath();
+  return shape;
+}
+
+function spoonShape(length) {
+  const end = length / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.006, -end);
+  shape.lineTo(0.006, -end);
+  shape.lineTo(0.004, end - 0.056);
+  shape.absellipse(0, end - 0.029, 0.019, 0.029, -Math.PI / 2 + 0.21, (3 * Math.PI) / 2 - 0.21, false);
+  shape.lineTo(-0.004, end - 0.056);
+  shape.closePath();
+  return shape;
+}
+
 export const styleGeometries = {
   holder: new THREE.CylinderGeometry(0.02, 0.03, 0.04, 12),
   candle: new THREE.CylinderGeometry(0.011, 0.011, 0.35, 8),
@@ -35,17 +98,20 @@ export const styleGeometries = {
   leaf: new THREE.SphereGeometry(0.09, 8, 6),
   plate: new THREE.CylinderGeometry(0.135, 0.1, 0.014, 24),
   napkin: new THREE.BoxGeometry(0.09, 0.012, 0.19),
-  glass: new THREE.CylinderGeometry(0.035, 0.022, 0.13, 12),
+  // Rødvinsglass, hvitvinsglass og champagneglass med fot, stett og kupa
+  wineGlass: turnedGlass([[0.034, 0], [0.034, 0.002], [0.007, 0.006], [0.004, 0.014], [0.004, 0.085], [0.012, 0.096], [0.03, 0.115], [0.04, 0.145], [0.04, 0.17], [0.034, 0.205]]),
+  smallWineGlass: turnedGlass([[0.03, 0], [0.03, 0.002], [0.006, 0.006], [0.004, 0.013], [0.004, 0.075], [0.011, 0.085], [0.026, 0.102], [0.033, 0.128], [0.033, 0.148], [0.028, 0.178]]),
+  flute: turnedGlass([[0.03, 0], [0.03, 0.002], [0.006, 0.006], [0.004, 0.013], [0.004, 0.085], [0.009, 0.096], [0.02, 0.118], [0.026, 0.165], [0.024, 0.232]]),
   smallVase: new THREE.CylinderGeometry(0.028, 0.038, 0.12, 12),
   bloom: new THREE.SphereGeometry(0.045, 10, 8),
   // Bestikket slik gården dekker: to gafler til venstre, to kniver og en skje til høyre, dessertskje øverst
   cutlery: mergeGeometries([
-    new THREE.BoxGeometry(0.016, 0.004, 0.2).translate(-0.17, 0, 0),
-    new THREE.BoxGeometry(0.016, 0.004, 0.19).translate(-0.135, 0, 0),
-    new THREE.BoxGeometry(0.016, 0.004, 0.21).translate(0.13, 0, 0),
-    new THREE.BoxGeometry(0.016, 0.004, 0.2).translate(0.16, 0, 0),
-    new THREE.BoxGeometry(0.02, 0.004, 0.18).translate(0.195, 0, 0),
-    new THREE.BoxGeometry(0.13, 0.004, 0.016).translate(0, 0, -0.14),
+    flatware(forkShape(0.2)).translate(-0.17, 0, 0),
+    flatware(forkShape(0.18)).translate(-0.135, 0, 0.01),
+    flatware(knifeShape(0.22)).translate(0.13, 0, 0),
+    flatware(knifeShape(0.2)).translate(0.16, 0, 0.01),
+    flatware(spoonShape(0.19)).translate(0.195, 0, 0.01),
+    flatware(spoonShape(0.145)).rotateY(Math.PI / 2).translate(0, 0, -0.14),
   ]),
   // Hvitt stoltrekk: setet ned til gulvet og ryggen. Ryggen er mot +z, som på stolen.
   cover: mergeGeometries([
@@ -171,10 +237,9 @@ export function addTableStyling(group, table, spec) {
     const z = round ? child.position.z * inward : child.position.z - Math.sign(child.position.z) * 0.47;
     const turn = child.rotation.y;
     put(styleGeometries.cutlery, styleMaterials.steel, x, top + 0.004, z).rotation.y = turn;
-    // To vinglass og et champagneglass innenfor bestikket, litt til høyre
-    for (const [inward, right, tall] of [[0.2, 0.06, 1], [0.25, 0.14, 1], [0.17, 0.17, 1.25]]) {
-      const glass = put(styleGeometries.glass, materials.vase, x, top + 0.065 * tall, z);
-      glass.scale.set(tall > 1 ? 0.7 : 1, tall, tall > 1 ? 0.7 : 1);
+    // Rødvinsglass, hvitvinsglass og champagneglass innenfor bestikket, litt til høyre
+    for (const [inward, right, shape] of [[0.24, 0.05, 'wineGlass'], [0.2, 0.135, 'smallWineGlass'], [0.14, 0.2, 'flute']]) {
+      const glass = put(styleGeometries[shape], styleMaterials.glass, x, top + 0.001, z);
       glass.position.x += -Math.sin(turn) * inward + Math.cos(turn) * right;
       glass.position.z += -Math.cos(turn) * inward - Math.sin(turn) * right;
     }
