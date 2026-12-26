@@ -4,7 +4,7 @@
 // data-i18n-aria-label="nøkkel" bytter aria-label.
 const FILES = { no: 'no-NB', pl: 'pl-PL', en: 'en-GB' };
 const HTML_LANG = { no: 'nb', pl: 'pl', en: 'en' };
-const VERSION = '6'; // Økes når språkfilene endres, så nettleseren henter dem på nytt.
+const VERSION = '7'; // Økes når språkfilene endres, så nettleseren henter dem på nytt.
 
 const known = (lang) => Object.hasOwn(FILES, lang);
 

@@ -14,9 +14,10 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cormorant-garamond:400,400i,500|inter:400,500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=7">
-  <script src="i18n.js?v=6" defer></script>
+  <link rel="stylesheet" href="styles.css?v=8">
+  <script src="i18n.js?v=7" defer></script>
   <script src="maps.js?v=1" defer></script>
+  <script src="hotel.js?v=1" defer></script>
 </head>
 <body>
   <a data-i18n="skip" class="skip" href="#innhold">Hopp til innhold</a>
@@ -439,7 +440,14 @@
         Bakke kirke. Her spiser vi frokost sammen søndag morgen, så det er
         enklest å bo her fra lørdag til søndag.
       </p>
-      <p data-i18n="hotel.booking">Informasjon om bestilling og eventuell avtalepris kommer.</p>
+      <p data-i18n="hotel.offer">Scandic gir dere 15 % rabatt på flex-pris fra 22. til 24. oktober 2027 når dere bestiller direkte hos Scandic. Det er ikke holdt av rom til oss, og rabatten gjelder så lenge hotellet har ledige rom. Bestill derfor gjerne tidlig.</p>
+      <p class="hotel__actions">
+        <a data-i18n="hotel.book" class="button" href="https://www.scandichotels.com/no/hotelreservation/select-rate?hotel=316&amp;fromdate=2027-10-22&amp;todate=2027-10-24&amp;room%5B0%5D.adults=2" target="_blank" rel="noopener noreferrer">Se rom 22.–24. oktober</a>
+        <button data-i18n="hotel.showCode" class="button button--quiet" id="vis-kode" type="button" hidden>Vis rabattkode</button>
+      </p>
+      <p class="hotel__code" id="kode" hidden><span data-i18n="hotel.codeLabel" class="tag">Rabattkode</span> <strong id="kode-tekst"></strong> <button data-i18n="hotel.copy" class="button button--small" id="kopier-kode" type="button">Kopier</button></p>
+      <p data-i18n="hotel.codeHint" class="hotel__hint" id="kode-hint" hidden>Skriv koden i feltet «Kode/voucher» hos Scandic. Da får du pris med fri avbestilling og frokost inkludert.</p>
+      <p data-i18n="hotel.tip" class="hotel__hint">Vil du ha lavest mulig pris, kan medlemspris uten refusjon være billigere, men da uten frokost. Medlemskap i Scandic Friends er gratis.</p>
     </section>
 
     <section id="praktisk" class="section">
