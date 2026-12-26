@@ -477,3 +477,30 @@ h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
 /* Menylenker: overskriften skal havne rett under menyen, ikke midt på skjermen */
 
 .section { scroll-margin-top: calc(6.5rem - clamp(4rem, 10vw, 7rem)); }
+
+/* Språkvalg øverst til høyre på forsidebildet */
+
+.lang {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
+}
+.lang[hidden] { display: none; }
+.lang button {
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: rgba(30, 24, 18, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+}
+.lang button:hover { background: rgba(30, 24, 18, 0.55); }
+.lang button[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: #fff; }
+.lang button:focus-visible { outline-color: #fff; }

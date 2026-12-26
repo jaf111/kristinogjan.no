@@ -1,10 +1,11 @@
 # Wedding site for Kristin and Jan
 
-Static site for kristinogjan.no, deployed from `jaf111/wedding` to GitHub Pages. All site copy and code comments are in Norwegian. English and Polish translations are planned later.
+Static site for kristinogjan.no, deployed from `jaf111/wedding` to GitHub Pages. Site copy is written in Norwegian first, and the front page is translated to Polish and English. Code comments are in Norwegian.
 
 ## Layout
 
 - `site/`: the published site. Plain HTML, CSS and JS with no build step.
+- `site/i18n/` and `site/i18n.js`: translations of the front page and the script that applies them.
 - `site/venue/`: 3D planner of låven at Lerflaten gård (Three.js r160 via an import map from jsDelivr). Not linked from the front page, and marked noindex.
 - `scripts/`: `serve.ps1` (local preview), `check-telenor.ps1`, and the checks the pipeline runs.
 - `.github/workflows/deploy.yml`: every push to `main` runs the checks, deploys and smoke tests the live address.
@@ -17,6 +18,19 @@ Static site for kristinogjan.no, deployed from `jaf111/wedding` to GitHub Pages.
 - **Main branch:** force pushes and deletion are blocked by a ruleset.
 - **Venue visuals:** do not publish untested 3D changes. Jan checks `http://localhost:4173/venue/` in their own browser and says when to publish.
 - **Sources over guesses:** model the venue only from the venue's drawings, photos and video. When something is an estimate, say so in a code comment and to the user. Guessed details have been rejected before.
+
+## Translations of the front page
+
+The front page (`site/index.html`) is available in Norwegian, Polish and English. The venue planner is not translated.
+
+- **Files:** `site/i18n/no-NB.json` (source), `site/i18n/pl-PL.json` and `site/i18n/en-GB.json`. All three have exactly the same keys.
+- **How it works:** the Norwegian text stays in `index.html`, so the page works without JavaScript. Elements carry `data-i18n="key"` (text) or `data-i18n-aria-label="key"`, and `site/i18n.js` swaps in the chosen language. The page title and meta description use the keys `meta.title` and `meta.description`.
+- **Language picker:** three buttons at the top right of the hero. The choice is saved in `localStorage` (`site-lang`). Without a saved choice the browser language decides, and `?lang=no|pl|en` in the address overrides both, which is useful in links sent to guests.
+- **Rule: update every language in the same change.** Whenever front-page text is added, changed or removed, update `index.html`, `no-NB.json`, `pl-PL.json` and `en-GB.json` together, and bump `VERSION` in `i18n.js` and `i18n.js?v=N` in `index.html`. New text needs a `data-i18n` key. Never leave a translation for later.
+- **Enforced by the pipeline:** `scripts/check_i18n.py` fails the deploy if the files have different keys, a text is empty, a key in the HTML is missing from the files, or the Norwegian HTML text differs from `no-NB.json`.
+- **Not translated:** names of people and places (Bakke kirke, Lerflaten gård, Nidelva and so on).
+- **Map labels:** text inside the SVG maps has little room. Keep translations short and check that they stay inside the map; `story.second.label` and `story.date.label` exist because the full Polish titles did not fit.
+- **CSP:** the front page allows `script-src 'self'` and `connect-src 'self'` for this. Keep scripts in files; inline scripts are blocked.
 
 ## Environment (Windows)
 
